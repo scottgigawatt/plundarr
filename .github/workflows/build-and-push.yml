@@ -320,7 +320,7 @@ jobs:
             index:org.opencontainers.image.documentation=https://github.com/${{ github.repository }}#readme
           build-args: |
             ALPINE_TAG=3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
-            DOCKER_COMPOSE_TAG=v5.8.0@sha256:c9f99a4efa43ca83e5acc056da938c38504010c10a2dd804569032be5d3b0dd5
+            DOCKER_COMPOSE_TAG=v5.8.1@sha256:37ba7d58d1177e10aa5a1bd0053aab6b8c4e09f20f24f5f27b5684bd430164cb
             IMAGE_CREATED=${{ steps.build-data.outputs.created }}
             IMAGE_REVISION=${{ github.sha }}
             IMAGE_VERSION=${{ steps.metadata.outputs.version }}
