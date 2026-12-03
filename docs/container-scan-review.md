@@ -7,23 +7,27 @@ This assessment helps maintainers compare published Maraudarr images and review 
 
 <a id="november-23-2026-published-image-check"></a>
 
-## November 29, 2026 published image check
+<a id="november-29-2026-published-image-check"></a>
 
-Trivy 0.76.2 scanned every runtime manifest below with comprehensive detection, every severity, unfixed findings included, and an explicit empty ignore file. The database was updated at `2026-11-29 12:59:24 UTC`; scans used `--skip-db-update` and an in-memory cache. Each report confirms the requested architecture and ARMv7 variant.
+## December 3, 2026 published image check
+
+Trivy 0.76.2 scanned every runtime manifest below with comprehensive detection, every severity, unfixed findings included, and an explicit empty ignore file. The database was updated at `2026-12-03 19:06:34 UTC`; scans used `--skip-db-update` and an in-memory cache. Each report confirms the requested architecture and ARMv7 variant.
 
 - `latest`: version `3.2.2`, index `sha256:0b528b17ed43ce10d3a1613a786f9bed33b0c0a91865e19a7bb3ae5e5eeb4b33`, revision `a10205fe616a1a86cfa354fd42bccf61c6f8129b`.
-- `edge`: index `sha256:9f7691a3f52a60f8fb04a91dd56cae81338a277d2da24153c7a30b899210af43`, revision `48dc7f92766e2653fc80d9212f969cbde7641d58`.
+- `edge`: index `sha256:479fdc79acff53b1e246530ba9b502c31f21ab9bbc2bba949d6215de5c23668b`, revision `8c214d1231008bd58c93dc66a42554c7e4613511`.
 
 | Channel and platform | Runtime manifest |
 | --- | --- |
 | `latest`, `linux/amd64` | `sha256:b536b1bf2de217afcc6f8f28db370535ca4070e1cb6ba46501d43caba4a1bb4f` |
 | `latest`, `linux/arm64` | `sha256:a86e9c6a84e2877e0db7f65c48b561db26841701cb7f7ce9e9adb6a2ea065f68` |
 | `latest`, `linux/arm/v7` | `sha256:352fd2ef9e8526223dcbfb4c68771e3504c7db61833ec6b34eb8eb9731e950a8` |
-| `edge`, `linux/amd64` | `sha256:34ee87c57afd85117300dc1c754c4a387611fa531cc9867f4fc776b615bc7b63` |
-| `edge`, `linux/arm64` | `sha256:5a26ed2dcbac40ccf65ecb99c4eeec19eb6e9ce1f0df875aacd24a0f8737fd77` |
-| `edge`, `linux/arm/v7` | `sha256:6b6f63d81856f722d69af1453e58d9f6865ab2c398e57c140947304947823654` |
+| `edge`, `linux/amd64` | `sha256:c31dbebf4ec4145381b406d7c9f5af0b2fb6c7ede12ee6eee42dbbdcbfa5fcb0` |
+| `edge`, `linux/arm64` | `sha256:55c73aca9950c6ffe52995935407aa5a060c211183e12b709f948b0f630c9f35` |
+| `edge`, `linux/arm/v7` | `sha256:22eaccc5e18fee31680fc36ca1dfda2ea815ebb2c91e8330f7b98d7baa441ba0` |
 
-Each published manifest has **1 HIGH, 6 MEDIUM, and 1 UNKNOWN** finding. Three MEDIUM findings affect Alpine’s `libexpat 2.10.0-r0` (CVE-2026-124317, CVE-2026-128241, and CVE-2026-134703). The candidate requires [Alpine’s fixed package](https://pkgs.alpinelinux.org/package/v3.24/main/x86_64/libexpat), `2.11.0-r0` or newer, in both installation stages. All three candidate platforms clear those findings and retain the five Compose rows below. The counts include separate reports for the same advisory in different packages.
+On each supported platform, stable has **8 HIGH, 10 MEDIUM, 6 LOW, and 1 UNKNOWN** finding. Edge has **8 HIGH, 7 MEDIUM, 6 LOW, and 1 UNKNOWN**. Stable still carries three Expat findings fixed in edge. Both channels have 17 additional findings in BusyBox and OpenSSL, including seven HIGH findings that fail the publication gate. The totals count each affected package separately.
+
+The candidate requires Alpine 3.24’s fixed [BusyBox packages](https://pkgs.alpinelinux.org/package/v3.24/main/x86_64/busybox) from `1.37.0-r32` and [OpenSSL libraries](https://pkgs.alpinelinux.org/package/v3.24/main/x86_64/libcrypto3) from `3.5.10-r0` in both image stages. All three candidate images clear those 17 findings and retain the five Compose findings below. Stable also requires the Expat update already present on edge.
 
 | Advisory | Severity | Installed module | Upstream fixed version |
 | --- | --- | --- | --- |
@@ -32,18 +36,20 @@ Each published manifest has **1 HIGH, 6 MEDIUM, and 1 UNKNOWN** finding. Three M
 | CVE-2026-128085 | MEDIUM | `go.opentelemetry.io/otel/sdk` and `trace v1.46.0` | `v1.47.0` |
 | [GO-2026-5932](https://pkg.go.dev/vuln/GO-2026-5932) | UNKNOWN | `golang.org/x/crypto v0.57.0` | `v0.58.1-0.20261009181718-2f1f834330b2` |
 
-[Compose 5.8.1](https://github.com/docker/compose/releases/tag/v5.8.1) is the latest official release checked on November 29. All three donor binaries retain these module versions and five findings. The image uses Docker's official digest-pinned binary; no custom Go rebuild is maintained. A module fix existing upstream does not establish that Docker's published binary contains it.
+[Compose 5.8.1](https://github.com/docker/compose/releases/tag/v5.8.1) is the latest official release checked on December 3. All three donor binaries retain these module versions and five findings. The image uses Docker's official digest-pinned binary; no custom Go rebuild is maintained. A module fix existing upstream does not establish that Docker's published binary contains it.
 
 <a id="november-8-2026-temporary-compose-exception"></a>
 <a id="november-13-2026-temporary-compose-exception"></a>
 
 <a id="november-23-2026-temporary-compose-exception"></a>
 
-## November 29, 2026 temporary Compose exception
+<a id="november-29-2026-temporary-compose-exception"></a>
+
+## December 3, 2026 temporary Compose exception
 
 This section is for maintainers reviewing the exact-path exception for `CVE-2026-78661`. A fresh package and symbol assessment of Compose 5.8.1 finds no affected `golang.org/x/net/html` package or nested package on any supported architecture. The exception rests on absent affected code in these binaries; it does not declare the module fixed.
 
-The [exception](https://github.com/scottgigawatt/plundarr/blob/main/.trivyignore.yaml) excludes only `CVE-2026-78661` at `usr/local/bin/docker-compose`, with owner `scottgigawatt`. It expires on **December 7, 2026 at 00:00 UTC**. All other findings remain visible. Pull-request and publication scans enable `TRIVY_SHOW_SUPPRESSED`; raw audits use `--ignorefile /dev/null`.
+The [exception](https://github.com/scottgigawatt/plundarr/blob/main/.trivyignore.yaml) excludes only `CVE-2026-78661` at `usr/local/bin/docker-compose`, with owner `scottgigawatt`. It expires on **December 14, 2026 at 00:00 UTC**. All other findings remain visible. Pull-request and publication scans enable `TRIVY_SHOW_SUPPRESSED`; raw audits use `--ignorefile /dev/null`.
 
 ### Verify the reviewed binary
 
@@ -79,7 +85,7 @@ The final command must succeed. Retain module-level findings even when affected 
 
 An unfiltered candidate scan retains one HIGH, three MEDIUM, and one UNKNOWN finding. The ordinary gate considers fixed HIGH/CRITICAL findings and applies the single exact-path exception; passing that gate does not mean an unfiltered scan is clean. The policy and [rejection fixtures](https://github.com/scottgigawatt/plundarr/blob/main/test/helpers/test-compose-exception-policy.sh) reject changes to the reviewed donor, advisory, path, expiry, or entry count. Trivy enforces the UTC expiry.
 
-1. Before December 7, check whether an official donor contains x/net 0.62.0 or later. Inspect its actual binaries and scan every supported platform.
+1. Before December 14, check whether an official donor contains x/net 0.62.0 or later. Inspect its actual binaries and scan every supported platform.
 2. Remove or reassess the exception if the donor changes, affected HTML code appears, or a compatible official fix becomes available. Do not extend it solely to pass CI.
 3. When removing the exception, remove `.trivyignore.yaml`, its workflow settings and path filter, the dedicated guard, rejection fixtures, their workflow-helper calls, and the pre-commit hook together.
 4. Run `make test-workflows`, `pre-commit run --all-files`, `make docs`, and the unfiltered image gate before accepting removal.
