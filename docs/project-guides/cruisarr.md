@@ -136,7 +136,7 @@ If pulling reports `unauthorized` or `denied`, check package access and registry
 
 ## Connect Homepage
 
-When Homepage and Cruisarr are selected together, Maraudarr seeds a link card. `HOMEPAGE_VAR_CRUISARR_HREF` defaults to `http://host.or.ip:${CRUISARR_WEBUI_PORT}` and follows the published host port, including preset offsets and overrides. Replace `host.or.ip` with your browser-accessible hostname or set the full HTTPS URL in `.env`.
+When Homepage and Cruisarr are selected together, Maraudarr seeds a link card. `HOMEPAGE_VAR_CRUISARR_HREF` defaults to `http://${HOMEPAGE_LAN_HOST}:${CRUISARR_WEBUI_PORT}` and follows the published host port, including preset offsets and overrides. Set the LAN hostname once or override this card with its full HTTPS URL in `.env`.
 
 Maraudarr refreshes its generated `config/homepage/services.yaml` from the selected service charts during regeneration. Existing Homepage settings and environment values are preserved; edit the source fragment if you customize generated cards. This card is a link; it does not require an API key or assume compatibility with Seerr's widget.
 

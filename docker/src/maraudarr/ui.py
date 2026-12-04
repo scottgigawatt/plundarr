@@ -475,7 +475,7 @@ class UI:
             steps.append("Check download, media, and config paths in .env.")
         if "homepage" in selected:
             steps.append(
-                "Set HOMEPAGE_EXTERNAL_URL to your full browser URL; HOMEPAGE_ALLOWED_HOSTS needs host:port without http:// or https://."
+                "Set HOMEPAGE_LAN_HOST to the NAS hostname or IP for direct links. For a proxy, set HOMEPAGE_EXTERNAL_URL and HOMEPAGE_ALLOWED_HOSTS."
             )
             steps.append(
                 "After startup, open that address and sign in with HOMEPAGE_AUTH_PASSWORD from .env."

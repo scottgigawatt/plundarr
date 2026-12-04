@@ -341,6 +341,10 @@ def _filter_homepage_env(
             "speedtest-tracker" in selected
         ),
     }
+    # The Plundarr preset also offers a card for Plex running on a different host.
+    if "plex" not in selected:
+        section = section.replace("http://${HOMEPAGE_LAN_HOST}:32400", "http://host.or.ip:32400")
+
     for heading, keep in groups.items():
         if keep:
             continue
@@ -373,6 +377,30 @@ def _assignment_keys(source: str) -> set[str]:
     """Return assignment names found at the start of environment lines."""
     assignment = re.compile(r"^(?P<key>[A-Za-z_][A-Za-z0-9_]*)=", re.MULTILINE)
     return {match.group("key") for match in assignment.finditer(source)}
+
+
+def _upgrade_homepage_links(rendered: str, existing: dict[str, str]) -> None:
+    """Upgrade only project-generated browser addresses containing the old placeholder."""
+    port_defaults = dict(
+        re.findall(r'^([A-Z_]+_WEBUI_PORT)="\$\{\1:-(\d+)\}"', rendered, re.MULTILINE)
+    )
+    links = re.finditer(
+        r'^(HOMEPAGE_\w+)="\$\{\1:-(?:https?://)?\$\{HOMEPAGE_LAN_HOST\}:(\$\{\w+\}|32400)\}"',
+        rendered,
+        re.MULTILINE,
+    )
+    for link in links:
+        key, port = link.groups()
+        current = existing.get(key, "")
+
+        # Previous releases used either the published number or its environment reference.
+        legacy = link[0].replace("${HOMEPAGE_LAN_HOST}", "host.or.ip")
+        port_key = port.removeprefix("${").removesuffix("}")
+        legacy_port = port_defaults.get(port_key, port)
+        for old in (legacy, legacy.replace(f":{port}", f":{legacy_port}")):
+            if current == old or re.fullmatch(re.escape(old) + r"\s+#.*", current):
+                existing[key] = link[0] + current[len(old) :]
+                break
 
 
 def _preserve_whisparr_image_settings(existing: dict[str, str]) -> None:
@@ -621,6 +649,7 @@ def render_environment(
                 f"host.or.ip:{offset_port}",
             )
     existing = _existing_values(existing_path) if existing_path else {}
+    _upgrade_homepage_links(rendered, existing)
     _preserve_whisparr_image_settings(existing)
     if generate_secrets:
         rendered = _generate_first_run_secrets(rendered, existing)

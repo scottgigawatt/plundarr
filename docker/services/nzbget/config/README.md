@@ -48,7 +48,7 @@ Port: 6789
 Use SSL: No
 ```
 
-Use the `NZBGET_USER` and `NZBGET_PASS` values from `.env` for authentication. `NZBGET_WEBUI_PORT` controls only the host-side Web UI port. The Homepage link defaults to `http://host.or.ip:6789`; replace `host.or.ip` in `.env` with the NAS address yer browser can reach.
+Use the `NZBGET_USER` and `NZBGET_PASS` values from `.env` for authentication. `NZBGET_WEBUI_PORT` controls only the host-side Web UI port. The Homepage link uses `HOMEPAGE_LAN_HOST` and `NZBGET_WEBUI_PORT`; set the LAN host to the address your browser uses for the NAS.
 
 > [!IMPORTANT]
 > Keep NZBGet's internal control port at `6789`. Changing it also requires updating the Compose healthcheck, Gluetun port mapping, Homepage widget URL, and every connected automation service.

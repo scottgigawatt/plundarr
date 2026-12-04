@@ -43,9 +43,9 @@ Open `dist/plundarr/.env` in a text editor. Start with these settings; the `Edit
 | `TZ` | Set your timezone, such as `America/New_York`. |
 | `HOST_*_PATH` | Choose real absolute host paths. Keep torrents and Usenet directories beneath the shared downloads root. |
 | Service config/library paths | Confirm every selected service can access its configured directories. |
-| `HOMEPAGE_EXTERNAL_URL` | Set the full address you will open, such as `http://192.0.2.10:3000`, using your host's real address. |
-| `HOMEPAGE_ALLOWED_HOSTS` | Set the matching host and port without the scheme, such as `192.0.2.10:3000`. |
-| `HOMEPAGE_VAR_*_HREF` | Replace `host.or.ip` with browser-accessible service addresses so dashboard links work. |
+| `HOMEPAGE_LAN_HOST` | Enter the Docker host's browser-reachable LAN hostname or IP, such as `nas.lan`. Direct dashboard links use each selected service's published port. |
+| `HOMEPAGE_EXTERNAL_URL`, `HOMEPAGE_ALLOWED_HOSTS` | Fresh installs derive both from the LAN host and Homepage port. For an HTTPS proxy, set the full external URL and matching allowed host. |
+| `HOMEPAGE_VAR_*_HREF` | Set individual browser URLs for proxied or off-host services and bookmarks. |
 | `COMPOSE_NETWORK_*`, `*_WEBUI_PORT` | Change only to avoid an existing route or port conflict; see [network planning](customize.md#plan-project-networks). |
 
 Keep generated passwords and API keys in the private `.env`. Homepage uses `HOMEPAGE_AUTH_PASSWORD`; Privateerr and Gluetun share the generated recovery API key. Do not put `.env`, VPN files, or logs containing private values in Git or public support reports.
