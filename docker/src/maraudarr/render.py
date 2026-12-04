@@ -341,6 +341,7 @@ def _filter_homepage_env(
             "speedtest-tracker" in selected
         ),
     }
+
     # The Plundarr preset also offers a card for Plex running on a different host.
     if "plex" not in selected:
         section = section.replace("http://${HOMEPAGE_LAN_HOST}:32400", "http://host.or.ip:32400")
@@ -380,27 +381,35 @@ def _assignment_keys(source: str) -> set[str]:
 
 
 def _upgrade_homepage_links(rendered: str, existing: dict[str, str]) -> None:
-    """Upgrade only project-generated browser addresses containing the old placeholder."""
+    """Refresh generated browser links while preserving explicit addresses and comments."""
     port_defaults = dict(
         re.findall(r'^([A-Z_]+_WEBUI_PORT)="\$\{\1:-(\d+)\}"', rendered, re.MULTILINE)
     )
-    links = re.finditer(
-        r'^(HOMEPAGE_\w+)="\$\{\1:-(?:https?://)?\$\{HOMEPAGE_LAN_HOST\}:(\$\{\w+\}|32400)\}"',
+    browser_links = re.finditer(
+        r'^(HOMEPAGE_(?:VAR_\w+_HREF|EXTERNAL_URL|ALLOWED_HOSTS))="\$\{\1:-(?:https?://)?'
+        r'(?:\$\{HOMEPAGE_LAN_HOST\}|host\.or\.ip):(\$\{\w+\}|32400)\}"',
         rendered,
         re.MULTILINE,
     )
-    for link in links:
-        key, port = link.groups()
-        current = existing.get(key, "")
 
-        # Previous releases used either the published number or its environment reference.
-        legacy = link[0].replace("${HOMEPAGE_LAN_HOST}", "host.or.ip")
+    for link in browser_links:
+        key, port = link.groups()
+        saved = re.fullmatch(r'([^"]+="[^"]*")(\s+#.*)?', existing.get(key, ""))
+
+        # Older generators used either the published port number or its environment reference.
+        placeholder = link[0].replace("${HOMEPAGE_LAN_HOST}", "host.or.ip")
         port_key = port.removeprefix("${").removesuffix("}")
-        legacy_port = port_defaults.get(port_key, port)
-        for old in (legacy, legacy.replace(f":{port}", f":{legacy_port}")):
-            if current == old or re.fullmatch(re.escape(old) + r"\s+#.*", current):
-                existing[key] = link[0] + current[len(old) :]
-                break
+        previous_defaults = {
+            placeholder,
+            placeholder.replace(f":{port}", f":{port_defaults.get(port_key, port)}"),
+        }
+
+        # Removing local Plex restores the external card, unless the operator supplied its URL.
+        if key == "HOMEPAGE_VAR_PLEX_HREF":
+            previous_defaults.add(placeholder.replace("host.or.ip", "${HOMEPAGE_LAN_HOST}"))
+
+        if saved and saved[1] in previous_defaults:
+            existing[key] = link[0] + (saved[2] or "")
 
 
 def _preserve_whisparr_image_settings(existing: dict[str, str]) -> None:

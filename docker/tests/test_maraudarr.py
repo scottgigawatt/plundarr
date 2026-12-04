@@ -1009,6 +1009,7 @@ class MaraudarrTests(unittest.TestCase):
 
     def test_homepage_lan_links_upgrade_only_generated_placeholders(self) -> None:
         """Adopt old generated links while retaining off-host URLs, widgets and explicit ports."""
+
         plan = self.catalog.resolve("custom", add={"homepage", "radarr", "sonarr", "themerr"})
         previous = (
             'HOMEPAGE_LAN_HOST="nas.lan"\n'
@@ -1033,6 +1034,7 @@ class MaraudarrTests(unittest.TestCase):
                 for line in result.splitlines()
                 if line.partition("=")[0] in fixture_keys
             }
+
             with patch("maraudarr.render._existing_values", return_value=upgraded_settings):
                 self.assertEqual(
                     result, render_environment(self.catalog, plan, path, generate_secrets=False)
@@ -1052,6 +1054,7 @@ class MaraudarrTests(unittest.TestCase):
         self.assertIn('http://${HOMEPAGE_LAN_HOST}:${RADARR_WEBUI_PORT}}"', result)
         self.assertIn("# local movie UI", result)
         self.assertIn('https://${HOMEPAGE_LAN_HOST}:${THEMERR_WEBUI_PORT}}"', result)
+
         for line in previous.splitlines():
             if not line.startswith(("HOMEPAGE_VAR_RADARR_HREF=", "HOMEPAGE_VAR_THEMERR_HREF=")):
                 self.assertIn(line, result)
@@ -1064,6 +1067,36 @@ class MaraudarrTests(unittest.TestCase):
         self.assertIn(
             'HOMEPAGE_VAR_WIKI_HREF="${HOMEPAGE_VAR_WIKI_HREF:-http://host.or.ip}"', external
         )
+
+    def test_homepage_plex_link_follows_local_service_selection(self) -> None:
+        """Keep explicit Plex URLs while switching the generated card between local and external."""
+
+        local = self.catalog.resolve("plundarr", add={"plex"})
+        external = self.catalog.resolve("plundarr")
+        local_link = (
+            'HOMEPAGE_VAR_PLEX_HREF="${HOMEPAGE_VAR_PLEX_HREF:-http://${HOMEPAGE_LAN_HOST}:32400}"'
+        )
+        external_link = (
+            'HOMEPAGE_VAR_PLEX_HREF="${HOMEPAGE_VAR_PLEX_HREF:-http://host.or.ip:32400}"'
+        )
+        custom_link = 'HOMEPAGE_VAR_PLEX_HREF="https://plex.example.org"'
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / ".env"
+
+            # A user may add or remove local Plex when regenerating an existing Plundarr preset.
+            for plan, previous, expected in (
+                (external, local_link, external_link),
+                (local, external_link, local_link),
+                (external, custom_link, custom_link),
+                (local, custom_link, custom_link),
+            ):
+                with self.subTest(previous=previous, expected=expected):
+                    path.write_text(f"{previous}  # Plex browser address\n")
+                    result = render_environment(self.catalog, plan, path, generate_secrets=False)
+                    self.assertRegex(
+                        result, rf"(?m)^{re.escape(expected)} +# Plex browser address$"
+                    )
 
     def test_homepage_password_login_survives_generation_and_migration(self) -> None:
         """Add authentication to old deployments without rotating existing values."""

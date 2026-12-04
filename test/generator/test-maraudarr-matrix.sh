@@ -394,7 +394,7 @@ run_case duplex-monitoring --preset duplex --add tracearr,tautulli,homepage
 #
 run_case optional-media-tools --preset custom --add audiobookshelf,unpackerr,homepage
 
-# Resolve the fixture's actual .env in Compose, including an offset, a custom port, and an explicit proxy URL.
+# Use disposable LAN, port, and proxy overrides to exercise the browser links.
 homepage_fixture="${TEST_ROOT}/optional-media-tools"
 sed \
     -e 's/^HOMEPAGE_LAN_HOST=.*/HOMEPAGE_LAN_HOST="nas.lan"/' \
@@ -402,6 +402,8 @@ sed \
     -e 's|^HOMEPAGE_VAR_WIKI_HREF=.*|HOMEPAGE_VAR_WIKI_HREF="https://wiki.example.org"|' \
     "${homepage_fixture}/.env" > "${homepage_fixture}/.env.tmp"
 mv "${homepage_fixture}/.env.tmp" "${homepage_fixture}/.env"
+
+# Compare the links that Homepage receives with the ports Compose publishes.
 docker compose --project-directory "${homepage_fixture}" config --format json | "${PYTHON_BIN}" -c '
 import json
 import sys
@@ -411,6 +413,7 @@ homepage = services["homepage"]["environment"]
 assert homepage["HOMEPAGE_VAR_AUDIOBOOKSHELF_HREF"] == "http://nas.lan:41234"
 assert services["audiobookshelf"]["ports"][0]["published"] == "41234"
 assert homepage["HOMEPAGE_VAR_UNPACKERR_HREF"] == "http://nas.lan:35656"
+assert services["unpackerr"]["ports"][0]["published"] == "35656"
 assert homepage["HOMEPAGE_EXTERNAL_URL"] == "http://nas.lan:33000"
 assert homepage["HOMEPAGE_ALLOWED_HOSTS"] == "nas.lan:33000"
 assert homepage["HOMEPAGE_VAR_WIKI_HREF"] == "https://wiki.example.org"

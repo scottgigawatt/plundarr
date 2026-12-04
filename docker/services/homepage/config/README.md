@@ -27,9 +27,9 @@ Homepage uses two kinds of URL values:
 - `HOMEPAGE_VAR_*_HREF` controls where a dashboard card sends the browser.
 - `HOMEPAGE_VAR_*_URL` controls where a Homepage widget talks to the service API.
 
-Set `HOMEPAGE_LAN_HOST` in the generated `.env` to a hostname or address without a scheme, port, or path, such as `nas.lan`, `192.0.2.10`, or `[2001:db8::10]`. Local service links use that host and the configured published ports. For example, if Radarr publishes port `8787`, its card opens `http://nas.lan:8787`. Themerr uses HTTPS. Recreate Homepage after editing the environment.
+Set `HOMEPAGE_LAN_HOST` in the generated `.env` to a hostname or address without a scheme, port, or path, such as `nas.local`, `192.0.2.10`, or `[2001:db8::10]`. Local service links use that host and the configured published ports. For example, if Radarr publishes port `8787`, its card opens `http://nas.local:8787`. Themerr uses HTTPS. Recreate Homepage after editing the environment.
 
-For a reverse proxy or a service on another host, set its individual `HOMEPAGE_VAR_*_HREF` to the full browser URL. Supply separate destinations for DSM, wiki bookmarks, and the external Plex card. Keep widget API endpoints reachable from inside Docker.
+For a reverse proxy or a service on another host, set its individual `HOMEPAGE_VAR_*_HREF` to the full browser URL. Supply separate destinations for DSM and wiki bookmarks. The default Plex link follows the LAN host while local Plex is selected. If you remove local Plex, set the card to your external Plex URL. An explicit Plex URL survives either selection. Keep widget API endpoints reachable from inside Docker.
 
 Regeneration upgrades the original generated browser-address placeholders. It preserves explicit URLs, custom ports, widget credentials, and configured login addresses and allowed hosts.
 
