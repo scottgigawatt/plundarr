@@ -24,6 +24,7 @@
         "rgba",
         "govulncheck",
         "rootfs",
+        "cacheonly",
         "startswith",
         "absmiddle",
         "stashapp",
