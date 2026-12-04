@@ -53,7 +53,7 @@ Maraudarr prepares mounts; configure library records inside each application aft
 
 ## Add Audiobookshelf or Unpackerr
 
-Select `audiobookshelf` for audiobook and podcast playback or `unpackerr` for archived torrent downloads. Both are optional. To add both to Plundarr:
+Select `audiobookshelf` for read-only audiobook playback and optional podcast downloads or `unpackerr` for archived torrent downloads. Both are optional. To add both to Plundarr:
 
 ```sh
 make generate PRESET=plundarr ADD_SERVICES=audiobookshelf,unpackerr

@@ -1206,7 +1206,6 @@ class MaraudarrTests(unittest.TestCase):
                     "${AUDIOBOOKSHELF_CONFIG_PATH}:/config:rw",
                     "${AUDIOBOOKSHELF_METADATA_PATH}:/metadata:rw",
                     "${AUDIOBOOKSHELF_BOOKS_PATH}:/audiobooks:ro",
-                    "${AUDIOBOOKSHELF_PODCASTS_PATH}:/podcasts:rw",
                 ),
             ),
             ("unpackerr", 5656, ("${HOST_TORRENTS_DOWNLOADS_PATH}:/downloads/torrents:rw",)),
@@ -1224,6 +1223,35 @@ class MaraudarrTests(unittest.TestCase):
                     f"${{{variable}:-{port + plan.preset.host_port_offset}}}", environment
                 )
                 self.assertNotIn(service_id, self.catalog.resolve("plundarr").service_ids)
+
+    def test_audiobookshelf_only_mounts_a_configured_podcast_path(self) -> None:
+        """Generate books alone, opt into podcasts, then return to the books-only stack."""
+        plan = self.catalog.resolve("custom", selected={"audiobookshelf"})
+        mount = "${AUDIOBOOKSHELF_PODCASTS_PATH}:/podcasts:rw"
+
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory)
+            compose, env, _ = write_stack(self.catalog, plan, output)
+            self.assertIn(
+                'AUDIOBOOKSHELF_BOOKS_PATH="${AUDIOBOOKSHELF_BOOKS_PATH:-/volume1/audiobooks}"',
+                env.read_text(),
+            )
+            self.assertNotIn("/podcasts", compose.read_text())
+
+            for path, enabled in (
+                ('"/media/podcast downloads"', True),
+                ('""  # Books only', False),
+            ):
+                with self.subTest(path=path):
+                    env.write_text(f"AUDIOBOOKSHELF_PODCASTS_PATH={path}\n")
+                    write_stack(self.catalog, plan, output)
+                    self.assertIn(
+                        f"AUDIOBOOKSHELF_PODCASTS_PATH={path.split('  #')[0]}", env.read_text()
+                    )
+                    self.assertEqual(mount in compose.read_text(), enabled)
+                    self.assertNotIn(
+                        "/media/podcast downloads", (output / "example.env").read_text()
+                    )
 
     def test_custom_homepage_omits_unselected_cards_and_variables(self) -> None:
         """Exclude cards and variables for services outside a custom plan."""

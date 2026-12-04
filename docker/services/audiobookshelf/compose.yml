@@ -38,7 +38,7 @@ services:
       - ${AUDIOBOOKSHELF_CONFIG_PATH}:/config:rw      # Local database and user settings
       - ${AUDIOBOOKSHELF_METADATA_PATH}:/metadata:rw  # Covers, backups, and library metadata
       - ${AUDIOBOOKSHELF_BOOKS_PATH}:/audiobooks:ro   # Read-only audiobook library
-      - ${AUDIOBOOKSHELF_PODCASTS_PATH}:/podcasts:rw  # Podcast library and downloaded episodes
+      - ${AUDIOBOOKSHELF_PODCASTS_PATH}:/podcasts:rw  # Optional writable library for podcast downloads
 
     # Probe the local HTTP listener without credentials
     healthcheck:

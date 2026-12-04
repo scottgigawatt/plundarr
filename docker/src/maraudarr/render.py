@@ -240,12 +240,13 @@ def _prepare_service(
     return block.rstrip("\n") + "\n"
 
 
-def render_compose(catalog: Catalog, plan: StackPlan) -> str:
+def render_compose(catalog: Catalog, plan: StackPlan, *, include_podcasts: bool = False) -> str:
     """Render the complete comment-rich Compose file.
 
     Args:
         catalog: Validated source catalog containing templates and charts.
         plan: Resolved service selection in deterministic output order.
+        include_podcasts: Whether Audiobookshelf has a configured podcast directory.
 
     Returns:
         A single Compose document with unresolved environment variables and
@@ -264,6 +265,12 @@ def render_compose(catalog: Catalog, plan: StackPlan) -> str:
         source = catalog.source_path(service.compose).read_text()
         for name in service.compose_services:
             block = extract_service(source, name)
+            if name == "audiobookshelf" and not include_podcasts:
+                block = "\n".join(
+                    line
+                    for line in block.splitlines()
+                    if "${AUDIOBOOKSHELF_PODCASTS_PATH}" not in line
+                )
             service_blocks.append(
                 _prepare_service(
                     block,
@@ -965,14 +972,29 @@ def write_stack(
     compose_path = output_dir / "docker-compose.yml"
     env_path = output_dir / ".env"
     example_env_path = output_dir / "example.env"
-    compose = render_compose(catalog, plan)
     environment = render_environment(catalog, plan, env_path)
+
+    # A blank bind source is invalid in Compose, so omit the whole mount for books-only stacks.
+    podcast_path = re.search(r"^AUDIOBOOKSHELF_PODCASTS_PATH=(.*)$", environment, re.MULTILINE)
+    include_podcasts = (
+        "audiobookshelf" in plan.service_ids
+        and podcast_path is not None
+        and not re.fullmatch(r"""\s*(?:""|'')?\s*(?:#.*)?""", podcast_path.group(1))
+    )
+    compose = render_compose(catalog, plan, include_podcasts=include_podcasts)
     example_environment = render_environment(
         catalog,
         plan,
         None,
         generate_secrets=False,
     )
+    if include_podcasts:
+        # Keep the example usable with this Compose file without publishing the operator's path.
+        example_environment = _preserve_values(
+            example_environment,
+            {"AUDIOBOOKSHELF_PODCASTS_PATH": 'AUDIOBOOKSHELF_PODCASTS_PATH="./podcasts"'},
+        )
+
     output_dir.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".maraudarr-build-", dir=output_dir) as staging:
         staging_dir = Path(staging)
