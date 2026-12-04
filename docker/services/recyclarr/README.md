@@ -1,6 +1,6 @@
 # Recyclarr service chart ♻️
 
-Provides Recyclarr as a profile-gated, disposable synchronization tool. Its catalog dependencies add Radarr and Sonarr, matching the generated starter configuration. Normal `make up` runs do not start it. Preview and apply the selected configuration explicitly with:
+Recyclarr v9 runs the CLI in the `tools` profile. Each invocation starts its own temporary server and exits after the command completes. Its catalog dependencies add Radarr and Sonarr, matching the generated starter configuration. Normal `make up` runs do not start it. Preview and apply the selected configuration explicitly with:
 
 ```sh
 make recyclarr-preview PRESET=plundarr

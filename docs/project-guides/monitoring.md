@@ -66,7 +66,7 @@ Regeneration refreshes Homepage `services.yaml` from the selected source fragmen
 
 ## Back up and update
 
-Tracearr's database, Redis state, and backup workspace use project-scoped named Docker volumes. Docker manages their permissions; regeneration, `make down`, and `make remove-stack` preserve them.
+Tracearr's database, Redis state, poster cache, and backup workspace use project-scoped named Docker volumes. Docker manages their permissions; regeneration, `make down`, and `make remove-stack` preserve them.
 
 Watchtower can update Tracearr automatically. Its database and Redis are excluded from Watchtower updates. `make up` still pulls all selected images, so it can update a floating database or Redis tag. Review upstream release notes and export a backup before updating; use an exact image tag in `.env` when you need a fixed version.
 

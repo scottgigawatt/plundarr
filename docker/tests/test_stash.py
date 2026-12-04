@@ -50,7 +50,7 @@ class StashTests(unittest.TestCase):
 
         removed = self.catalog.resolve("boudoirr", remove={"stash"})
         self.assertNotIn("stash", removed.service_ids)
-        self.assertTrue({"cruisarr", "jellyfin"}.issubset(removed.service_ids))
+        self.assertTrue({"velvarr", "jellyfin"}.issubset(removed.service_ids))
 
     def test_writable_children_keep_other_media_read_only_and_state_separate(self) -> None:
         """Allow creator organization and recycling without writes to Whisparr libraries."""

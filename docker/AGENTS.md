@@ -69,7 +69,7 @@ Keep imports rooted at `maraudarr`. Tests must exercise generated comments, envi
 
 Keep the image small and deterministic. Pin the Alpine base image by digest and Python packages by exact version plus hash. Runtime UID, GID, install paths, and OCI release metadata must remain configurable through build arguments.
 
-Runtime service images follow their supported upstream floating channels. Whisparr must default to hotio's `v3` channel because hotio's `latest` channel still tracks Whisparr v2; do not document or test a pre-v3 Whisparr deployment.
+Runtime service images follow their supported upstream floating channels. Whisparr defaults to the official `v5-develop` image. Keep hotio's `v3` stable image selectable for Main and Alt. Both channels use the same environment variable names.
 
 The entrypoint must use `exec` so Maraudarr receives signals directly. The image is a short-lived tool and should not define a long-running healthcheck.
 

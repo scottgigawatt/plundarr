@@ -1,12 +1,12 @@
 # Cruisarr service chart 🔞
 
-Adds the private [Cruisarr discovery and request application](https://github.com/scottgigawatt/cruisarr) as a removable Boudoirr default. Use this chart reference to review image access, container settings, and generated configuration. Follow the [Cruisarr setup guide](../../../docs/project-guides/cruisarr.md) to launch the service and connect applications.
+Adds the private [Cruisarr discovery and request application](https://github.com/scottgigawatt/cruisarr) as an optional service. Use this chart reference to review image access, container settings, and generated configuration. Follow the [Cruisarr setup guide](../../../docs/project-guides/cruisarr.md) to launch the service and connect applications.
 
 ## Select the service
 
-Both CLI generation and the interactive picker select Cruisarr initially for Boudoirr. Use `REMOVE_SERVICES=cruisarr` or clear its checkbox to omit it. Jellyfin is also removable. Other presets can add either service explicitly.
+Select Cruisarr in `make configure` or pass `ADD_SERVICES=cruisarr`. To use it as Boudoirr's only request app, also pass `REMOVE_SERVICES=velvarr`.
 
-Whisparr and Jellyfin are recommended integrations rather than required local containers. Jellyfin provides owner setup and user authentication; Whisparr v3 fulfills approved requests. Either server can run in another project or on another host.
+Whisparr and Jellyfin are recommended integrations rather than required local containers. Jellyfin provides owner setup and user authentication; Whisparr fulfills approved requests. Either server can run in another project or on another host.
 
 ## Image access and updates
 

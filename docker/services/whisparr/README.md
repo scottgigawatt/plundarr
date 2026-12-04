@@ -1,8 +1,8 @@
 # Whisparr service chart 🔞
 
-Automates an adult media library with Whisparr v3 and anchors the Boudoirr preset. The chart defaults to hotio's floating `v3` release channel because its `latest` tag still tracks Whisparr v2. Download clients remain selectable; tags below v3 are unsupported. Keep the cargo sorted before setting sail.
+Whisparr Main manages movies and scenes in Boudoirr. The default image is `ghcr.io/whisparr/whisparr:v5-develop`. Set `WHISPARR_IMAGE` and `WHISPARR_TAG` in the generated `.env` to select another image.
 
-Whisparr organizes movies and scenes. Movies support **TMDB** or **TPDB**, selected independently per instance under **Settings → General → Movie metadata source**; scenes use StashDB. Fresh Whisparr v3 instances default to TMDB, which supports movie collections. To use both movie providers, select the optional [Whisparr Alt service](../whisparr-alt/README.md) and choose a different provider in each instance. Either instance can use either movie provider. Both instances wait for Prowlarr to be healthy during Compose startup.
+Add the optional [Whisparr Alt service](../whisparr-alt/README.md) to manage a separate library or use a different movie provider. Each instance has its own database and waits for Prowlarr to be healthy before starting.
 
 ## Review the selective mounts
 
@@ -26,9 +26,7 @@ A 1 MiB temporary filesystem supplies the writable `/data` parent with the confi
 2. Add `/data` as Whisparr's root folder. Under **Settings → Media Management**, use `movies/` as the leading directory in **Movie Folder Format** and `scenes/` in **Scene Folder Format**, retaining your naming tokens after each prefix. Whisparr chooses the format from the matched item's scene/movie type; root folders have no provider designation.
 3. Set **Scene Import Folder Format** to `import`. Whisparr resolves this relative to `/data`, scanning `/data/import`. Use the corresponding movie or scene import screen and select the intended files. Process shared staging through one instance at a time.
 4. Set **Recycling Bin** to `/data/recycle` and review the cleanup interval. The mount alone does not enable recycling. Use a different host recycle directory for each instance so one instance's cleanup does not remove the other's files.
-5. Choose **TMDB** or **TPDB** under **Settings → General → Movie metadata source** before adding or importing movies. This setting applies to movies; scene lookups use StashDB. Host directory names do not select a metadata provider. Configure Prowlarr with this instance's own API key and use distinct download-client categories for the two instances.
-
-Maraudarr preserves existing `.env` assignments, databases, and provider settings during regeneration. Review the generated movie paths before launch. Changing a provider does not convert existing records or move files; refresh uses each record's stored provider. See upstream [movie-provider defaults](https://github.com/Whisparr/Whisparr-Eros/blob/v3.6.4-release.1865/src/NzbDrone.Core/Configuration/ConfigService.cs#L610-L615), [search routing and collection metadata](https://github.com/Whisparr/Whisparr-Eros/blob/v3.6.4-release.1865/src/NzbDrone.Core/MetadataSource/SkyHook/SkyHookProxy.cs), and [refresh behavior](https://github.com/Whisparr/Whisparr-Eros/blob/v3.6.4-release.1865/src/NzbDrone.Core/Movies/RefreshMovieService.cs).
+5. On v5, select the instance's scene and movie metadata sources before adding media. The selection locks when saved. For Velvarr, choose StashDB scenes and TPDB movies.
 
 Whisparr's import operation moves matched files into their generated library folders; it does not require hardlinks. Transfers across separate mounts can copy and then remove the source rather than perform an atomic rename. Allow enough destination space and verify the imported file before clearing staging. See the upstream [import operation](https://github.com/Whisparr/Whisparr-Eros/blob/v3.6.4-release.1865/src/Whisparr.Api.V3/Movies/MovieImportController.cs) and [relative import-folder resolution](https://github.com/Whisparr/Whisparr-Eros/blob/v3.6.4-release.1865/src/NzbDrone.Core/RootFolders/RootFolderService.cs).
 

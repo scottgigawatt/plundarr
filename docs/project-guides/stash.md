@@ -10,13 +10,13 @@ The chart uses the official stable `stashapp/stash:latest` image. Confirm archit
 
 ## Select or omit Stash
 
-Boudoirr includes Stash, Jellyfin, and Cruisarr as independently removable defaults. The interactive `make configure` picker starts all three checked. For non-interactive generation:
+Boudoirr includes Stash, Jellyfin, and Velvarr as independently removable defaults. The interactive `make configure` picker starts all three checked. For non-interactive generation:
 
 ```sh
 make generate PRESET=boudoirr
 ```
 
-To omit Stash while retaining Jellyfin and Cruisarr:
+To omit Stash while retaining Jellyfin and Velvarr:
 
 ```sh
 make generate PRESET=boudoirr REMOVE_SERVICES=stash

@@ -1,0 +1,12 @@
+#
+# Copyright 2025-2026 Scott Gigawatt
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# audiobookshelf.yaml: Homepage link for Audiobookshelf.
+#
+
+    - Audiobookshelf:
+        icon: audiobookshelf
+        href: {{HOMEPAGE_VAR_AUDIOBOOKSHELF_HREF}}
+        description: Audiobooks and podcasts

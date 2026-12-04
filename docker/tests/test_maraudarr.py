@@ -119,7 +119,7 @@ class MaraudarrTests(unittest.TestCase):
                 "prowlarr",
                 "qbittorrent",
                 "whisparr",
-                "cruisarr",
+                "velvarr",
                 "jellyfin",
                 "stash",
                 "cleanuparr",
@@ -131,8 +131,8 @@ class MaraudarrTests(unittest.TestCase):
         self.assertIn("  jellyfin:", compose)
         self.assertNotIn("  plex:", compose)
 
-    def test_whisparr_defaults_to_the_v3_release_channel(self) -> None:
-        """Keep Boudoirr on Whisparr v3 instead of hotio's v2 latest tag."""
+    def test_whisparr_defaults_to_v5_develop(self) -> None:
+        """Use the official development channel for new Boudoirr projects."""
 
         environment = render_environment(
             self.catalog,
@@ -141,7 +141,7 @@ class MaraudarrTests(unittest.TestCase):
             generate_secrets=False,
         )
 
-        self.assertIn('WHISPARR_TAG="${WHISPARR_TAG:-v3}"', environment)
+        self.assertIn('WHISPARR_TAG="${WHISPARR_TAG:-v5-develop}"', environment)
         self.assertNotIn('WHISPARR_TAG="${WHISPARR_TAG:-latest}"', environment)
 
     def test_automation_presets_support_optional_downloader_modes(self) -> None:
@@ -684,7 +684,10 @@ class MaraudarrTests(unittest.TestCase):
         self.assertIn("profiles:\n      - tools", recyclarr)
         self.assertIn("${RECYCLARR_CONFIG_PATH}:/config:rw", recyclarr)
         self.assertNotIn("ports:", recyclarr)
-        self.assertIn('RECYCLARR_TAG="${RECYCLARR_TAG:-8}"', environment)
+        self.assertIn('RECYCLARR_TAG="${RECYCLARR_TAG:-9}"', environment)
+        self.assertIn('entrypoint: ["/sbin/tini", "--", "recyclarr"]', recyclarr)
+        self.assertIn('RECYCLARR_SERVER_URL: ""', recyclarr)
+        self.assertIn('command: ["--help"]', recyclarr)
         self.assertIn(
             'HOST_MUSIC_PATH="${HOST_MUSIC_PATH:-/volume1/music/Music/Media/Music}"',
             environment,
@@ -866,7 +869,7 @@ class MaraudarrTests(unittest.TestCase):
         self.assertIn(19696, published_ports["boudoirr"])
         self.assertIn(18080, published_ports["boudoirr"])
         self.assertIn(21011, published_ports["boudoirr"])
-        self.assertIn(16699, published_ports["boudoirr"])
+        self.assertIn(16700, published_ports["boudoirr"])
         self.assertIn(18096, published_ports["boudoirr"])
         self.assertIn(28096, published_ports["jellyfin"])
         self.assertIn(48213, published_ports["calibre-web-automated"])
@@ -1175,7 +1178,7 @@ class MaraudarrTests(unittest.TestCase):
 
         plan = self.catalog.resolve(
             "plundarr",
-            add={"jellyfin", "nzbget", "sonarr-anime", "tautulli"},
+            add={"audiobookshelf", "unpackerr", "jellyfin", "nzbget", "sonarr-anime", "tautulli"},
         )
         homepage = render_homepage_services(self.catalog, plan)
 
@@ -1183,6 +1186,8 @@ class MaraudarrTests(unittest.TestCase):
         media_group = homepage[: homepage.index("- Data:")]
         downloads_group = homepage[homepage.index("- Downloads:") :]
         self.assertIn("- Jellyfin:", media_group)
+        self.assertIn("- Audiobookshelf:", media_group)
+        self.assertIn("- Unpackerr:", downloads_group)
         self.assertIn("- Calibre-Web Automated:", media_group)
         self.assertIn("- Sonarr Anime:", media_group)
         self.assertIn("{{HOMEPAGE_VAR_SONARR_ANIME_CONTAINER}}", media_group)
@@ -1190,6 +1195,63 @@ class MaraudarrTests(unittest.TestCase):
         self.assertIn("- NZBGet:", downloads_group)
         self.assertIn("{{HOMEPAGE_VAR_QBITTORRENT_CONTAINER}}", downloads_group)
         self.assertNotIn("- Jellyfin:", downloads_group)
+
+    def test_optional_audio_and_extraction_services_run_independently(self) -> None:
+        """Keep each add-on selectable alone and preserve its storage and port contract."""
+        for service_id, port, mounts in (
+            (
+                "audiobookshelf",
+                13378,
+                (
+                    "${AUDIOBOOKSHELF_CONFIG_PATH}:/config:rw",
+                    "${AUDIOBOOKSHELF_METADATA_PATH}:/metadata:rw",
+                    "${AUDIOBOOKSHELF_BOOKS_PATH}:/audiobooks:ro",
+                ),
+            ),
+            ("unpackerr", 5656, ("${HOST_TORRENTS_DOWNLOADS_PATH}:/downloads/torrents:rw",)),
+        ):
+            with self.subTest(service=service_id):
+                plan = self.catalog.resolve("custom", selected={service_id})
+                self.assertEqual(plan.service_ids, (service_id,))
+                chart = render_compose(self.catalog, plan)
+                for mount in mounts:
+                    self.assertIn(mount, chart)
+
+                variable = service_id.upper() + "_WEBUI_PORT"
+                environment = render_environment(self.catalog, plan, None, generate_secrets=False)
+                self.assertIn(
+                    f"${{{variable}:-{port + plan.preset.host_port_offset}}}", environment
+                )
+                self.assertNotIn(service_id, self.catalog.resolve("plundarr").service_ids)
+
+    def test_audiobookshelf_only_mounts_a_configured_podcast_path(self) -> None:
+        """Generate books alone, opt into podcasts, then return to the books-only stack."""
+        plan = self.catalog.resolve("custom", selected={"audiobookshelf"})
+        mount = "${AUDIOBOOKSHELF_PODCASTS_PATH}:/podcasts:rw"
+
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory)
+            compose, env, _ = write_stack(self.catalog, plan, output)
+            self.assertIn(
+                'AUDIOBOOKSHELF_BOOKS_PATH="${AUDIOBOOKSHELF_BOOKS_PATH:-/volume1/audiobooks}"',
+                env.read_text(),
+            )
+            self.assertNotIn("/podcasts", compose.read_text())
+
+            for path, enabled in (
+                ('"/media/podcast downloads"', True),
+                ('""  # Books only', False),
+            ):
+                with self.subTest(path=path):
+                    env.write_text(f"AUDIOBOOKSHELF_PODCASTS_PATH={path}\n")
+                    write_stack(self.catalog, plan, output)
+                    self.assertIn(
+                        f"AUDIOBOOKSHELF_PODCASTS_PATH={path.split('  #')[0]}", env.read_text()
+                    )
+                    self.assertEqual(mount in compose.read_text(), enabled)
+                    self.assertNotIn(
+                        "/media/podcast downloads", (output / "example.env").read_text()
+                    )
 
     def test_custom_homepage_omits_unselected_cards_and_variables(self) -> None:
         """Exclude cards and variables for services outside a custom plan."""

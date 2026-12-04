@@ -204,6 +204,7 @@ COMPOSE_LOGS_OPTIONS           ?= --follow
 MARAUDARR_IMAGE                ?= ghcr.io/scottgigawatt/maraudarr:latest
 MARAUDARR_COMPOSE_PROJECT_NAME ?= maraudarr
 MARAUDARR_COMPOSE_FILE         ?= docker-compose.maraudarr.yml
+MARAUDARR_COMPOSE_BUILD_FILE   ?= docker-compose.maraudarr.build.yml
 MARAUDARR_ENV_FILE             ?= example.maraudarr.env
 MARAUDARR_OUTPUT               ?= /output
 MARAUDARR_OUTPUT_ROOT          ?= $(MARAUDARR_OUTPUT)/$(DEPLOYMENT_ROOT)
@@ -365,52 +366,37 @@ PLUNDARR_COMPOSE = \
 	--file $(COMPOSE_FILE)
 
 #
-# Docker Compose command used to build Maraudarr from its self-contained image
-# context. This file and environment pair never replace generated Plundarr files.
+# Run Maraudarr from its image. Add the source overlay only for builds.
 #
 MARAUDARR_COMPOSE = \
 	MARAUDARR_IMAGE="$(MARAUDARR_IMAGE)" \
-	BUILDX_BUILDER="$(BUILDX_BUILDER_NAME)" \
+	MARAUDARR_OUTPUT="$(MARAUDARR_OUTPUT)" \
 	$(DOCKER_COMPOSE) \
 	--project-name "$(MARAUDARR_COMPOSE_PROJECT_NAME)" \
-	--env-file $(MARAUDARR_ENV_FILE) \
-	--file $(MARAUDARR_COMPOSE_FILE)
+	--env-file "$(MARAUDARR_ENV_FILE)" \
+	--file "$(MARAUDARR_COMPOSE_FILE)"
+MARAUDARR_BUILD_COMPOSE = BUILDX_BUILDER="$(BUILDX_BUILDER_NAME)" $(MARAUDARR_COMPOSE) --file "$(MARAUDARR_COMPOSE_BUILD_FILE)"
 
 #
-# Hardened Docker options shared by every published Maraudarr image command.
-# The host identity keeps generated files editable by the invoking user.
+# Run one disposable generator as the host user so generated files stay editable.
+# Batch commands disable stdin and the TTY; the picker uses the chart's terminal.
 #
-MARAUDARR_BASE_RUN_OPTIONS ?= \
-	--rm \
-	--read-only \
-	--network none \
-	--cap-drop ALL \
-	--security-opt no-new-privileges:true \
-	--tmpfs /tmp:rw,noexec,nosuid,size=64m \
-	--user "$$(id -u):$$(id -g)"
+MARAUDARR_RUN_OPTIONS     ?= --rm --no-deps --pull never --user "$$(id -u):$$(id -g)"
+MARAUDARR_RUN             = $(MARAUDARR_COMPOSE) run $(MARAUDARR_RUN_OPTIONS) --interactive=false -T maraudarr
+MARAUDARR_RUN_STYLED      = $(MARAUDARR_COMPOSE) run $(MARAUDARR_RUN_OPTIONS) --interactive=false maraudarr
+MARAUDARR_RUN_INTERACTIVE = $(MARAUDARR_COMPOSE) run $(MARAUDARR_RUN_OPTIONS) maraudarr
+MARAUDARR_BUILD           = $(MARAUDARR_BUILD_COMPOSE) build $(MARAUDARR_BUILD_OPTIONS) maraudarr
 
 #
-# Normal generation writes into this checkout. The smoke target adds its own
-# disposable output mount so it cannot alter a real generated deployment.
+# Give Buildx the same resolved build arguments for every supported platform.
 #
-MARAUDARR_RUN_OPTIONS ?= \
-	$(MARAUDARR_BASE_RUN_OPTIONS) \
-	--volume "$(CURDIR):$(MARAUDARR_OUTPUT):rw"
-
-#
-# Non-interactive, styled-list, and interactive Maraudarr image commands.
-#
-MARAUDARR_RUN             = $(DOCKER_BIN) run $(MARAUDARR_RUN_OPTIONS) $(MARAUDARR_IMAGE)
-MARAUDARR_RUN_STYLED      = $(DOCKER_BIN) run --tty $(MARAUDARR_RUN_OPTIONS) $(MARAUDARR_IMAGE)
-MARAUDARR_RUN_INTERACTIVE = $(DOCKER_BIN) run --interactive --tty $(MARAUDARR_RUN_OPTIONS) $(MARAUDARR_IMAGE)
-MARAUDARR_BUILD           = $(MARAUDARR_COMPOSE) build $(MARAUDARR_BUILD_OPTIONS) maraudarr
-MARAUDARR_PLATFORM_BUILD  = $(DOCKER_BUILDX) build \
-	--builder "$(BUILDX_BUILDER_NAME)" \
-	--pull \
-	--platform "$(MARAUDARR_BUILD_PLATFORMS)" \
-	--tag "$(MARAUDARR_MULTIARCH_IMAGE)" \
-	--file docker/Dockerfile \
-	docker
+MARAUDARR_PLATFORM_BUILD = \
+	definition="$$($(MARAUDARR_BUILD_COMPOSE) build --print maraudarr)" && \
+	printf '%s\n' "$$definition" | $(DOCKER_BUILDX) bake \
+		--builder "$(BUILDX_BUILDER_NAME)" --file - --pull \
+		--set "maraudarr.platform=$(MARAUDARR_BUILD_PLATFORMS)" \
+		--set "maraudarr.tags=$(MARAUDARR_MULTIARCH_IMAGE)" \
+		--set "maraudarr.output=type=cacheonly" maraudarr
 
 #
 # Localhost URL helper function.

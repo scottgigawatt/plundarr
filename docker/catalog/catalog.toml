@@ -94,6 +94,15 @@ url = "https://nzbget.com"
 order = 240
 requires = ["gluetun"]
 
+# Unpackerr extracts torrent archives for import by media automation services.
+[services.unpackerr]
+title = "Unpackerr"
+description = "Extracts torrent archives for import by media automation services."
+category = "Download clients"
+url = "https://unpackerr.zip/"
+order = 250
+recommended = ["qbittorrent"]
+
 #
 # Media automation services.
 #
@@ -132,7 +141,7 @@ category = "Media automation"
 url = "https://github.com/Whisparr/Whisparr"
 order = 330
 requires = ["prowlarr"]
-recommended = ["qbittorrent", "cruisarr"]
+recommended = ["qbittorrent", "velvarr"]
 
 # Whisparr Alt is an opt-in second instance with independent metadata-provider settings.
 [services.whisparr-alt]
@@ -142,7 +151,7 @@ category = "Media automation"
 url = "https://github.com/Whisparr/Whisparr"
 order = 335
 requires = ["prowlarr"]
-recommended = ["qbittorrent", "cruisarr"]
+recommended = ["qbittorrent", "velvarr"]
 
 # Bazarr adds subtitle automation to the Radarr and Sonarr libraries.
 [services.bazarr]
@@ -183,10 +192,19 @@ category = "Media experience"
 url = "https://github.com/seerr-team/seerr"
 order = 400
 
+# Velvarr provides the public request application for Boudoirr.
+[services.velvarr]
+title = "Velvarr"
+description = "Discover adult media and request titles through Jellyfin and Whisparr."
+category = "Media experience"
+url = "https://github.com/Skare69/velvarr"
+order = 404
+recommended = ["whisparr", "jellyfin"]
+
 # Cruisarr accepts adult-media requests with local or external Jellyfin and Whisparr.
 [services.cruisarr]
 title = "Cruisarr"
-description = "Discovers adult media and accepts requests with Jellyfin login and Whisparr fulfillment."
+description = "Accepts adult-media requests with Jellyfin and Whisparr. Requires private image access."
 category = "Media experience"
 url = "https://github.com/scottgigawatt/cruisarr"
 order = 405
@@ -232,6 +250,14 @@ description = "Manages, serves, and automatically ingests an ebook library."
 category = "Media servers"
 url = "https://github.com/crocodilestick/Calibre-Web-Automated"
 order = 425
+
+# Audiobookshelf serves audiobook and podcast libraries with per-user listening progress.
+[services.audiobookshelf]
+title = "Audiobookshelf"
+description = "Serves audiobook and podcast libraries with per-user listening progress."
+category = "Media servers"
+url = "https://www.audiobookshelf.org/"
+order = 426
 
 # Kometa manages Plex collections, metadata, and overlays from an external config tree.
 [services.kometa]
@@ -334,6 +360,7 @@ compose_services = ["tracearr-db", "tracearr-redis", "tracearr"]
 tracearr-db-data = "Tracearr PostgreSQL database containing application state and viewing history"
 tracearr-redis-data = "Tracearr Redis queue and cache data, persisted between container restarts"
 tracearr-backups = "Tracearr backup workspace mounted at /data/backup"
+tracearr-images = "Cached posters retained across Tracearr container recreation"
 
 # Duplicati backs up selected configuration and host data.
 [services.duplicati]
@@ -411,10 +438,10 @@ defaults = ["qbittorrent", "calibre-web-automated", "cleanuparr", "watchtower", 
 #
 # Boudoirr reuses the same catalog for an adult-media-focused stack.
 #
-# This preset pairs Whisparr with removable Cruisarr requests, Jellyfin playback, and Stash cataloging.
+# This preset pairs Whisparr with removable Velvarr requests, Jellyfin playback, and Stash cataloging.
 [presets.boudoirr]
 title = "Boudoirr"
-description = "Whisparr automation and VPN downloads with removable Cruisarr, Jellyfin, and Stash companions."
+description = "Whisparr automation and VPN downloads with removable Velvarr, Jellyfin, and Stash companions."
 project_name = "boudoirr"
 network_subnet = "172.21.0.0/16"
 network_ip_range = "172.21.5.0/24"
@@ -433,7 +460,7 @@ compose_summary = [
   "environment-specific settings for a seamless VPN setup.",
 ]
 core = ["privateerr", "gluetun", "flaresolverr", "prowlarr", "whisparr"]
-defaults = ["qbittorrent", "cruisarr", "jellyfin", "stash", "cleanuparr", "watchtower"]
+defaults = ["qbittorrent", "velvarr", "jellyfin", "stash", "cleanuparr", "watchtower"]
 
 #
 # Jellyfin keeps the standalone deployment deliberately small.

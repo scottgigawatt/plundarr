@@ -421,6 +421,9 @@ class UI:
             )
         if "calibre-web-automated" in selected:
             steps.append("Check CWA config, ingest, and library paths in .env.")
+        if "velvarr" in selected:
+            steps.append("Keep VELVARR_SECRET_KEY with backups; read VELVARR_SETUP_SECRET locally.")
+            steps.append("Open Velvarr, finish owner setup with Jellyfin, then connect Whisparr.")
         if "cruisarr" in selected:
             steps.append(
                 "Authenticate the deployment host to ghcr.io before pulling private Cruisarr images."
@@ -429,7 +432,7 @@ class UI:
             steps.append(
                 "Keep CRUISARR_SECRET_KEY with backups; read CRUISARR_SETUP_SECRET locally."
             )
-            steps.append("Complete Cruisarr setup with Jellyfin, then connect Whisparr v3.")
+            steps.append("Complete Cruisarr setup with Jellyfin, then connect Whisparr.")
 
         if "stash" in selected:
             steps.append("Review Stash's media paths and permissions in .env before launch.")

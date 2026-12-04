@@ -1,0 +1,50 @@
+#
+# Copyright 2025-2026 Scott Gigawatt
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# compose.yml: Maraudarr service chart for Unpackerr.
+#
+
+#
+# Define the project name for this stack.
+#
+name: ${COMPOSE_PROJECT_NAME}
+
+services:
+  #
+  # Extracts torrent archives for import by media automation services.
+  #
+  unpackerr:
+    <<:                      # Merge container identity and security settings
+      - *rootless-container  # Use the configured host user and shared group
+      - *security-hardening  # Drop capabilities and prevent privilege escalation
+
+    # Docker image and container information
+    image: golift/unpackerr:${UNPACKERR_TAG}                            # Use the upstream application image
+    container_name: ${COMPOSE_PROJECT_NAME}-unpackerr-${UNPACKERR_TAG}  # Namespace by project and tag
+    hostname: unpackerr                                                 # Internal service hostname
+
+    # Define the container environment
+    environment:
+      <<: *default-environment  # Use the configured time zone
+
+    # Publish the browser interface
+    ports:
+      - ${UNPACKERR_WEBUI_PORT}:5656  # Unpackerr web UI port
+
+    # Mount persistent storage
+    volumes:
+      - ${UNPACKERR_CONFIG_PATH}:/config:rw                     # Web UI settings and application state
+      - ${HOST_TORRENTS_DOWNLOADS_PATH}:/downloads/torrents:rw  # Same writable torrent directory as qBittorrent
+
+    # Probe the local HTTP listener without credentials
+    healthcheck:
+      <<: *default-healthcheck-settings  # Use the shared probe timings
+      test:
+        - CMD
+        - curl
+        - -fsS
+        - -o
+        - /dev/null
+        - http://127.0.0.1:5656/

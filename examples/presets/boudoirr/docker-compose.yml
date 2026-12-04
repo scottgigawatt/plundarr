@@ -19,7 +19,7 @@
 #   - prowlarr:      https://github.com/Prowlarr/Prowlarr
 #   - qbittorrent:   https://github.com/qbittorrent/qBittorrent
 #   - whisparr:      https://github.com/Whisparr/Whisparr
-#   - cruisarr:      https://github.com/scottgigawatt/cruisarr
+#   - velvarr:       https://github.com/Skare69/velvarr
 #   - jellyfin:      https://jellyfin.org
 #   - stash:         https://stashapp.cc/
 #   - cleanuparr:    https://github.com/Cleanuparr/Cleanuparr
@@ -176,18 +176,20 @@ services:
       PIA_PASS: ${PIA_PASS}                      # Set PIA password
 
       # Privateerr environment variables
-      PRIVATEERR_METADATA_PATH: ${PRIVATEERR_METADATA_PATH}                            # Path where Gluetun metadata will be generated
-      PRIVATEERR_HEALTHCHECK_MARKER: ${PRIVATEERR_HEALTHCHECK_MARKER}                  # File written after successful generation
-      PRIVATEERR_KEEPALIVE: ${PRIVATEERR_KEEPALIVE}                                    # true keeps Privateerr running after generation; required for recovery
-      PRIVATEERR_LOG_PATH: ${PRIVATEERR_LOG_PATH}                                      # Privateerr log file path
-      PRIVATEERR_AUTO_RECOVER: ${PRIVATEERR_AUTO_RECOVER}                              # true enables API-based recovery; requires a shared API key
-      PRIVATEERR_GLUETUN_API_KEY: ${PRIVATEERR_GLUETUN_API_KEY}                        # Shared control API key: 20-128 alphanumeric characters; keep private
-      PRIVATEERR_GLUETUN_URL: ${PRIVATEERR_GLUETUN_URL}                                # Internal authenticated Gluetun control API
-      PRIVATEERR_GLUETUN_HEALTH_URL: ${PRIVATEERR_GLUETUN_HEALTH_URL}                  # Internal Gluetun tunnel health endpoint
-      PRIVATEERR_RECOVERY_INTERVAL_SECONDS: ${PRIVATEERR_RECOVERY_INTERVAL_SECONDS}    # Seconds between health probes
-      PRIVATEERR_RECOVERY_FAILURE_SECONDS: ${PRIVATEERR_RECOVERY_FAILURE_SECONDS}      # Startup grace and continuous failure threshold in seconds
-      PRIVATEERR_RECOVERY_COOLDOWN_SECONDS: ${PRIVATEERR_RECOVERY_COOLDOWN_SECONDS}    # Initial retry delay in seconds; doubles up to one hour
-      PRIVATEERR_GENERATION_TIMEOUT_SECONDS: ${PRIVATEERR_GENERATION_TIMEOUT_SECONDS}  # Maximum seconds for one PIA generation
+      PRIVATEERR_METADATA_PATH: ${PRIVATEERR_METADATA_PATH}                                # Path where Gluetun metadata will be generated
+      PRIVATEERR_HEALTHCHECK_MARKER: ${PRIVATEERR_HEALTHCHECK_MARKER}                      # File written after successful generation
+      PRIVATEERR_KEEPALIVE: ${PRIVATEERR_KEEPALIVE}                                        # true keeps Privateerr running after generation; required for recovery
+      PRIVATEERR_LOG_PATH: ${PRIVATEERR_LOG_PATH}                                          # Privateerr log file path
+      PRIVATEERR_AUTO_RECOVER: ${PRIVATEERR_AUTO_RECOVER}                                  # true enables API-based recovery; requires a shared API key
+      PRIVATEERR_GLUETUN_API_KEY: ${PRIVATEERR_GLUETUN_API_KEY}                            # Shared control API key: 20-128 alphanumeric characters; keep private
+      PRIVATEERR_GLUETUN_URL: ${PRIVATEERR_GLUETUN_URL}                                    # Internal authenticated Gluetun control API
+      PRIVATEERR_GLUETUN_HEALTH_URL: ${PRIVATEERR_GLUETUN_HEALTH_URL}                      # Internal Gluetun tunnel health endpoint
+      PRIVATEERR_RECOVERY_INTERVAL_SECONDS: ${PRIVATEERR_RECOVERY_INTERVAL_SECONDS}        # Seconds between health probes
+      PRIVATEERR_RECOVERY_FAILURE_SECONDS: ${PRIVATEERR_RECOVERY_FAILURE_SECONDS}          # Startup grace and continuous failure threshold in seconds
+      PRIVATEERR_RECOVERY_COOLDOWN_SECONDS: ${PRIVATEERR_RECOVERY_COOLDOWN_SECONDS}        # Initial retry delay in seconds; doubles up to one hour
+      PRIVATEERR_RECOVER_ON_PORT_FORWARD: ${PRIVATEERR_RECOVER_ON_PORT_FORWARD}            # true allows same-region switching for a missing PIA port; requires fixed Gluetun
+      PRIVATEERR_PORT_FORWARD_FAILURE_SECONDS: ${PRIVATEERR_PORT_FORWARD_FAILURE_SECONDS}  # Seconds without a port before a switch (1–9999)
+      PRIVATEERR_GENERATION_TIMEOUT_SECONDS: ${PRIVATEERR_GENERATION_TIMEOUT_SECONDS}      # Maximum seconds for one PIA generation
 
     # Mount host directories into the container
     volumes:
@@ -210,7 +212,7 @@ services:
       - *exclude-from-watchtower-updates  # Update the VPN tunnel intentionally
 
     # Docker image and container information
-    image: qmcgaw/gluetun:${GLUETUN_TAG}                            # Run using the specified tag
+    image: qmcgaw/gluetun:${GLUETUN_TAG}${GLUETUN_IMAGE_PIN}        # Optional @sha256 digest fixes the image used for recovery
     container_name: ${COMPOSE_PROJECT_NAME}-gluetun-${GLUETUN_TAG}  # Namespace the container name by project and tag
     hostname: gluetun                                               # Set the container hostname
 
@@ -392,7 +394,7 @@ services:
       - *prowlarr-dependency   # Wait until Prowlarr indexer manager is healthy
 
     # Docker image and container information
-    image: ghcr.io/hotio/whisparr:${WHISPARR_TAG}                     # Run the floating v3 release channel
+    image: ${WHISPARR_IMAGE}:${WHISPARR_TAG}                          # Use the selected Whisparr repository and tag
     container_name: ${COMPOSE_PROJECT_NAME}-whisparr-${WHISPARR_TAG}  # Namespace the container name by project and tag
     hostname: whisparr                                                # Set the container hostname
 
@@ -410,37 +412,34 @@ services:
       - ${HOST_DOWNLOADS_PATH}:/downloads:rw       # Shared download tree for imports and hardlinks
 
   #
-  # Define the 'cruisarr' service for adult-media discovery and requests.
+  # Define the 'velvarr' service for adult-media discovery and requests.
   #
-  cruisarr:
-    <<:                                   # Merge shared container and security settings
-      - *rootless-container               # Run as the configured host user and group
-      - *security-hardening               # Drop capabilities and prevent privilege escalation
-      - *exclude-from-watchtower-updates  # Private image updates require an authenticated pull
+  velvarr:
+    <<:                      # Merge shared container and security settings
+      - *rootless-container  # Run as the configured host user and group
+      - *security-hardening  # Drop capabilities and prevent privilege escalation
 
     # Docker image and container information
-    image: ${CRUISARR_IMAGE}:${CRUISARR_TAG}                          # Image repository and tag configured in .env
-    container_name: ${COMPOSE_PROJECT_NAME}-cruisarr-${CRUISARR_TAG}  # Namespace the container name by project and tag
-    hostname: cruisarr                                                # Internal service hostname
-    init: true                                                        # Reap child processes and forward shutdown signals
-    read_only: true                                                   # Keep application code immutable
+    image: ${VELVARR_IMAGE}:${VELVARR_TAG}                          # Image repository and tag configured in .env
+    container_name: ${COMPOSE_PROJECT_NAME}-velvarr-${VELVARR_TAG}  # Namespace the container name by project and tag
+    hostname: velvarr                                               # Internal service hostname
+    init: true                                                      # Reap child processes and forward shutdown signals
+    read_only: true                                                 # Keep application code immutable
 
     # Define the container environment
     environment:
-      <<: *default-environment                                                     # Reuse the stack timezone
-      CRUISARR_DATA_DIR: /data                                                     # Persistent SQLite database and encrypted settings
-      CRUISARR_SECRET_KEY: ${CRUISARR_SECRET_KEY}                                  # 64 hex characters encrypt stored credentials; keep for recovery
-      CRUISARR_SETUP_SECRET: ${CRUISARR_SETUP_SECRET}                              # At least 32 characters protect the one-time owner setup
-      CRUISARR_ORIGIN: ${CRUISARR_ORIGIN}                                          # Optional browser origin, including scheme and host port
-      CRUISARR_ALLOW_HTTP: ${CRUISARR_ALLOW_HTTP}                                  # 1 permits private-network HTTP; 0 requires HTTPS outside loopback
-      CRUISARR_WHISPARR_LIBRARY_LIMIT_MIB: ${CRUISARR_WHISPARR_LIBRARY_LIMIT_MIB}  # Decoded library response limit in MiB; whole numbers from 2 to 256
-      CRUISARR_UPDATE_CHECK: ${CRUISARR_UPDATE_CHECK}                              # 1 enables private-repository release checks; 0 disables them
-      CRUISARR_DISCORD_WEBHOOK_URL: ${CRUISARR_DISCORD_WEBHOOK_URL}                # Optional HTTPS webhook; empty disables notifications
-      CRUISARR_DISCORD_DETAIL: ${CRUISARR_DISCORD_DETAIL}                          # 1 includes titles; 0 sends identity-only messages
+      <<: *default-environment                                     # Reuse the stack timezone
+      VELVARR_SECRET_KEY: ${VELVARR_SECRET_KEY}                    # 64 hex characters encrypt stored credentials; keep for recovery
+      VELVARR_SETUP_SECRET: ${VELVARR_SETUP_SECRET}                # At least 32 characters protect the one-time owner setup
+      VELVARR_ORIGIN: ${VELVARR_ORIGIN}                            # Optional browser origin, including scheme and host port
+      VELVARR_ALLOW_HTTP: ${VELVARR_ALLOW_HTTP}                    # 1 permits private-network HTTP; 0 requires HTTPS outside loopback
+      VELVARR_UPDATE_CHECK: ${VELVARR_UPDATE_CHECK}                # 1 enables release notices; 0 disables them
+      VELVARR_DISCORD_WEBHOOK_URL: ${VELVARR_DISCORD_WEBHOOK_URL}  # Optional HTTPS webhook; empty disables notifications
+      VELVARR_DISCORD_DETAIL: ${VELVARR_DISCORD_DETAIL}            # 1 includes titles; 0 sends identity-only messages
 
     # Publish the web interface independently of the internal service port
     ports:
-      - ${CRUISARR_WEBUI_PORT}:6699  # Host web port; the application and healthcheck always use 6699
+      - ${VELVARR_WEBUI_PORT}:6699  # Host web port; the application and healthcheck always use 6699
 
     # Provide writable scratch space alongside the read-only root filesystem
     tmpfs:
@@ -448,12 +447,12 @@ services:
 
     # Persist the SQLite database and encrypted integration credentials
     volumes:
-      - ${CRUISARR_CONFIG_PATH}:/data:rw  # Data directory writable by DEFAULT_PUID and DEFAULT_PGID
+      - ${VELVARR_CONFIG_PATH}:/data:rw  # Data directory writable by DEFAULT_PUID and DEFAULT_PGID
 
-    # Check storage readiness without requiring owner setup
+    # Check the public health endpoint without requiring owner setup
     healthcheck:
       <<: *default-healthcheck-settings  # Reuse the stack healthcheck timing
-      test:                              # Check storage readiness without requiring owner setup
+      test:                              # Check the public health endpoint without requiring owner setup
         - CMD
         - node
         - -e

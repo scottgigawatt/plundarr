@@ -1,0 +1,12 @@
+#
+# Copyright 2025-2026 Scott Gigawatt
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# unpackerr.yaml: Homepage link for Unpackerr.
+#
+
+    - Unpackerr:
+        icon: unpackerr
+        href: {{HOMEPAGE_VAR_UNPACKERR_HREF}}
+        description: Torrent archive extraction

@@ -244,7 +244,7 @@ run_case duplex-core \
     --remove pattrmm,notifiarr
 
 #
-# Default Boudoirr voyage with removable Cruisarr, Jellyfin, and Stash companions.
+# Default Boudoirr voyage with removable Velvarr, Jellyfin, and Stash companions.
 #
 run_case boudoirr --preset boudoirr
 run_case boudoirr-vue --preset boudoirr --add jellyfin-vue,homepage
@@ -254,6 +254,30 @@ run_case boudoirr-external-vue --preset boudoirr --remove jellyfin --add jellyfi
 # The optional second Whisparr has independent state and conditional Homepage settings.
 #
 run_case boudoirr-whisparr-alt --preset boudoirr --add whisparr-alt,homepage
+# Resolve both default images and an independent Alt override using the same two services.
+for variant in defaults custom-alt; do
+    case "${variant}" in
+        defaults) set -- docker compose ;;
+        custom-alt) set -- env WHISPARR_ALT_IMAGE=ghcr.io/hotio/whisparr WHISPARR_ALT_TAG=v3 docker compose ;;
+    esac
+    "$@" --project-directory "${TEST_ROOT}/boudoirr-whisparr-alt" config --format json | "${PYTHON_BIN}" -c '
+import json
+import os
+import sys
+
+services = json.load(sys.stdin)["services"]
+assert {name for name in services if name.startswith("whisparr")} == {"whisparr", "whisparr-alt"}
+for name in ("whisparr", "whisparr-alt"):
+    service = services[name]
+    expected = "ghcr.io/whisparr/whisparr:v5-develop"
+    if name == "whisparr-alt" and sys.argv[1] == "custom-alt":
+        expected = "ghcr.io/hotio/whisparr:v3"
+    assert service["image"] == expected
+    config = next(mount for mount in service["volumes"] if mount["target"] == "/config")
+    assert os.path.basename(config["source"]) == name
+' "${variant}"
+done
+
 run_case whisparr-alt --preset custom --add whisparr-alt,homepage
 
 #
@@ -277,17 +301,15 @@ run_case boudoirr-plex \
     --add plex
 
 #
-# Cruisarr is a removable Boudoirr default and remains selectable in custom stacks.
+# Exercise Velvarr alone, the private alternative, and both request apps together.
 #
-run_case boudoirr-cruisarr \
-    --preset boudoirr \
-    --add homepage
-run_case boudoirr-without-cruisarr --preset boudoirr --remove cruisarr
-run_case boudoirr-without-companions --preset boudoirr --remove cruisarr,jellyfin,stash
+run_case boudoirr-cruisarr --preset boudoirr --add cruisarr,homepage --remove velvarr
+run_case boudoirr-both-requests --preset boudoirr --add cruisarr,homepage
+run_case boudoirr-without-companions --preset boudoirr --remove velvarr,jellyfin,stash
 
 # Stash is independent of the other companions and can accompany an external Jellyfin.
 run_case boudoirr-without-stash --preset boudoirr --remove stash --add homepage
-run_case boudoirr-stash-only-companion --preset boudoirr --remove cruisarr,jellyfin --add homepage
+run_case boudoirr-stash-only-companion --preset boudoirr --remove velvarr,jellyfin --add homepage
 run_case custom-stash --preset custom --add stash,homepage
 run_case plundarr-stash --preset plundarr --add stash
 run_case jellyfin-stash --preset jellyfin --add stash
@@ -368,11 +390,16 @@ run_case plundarr-without-tracearr --preset plundarr --remove tracearr
 run_case duplex-monitoring --preset duplex --add tracearr,tautulli,homepage
 
 #
+# The audiobook server and torrent archive extractor use independent settings.
+#
+run_case optional-media-tools --preset custom --add audiobookshelf,unpackerr,homepage
+
+#
 # Every catalog service in one chart catches cross-service interpolation errors.
 #
 run_case everything \
     --preset plundarr \
-    --add portainer,apprise,imagemaid,jellyfin,jellyfin-vue,lidarr,notifiarr,nzbget,overlay-reset,pattrmm,plex,recyclarr,sabnzbd,sonarr-anime,tautulli,themerr,cruisarr,stash,watchtower,whisparr,whisparr-alt
+    --add audiobookshelf,unpackerr,velvarr,portainer,apprise,imagemaid,jellyfin,jellyfin-vue,lidarr,notifiarr,nzbget,overlay-reset,pattrmm,plex,recyclarr,sabnzbd,sonarr-anime,tautulli,themerr,cruisarr,stash,watchtower,whisparr,whisparr-alt
 
 #
 # Report one clear success line after every Compose chart passes.

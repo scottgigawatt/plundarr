@@ -22,7 +22,8 @@ The current catalog includes `plundarr`, `boudoirr`, `jellyfin`, `plex`, `calibr
 ## Repository map
 
 - `docker/`: Complete Maraudarr image build context. Follow [Docker guidance](docker/AGENTS.md) for changes in this directory.
-- `docker-compose.maraudarr.yml`: Local Maraudarr image build and run chart.
+- `docker-compose.maraudarr.yml`: Local Maraudarr run chart.
+- `docker-compose.maraudarr.build.yml`: Source build overlay for the Maraudarr run chart.
 - `example.maraudarr.env`: Maraudarr image build defaults.
 - `dist/`: Ignored generated Plundarr preset projects, each with Compose, environment, and runtime state.
 - `scripts/compose/`: Host-side generated-project helpers used by Make.

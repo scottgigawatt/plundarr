@@ -26,10 +26,13 @@ services:
     profiles:
       - tools
     restart: "no"
+    entrypoint: ["/sbin/tini", "--", "recyclarr"]  # Run the CLI and forward signals to its temporary server
+    command: ["--help"]                            # Show usage when no sync command is supplied
 
     # Define values consumed by the generated Recyclarr configuration
     environment:
       <<: *default-environment
+      RECYCLARR_SERVER_URL: ""  # Let the CLI start a private server for this command
       RECYCLARR_RADARR_URL: ${RECYCLARR_RADARR_URL}
       RECYCLARR_RADARR_API_KEY: ${RECYCLARR_RADARR_API_KEY}
       RECYCLARR_SONARR_URL: ${RECYCLARR_SONARR_URL}

@@ -42,11 +42,24 @@ The wrapper installed by Privateerr lets Privateerr reach Gluetun's health liste
 | `PRIVATEERR_RECOVERY_INTERVAL_SECONDS` | `30` | Seconds between health probes. |
 | `PRIVATEERR_RECOVERY_FAILURE_SECONDS` | `120` | Startup grace and continuous failure threshold, in seconds. |
 | `PRIVATEERR_RECOVERY_COOLDOWN_SECONDS` | `300` | Initial retry delay in seconds; failed attempts back off up to one hour. |
+| `PRIVATEERR_RECOVER_ON_PORT_FORWARD` | `true` for fresh paired stacks | Allow same-region server switching when a healthy tunnel has lost its PIA forwarded port. |
+| `PRIVATEERR_PORT_FORWARD_FAILURE_SECONDS` | `300` | Seconds of confirmed port loss before each switch attempt (1–9999). |
 | `PRIVATEERR_GENERATION_TIMEOUT_SECONDS` | `180` | Maximum seconds for each PIA configuration generation. |
 
-To disable recovery, set `PRIVATEERR_AUTO_RECOVER=false` in the generated `.env` and recreate the complete stack with `make up PRESET=YOUR-PRESET`. The wrapper then uses your normal `GLUETUN_HEALTH_RESTART_VPN` setting. A manually stopped VPN pauses automatic recovery; an unreachable or unauthorized control API does not trigger repeated PIA registrations. A port-forwarding-only failure does not rotate a healthy tunnel.
+To disable recovery, set `PRIVATEERR_AUTO_RECOVER=false` in the generated `.env` and recreate the complete stack with `make up PRESET=YOUR-PRESET`. The wrapper then uses your normal `GLUETUN_HEALTH_RESTART_VPN` setting. A manually stopped VPN pauses automatic recovery; an unreachable or unauthorized control API does not trigger repeated PIA registrations.
 
 Recovery respects `PIA_AUTOCONNECT`, `PIA_PREFERRED_REGION`, and `PIA_PF`. With `PIA_AUTOCONNECT=false`, recovery stays within your selected region. With automatic selection enabled, recovery tries eligible endpoints in the current region before other regions. See [Privateerr's recovery guide](https://scottgigawatt.github.io/privateerr/automatic-recovery/) for the full sequence, authentication routes, and limits.
+
+### Recover a missing forwarded port
+
+Privateerr 2.5.0 can switch a healthy VPN to another shared PIA server in the same region when Gluetun loses its forwarded port. A switch briefly interrupts traffic for applications that share the tunnel. Dedicated IPs stay on their assigned server.
+
+Fresh stacks that pair Privateerr and Gluetun enable this check and pin Gluetun to a build containing the [WireGuard shutdown fix](https://github.com/passteque/gluetun/pull/3510). Regeneration preserves your image and recovery settings. A stack with an existing environment and no forwarded-port recovery setting starts with the check off.
+
+1. Use Privateerr 2.5.0 or later with automatic recovery enabled, a shared PIA server, `PIA_PF=true`, `GLUETUN_VPN_PORT_FORWARDING=on`, and `GLUETUN_VPN_PORT_FORWARDING_PROVIDER="private internet access"`. A custom Gluetun control role needs [the recovery routes](https://scottgigawatt.github.io/privateerr/automatic-recovery/#recover-a-missing-forwarded-port), including `GET /v1/portforward`.
+2. To turn the check on, use the verified `GLUETUN_TAG` and `GLUETUN_IMAGE_PIN` from your generated `example.env`, then set `PRIVATEERR_RECOVER_ON_PORT_FORWARD=true` in `.env`. To turn it off, set it to `false`. A custom image must contain the shutdown fix before automatic server switching is safe.
+3. Set `PRIVATEERR_PORT_FORWARD_FAILURE_SECONDS` to change the five-minute wait (1–9999 seconds). Apply the image and environment to the project with `make up PRESET=YOUR-PRESET` or rebuild the project in Synology Container Manager.
+4. Check Privateerr's logs for `Gluetun tunnel is healthy and a forwarded port is assigned.` Privateerr tries at most two alternatives per incident. If the port stays unavailable, inspect Gluetun's forwarding errors.
 
 ### Configure the recovery wrapper
 

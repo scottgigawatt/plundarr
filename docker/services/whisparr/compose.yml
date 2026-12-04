@@ -23,7 +23,7 @@ services:
       - *prowlarr-dependency   # Wait until Prowlarr indexer manager is healthy
 
     # Docker image and container information
-    image: ghcr.io/hotio/whisparr:${WHISPARR_TAG}                     # Run the floating v3 release channel
+    image: ${WHISPARR_IMAGE}:${WHISPARR_TAG}                          # Use the selected Whisparr repository and tag
     container_name: ${COMPOSE_PROJECT_NAME}-whisparr-${WHISPARR_TAG}  # Namespace the container name by project and tag
     hostname: whisparr                                                # Set the container hostname
 

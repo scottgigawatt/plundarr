@@ -181,9 +181,12 @@ def _prepare_service(
             ),
             "Homepage Bazarr click target and widget": "bazarr" in selected,
             "Homepage Seerr click target and widget": "seerr" in selected,
+            "Homepage Velvarr click target": "velvarr" in selected,
             "Homepage Cruisarr click target": "cruisarr" in selected,
             "Homepage Stash click target": "stash" in selected,
             "Homepage Themerr click target": "themerr" in selected,
+            "Homepage Audiobookshelf click target": "audiobookshelf" in selected,
+            "Homepage Unpackerr click target": "unpackerr" in selected,
             "Homepage Jellyfin Vue click target": "jellyfin-vue" in selected,
             "Homepage Whisparr click target": "whisparr" in selected,
             "Homepage Whisparr Alt click target": "whisparr-alt" in selected,
@@ -237,12 +240,13 @@ def _prepare_service(
     return block.rstrip("\n") + "\n"
 
 
-def render_compose(catalog: Catalog, plan: StackPlan) -> str:
+def render_compose(catalog: Catalog, plan: StackPlan, *, include_podcasts: bool = False) -> str:
     """Render the complete comment-rich Compose file.
 
     Args:
         catalog: Validated source catalog containing templates and charts.
         plan: Resolved service selection in deterministic output order.
+        include_podcasts: Whether Audiobookshelf has a configured podcast directory.
 
     Returns:
         A single Compose document with unresolved environment variables and
@@ -261,6 +265,12 @@ def render_compose(catalog: Catalog, plan: StackPlan) -> str:
         source = catalog.source_path(service.compose).read_text()
         for name in service.compose_services:
             block = extract_service(source, name)
+            if name == "audiobookshelf" and not include_podcasts:
+                block = "\n".join(
+                    line
+                    for line in block.splitlines()
+                    if "${AUDIOBOOKSHELF_PODCASTS_PATH}" not in line
+                )
             service_blocks.append(
                 _prepare_service(
                     block,
@@ -314,9 +324,12 @@ def _filter_homepage_env(
         ),
         "Homepage Bazarr click-target and widget variables": "bazarr" in selected,
         "Homepage Seerr click-target and widget variables": "seerr" in selected,
+        "Homepage Velvarr click-target variables": "velvarr" in selected,
         "Homepage Cruisarr click-target variables": "cruisarr" in selected,
         "Homepage Stash click-target variables": "stash" in selected,
         "Homepage Themerr click-target variables": "themerr" in selected,
+        "Homepage Audiobookshelf click-target variables": "audiobookshelf" in selected,
+        "Homepage Unpackerr click-target variables": "unpackerr" in selected,
         "Homepage Jellyfin Vue click-target variables": "jellyfin-vue" in selected,
         "Homepage Whisparr click-target variables": "whisparr" in selected,
         "Homepage Whisparr Alt click-target variables": "whisparr-alt" in selected,
@@ -360,6 +373,27 @@ def _assignment_keys(source: str) -> set[str]:
     """Return assignment names found at the start of environment lines."""
     assignment = re.compile(r"^(?P<key>[A-Za-z_][A-Za-z0-9_]*)=", re.MULTILINE)
     return {match.group("key") for match in assignment.finditer(source)}
+
+
+def _preserve_whisparr_image_settings(existing: dict[str, str]) -> None:
+    """Keep the effective image and storage of stacks generated with earlier charts."""
+    preview_v5 = re.fullmatch(
+        r"""WHISPARR_CHANNEL=["']?v5-develop["']?(?:\s+#.*)?""",
+        existing.get("WHISPARR_CHANNEL", ""),
+    )
+    for prefix in ("WHISPARR", "WHISPARR_ALT"):
+        if preview_v5:
+            for field in ("IMAGE", "TAG", "CONFIG_PATH"):
+                key = f"{prefix}_{field}"
+                old_key = f"{prefix}_V5_{field}"
+                if old_key in existing:
+                    value = existing[old_key].split("=", 1)[1]
+                    existing[key] = f"{key}=" + value.replace("${" + old_key, "${" + key)
+
+        # Released tag-only charts used hotio for every tag, including custom builds.
+        if f"{prefix}_TAG" in existing and f"{prefix}_IMAGE" not in existing:
+            key = f"{prefix}_IMAGE"
+            existing[key] = f'{key}="${{{key}:-ghcr.io/hotio/whisparr}}"'
 
 
 def _preserve_values(rendered: str, existing: dict[str, str]) -> str:
@@ -419,7 +453,9 @@ def _generate_first_run_secrets(rendered: str, existing: dict[str, str]) -> str:
         "TRACEARR_JWT_SECRET": secrets.token_hex(32),
         "TRACEARR_COOKIE_SECRET": secrets.token_hex(32),
         "TRACEARR_AUTH_SECRET": secrets.token_hex(32),
+        "VELVARR_SECRET_KEY": secrets.token_hex(32),
         "CRUISARR_SECRET_KEY": secrets.token_hex(32),
+        "VELVARR_SETUP_SECRET": secrets.token_urlsafe(32),
         "CRUISARR_SETUP_SECRET": secrets.token_urlsafe(32),
     }
     for key, value in generated.items():
@@ -460,6 +496,7 @@ def render_environment(
     base_source = catalog.source_path("templates/environment.env").read_text()
     selected = set(plan.service_ids)
     include_plex_homepage = plan.preset.id == "plundarr" or "plex" in selected
+    existing_project = existing_path is not None and existing_path.is_file()
     rendered_sections = [base_source]
     for service in plan.services:
         section = catalog.source_path(service.environment).read_text()
@@ -470,6 +507,16 @@ def render_environment(
                 "${PRIVATEERR_AUTO_RECOVER:-true}",
                 "${PRIVATEERR_AUTO_RECOVER:-false}",
             )
+        # A fresh paired stack can switch endpoints using the verified Gluetun build.
+        # Existing stacks keep their image and opt in through their saved environment.
+        if service.id == "privateerr" and (existing_project or "gluetun" not in selected):
+            section = section.replace(
+                "${PRIVATEERR_RECOVER_ON_PORT_FORWARD:-true}",
+                "${PRIVATEERR_RECOVER_ON_PORT_FORWARD:-false}",
+            )
+        if service.id == "gluetun" and existing_project:
+            section = re.sub(r"^GLUETUN_IMAGE_PIN=.*$", 'GLUETUN_IMAGE_PIN=""', section, flags=re.M)
+
         if service.id == "homepage":
             section = _filter_homepage_env(
                 section,
@@ -574,6 +621,7 @@ def render_environment(
                 f"host.or.ip:{offset_port}",
             )
     existing = _existing_values(existing_path) if existing_path else {}
+    _preserve_whisparr_image_settings(existing)
     if generate_secrets:
         rendered = _generate_first_run_secrets(rendered, existing)
     rendered = _preserve_values(rendered, existing)
@@ -644,12 +692,14 @@ def render_homepage_services(catalog: Catalog, plan: StackPlan) -> str:
         ("sonarr-anime", "Sonarr Anime"),
         ("bazarr", "Bazarr"),
         ("seerr", "Seerr"),
+        ("velvarr", "Velvarr"),
         ("cruisarr", "Cruisarr"),
         ("themerr", "Themerr"),
         ("whisparr", "Whisparr"),
         ("whisparr-alt", "Whisparr Alt"),
         ("jellyfin", "Jellyfin"),
         ("stash", "Stash"),
+        ("audiobookshelf", "Audiobookshelf"),
         ("jellyfin-vue", "Jellyfin Vue"),
         ("calibre-web-automated", "Calibre-Web Automated"),
     ):
@@ -660,7 +710,9 @@ def render_homepage_services(catalog: Catalog, plan: StackPlan) -> str:
             "jellyfin",
             "stash",
             "jellyfin-vue",
+            "audiobookshelf",
             "calibre-web-automated",
+            "velvarr",
             "cruisarr",
             "themerr",
             "whisparr",
@@ -686,6 +738,7 @@ def render_homepage_services(catalog: Catalog, plan: StackPlan) -> str:
         ("qbittorrent", "qBittorrent"),
         ("sabnzbd", "SABnzbd"),
         ("nzbget", "NZBGet"),
+        ("unpackerr", "Unpackerr"),
     ):
         if service_id in selected:
             fragment = homepage_root / "fragments" / f"{service_id}.yaml"
@@ -919,14 +972,29 @@ def write_stack(
     compose_path = output_dir / "docker-compose.yml"
     env_path = output_dir / ".env"
     example_env_path = output_dir / "example.env"
-    compose = render_compose(catalog, plan)
     environment = render_environment(catalog, plan, env_path)
+
+    # A blank bind source is invalid in Compose, so omit the whole mount for books-only stacks.
+    podcast_path = re.search(r"^AUDIOBOOKSHELF_PODCASTS_PATH=(.*)$", environment, re.MULTILINE)
+    include_podcasts = (
+        "audiobookshelf" in plan.service_ids
+        and podcast_path is not None
+        and not re.fullmatch(r"""\s*(?:""|'')?\s*(?:#.*)?""", podcast_path.group(1))
+    )
+    compose = render_compose(catalog, plan, include_podcasts=include_podcasts)
     example_environment = render_environment(
         catalog,
         plan,
         None,
         generate_secrets=False,
     )
+    if include_podcasts:
+        # Keep the example usable with this Compose file without publishing the operator's path.
+        example_environment = _preserve_values(
+            example_environment,
+            {"AUDIOBOOKSHELF_PODCASTS_PATH": 'AUDIOBOOKSHELF_PODCASTS_PATH="./podcasts"'},
+        )
+
     output_dir.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".maraudarr-build-", dir=output_dir) as staging:
         staging_dir = Path(staging)

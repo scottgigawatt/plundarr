@@ -35,6 +35,30 @@ class WhisparrAltTests(unittest.TestCase):
         """Load the real service catalog for each generated-stack scenario."""
         self.catalog = Catalog(Path(__file__).resolve().parents[1])
 
+    def test_images_and_tags_are_independent_and_survive_regeneration(self) -> None:
+        """Keep distinct saved repositories, tags, and data paths for the two instances."""
+        plan = self.catalog.resolve("boudoirr", add={"whisparr-alt"})
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / ".env"
+            path.write_text(
+                'WHISPARR_TAG="v3"\nWHISPARR_ALT_IMAGE="example.com/custom"\nWHISPARR_ALT_TAG="pinned"\n'
+            )
+            legacy = render_environment(self.catalog, plan, path)
+            self.assertIn('WHISPARR_IMAGE="${WHISPARR_IMAGE:-ghcr.io/hotio/whisparr}"', legacy)
+            self.assertIn('WHISPARR_ALT_IMAGE="example.com/custom"', legacy)
+            self.assertIn('WHISPARR_ALT_TAG="pinned"', legacy)
+
+            # The active preview assignments include the database an operator already uses.
+            path.write_text(
+                'WHISPARR_CHANNEL="v5-develop"\nWHISPARR_V5_IMAGE="example.com/dev"\nWHISPARR_V5_TAG="pinned"\nWHISPARR_V5_CONFIG_PATH="./custom-db"\n'
+            )
+            preview = render_environment(self.catalog, plan, path)
+            self.assertIn('WHISPARR_IMAGE="example.com/dev"', preview)
+            self.assertIn('WHISPARR_TAG="pinned"', preview)
+            self.assertIn('WHISPARR_CONFIG_PATH="./custom-db"', preview)
+            self.assertNotIn("WHISPARR_V5_", preview)
+            self.assertNotIn("WHISPARR_CHANNEL", preview)
+
     def test_every_preset_starts_without_alt(self) -> None:
         """Avoid adding a second automation database through defaults or dependencies."""
         for preset_id in self.catalog.presets:
@@ -70,7 +94,7 @@ class WhisparrAltTests(unittest.TestCase):
         )
         self.assertIn("- *arr-stack-container", alt)
         self.assertIn("- *whisparr-healthcheck", alt)
-        self.assertIn("image: ghcr.io/hotio/whisparr:${WHISPARR_ALT_TAG}", alt)
+        self.assertIn("image: ${WHISPARR_ALT_IMAGE}:${WHISPARR_ALT_TAG}", alt)
         self.assertIn("${COMPOSE_PROJECT_NAME}-whisparr-alt-${WHISPARR_ALT_TAG}", alt)
         self.assertIn("hostname: whisparr-alt", alt)
         self.assertIn("${WHISPARR_ALT_WEBUI_PORT}:6969", alt)
@@ -121,7 +145,7 @@ class WhisparrAltTests(unittest.TestCase):
                 plan = self.catalog.resolve(preset_id, add={"whisparr", "whisparr-alt"})
                 environment = render_environment(self.catalog, plan, None, generate_secrets=False)
 
-                self.assertIn('WHISPARR_ALT_TAG="${WHISPARR_ALT_TAG:-v3}"', environment)
+                self.assertIn('WHISPARR_ALT_TAG="${WHISPARR_ALT_TAG:-v5-develop}"', environment)
                 self.assertIn(
                     f'WHISPARR_ALT_WEBUI_PORT="${{WHISPARR_ALT_WEBUI_PORT:-{port}}}"',
                     environment,
@@ -259,7 +283,7 @@ class WhisparrAltTests(unittest.TestCase):
                 self.assertIn(
                     'WHISPARR_ALT_WEBUI_PORT="${WHISPARR_ALT_WEBUI_PORT:-16970}"', environment
                 )
-                self.assertIn('WHISPARR_ALT_TAG="${WHISPARR_ALT_TAG:-v3}"', environment)
+                self.assertIn('WHISPARR_ALT_TAG="${WHISPARR_ALT_TAG:-v5-develop}"', environment)
 
             # Preserve previous movie defaults alongside custom operator paths and ports.
             overrides = (

@@ -128,7 +128,8 @@ services:
 
     # Mount persistent volumes into the container
     volumes:
-      - tracearr-backups:/data/backup:rw  # Backup workspace owned by the application user
+      - tracearr-backups:/data/backup:rw               # Backup workspace owned by the application user
+      - tracearr-images:/data/tracearr/image-cache:rw  # Keep cached posters across container recreation
 
     # Define container healthcheck to verify Tracearr connectivity
     healthcheck:

@@ -23,6 +23,7 @@ on:
       - ".trivyignore.yaml"
       - "docker/**"
       - "docker-compose.maraudarr.yml"
+      - "docker-compose.maraudarr.build.yml"
       - "example.maraudarr.env"
       - "test/generator/**"
       - "test/helpers/**"

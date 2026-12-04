@@ -144,7 +144,7 @@ The interactive setup offers these starting points. Standalone media-server and 
     </tr>
     <tr>
       <td nowrap valign="middle">🔞 <samp>boudoirr</samp></td>
-      <td valign="middle">Whisparr, Cruisarr requests, Jellyfin, and Stash</td>
+      <td valign="middle">Whisparr, Velvarr requests, Jellyfin, and Stash</td>
     </tr>
     <tr>
       <td nowrap valign="middle">🎞️ <samp>jellyfin</samp></td>
@@ -208,7 +208,7 @@ Make uses the published Maraudarr image. Review `dist/plundarr/.env` and prepare
 
 - [Set up Docker or Synology](https://scottgigawatt.github.io/plundarr/setup/): required settings, first login, and troubleshooting.
 - [Plundarrpedia](https://scottgigawatt.github.io/plundarrpedia/): connect applications and follow integrated platform guides.
-- [Service guides](https://scottgigawatt.github.io/plundarr/project-guides/): VPN, Jellyfin, Stash, Cruisarr, monitoring, and other integrations.
+- [Service guides](https://scottgigawatt.github.io/plundarr/project-guides/): VPN, Jellyfin, Stash, Velvarr, Cruisarr, monitoring, and other integrations.
 - [Developer documentation](https://scottgigawatt.github.io/plundarr/development/maraudarr/): build, extend, and test Maraudarr.
 - [Support](https://scottgigawatt.github.io/plundarr/SUPPORT/), [security](https://scottgigawatt.github.io/plundarr/SECURITY/), [contributing](https://scottgigawatt.github.io/plundarr/CONTRIBUTING/), and [Code of Conduct](https://scottgigawatt.github.io/plundarr/CODE_OF_CONDUCT/).
 

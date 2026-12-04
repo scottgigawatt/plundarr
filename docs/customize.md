@@ -51,13 +51,34 @@ Maraudarr prepares mounts; configure library records inside each application aft
 - **Lidarr:** Set `HOST_MUSIC_PATH` and select `/music` as its root. Selected Plex receives it read-only. Jellyfin can see that music only when the host directory is beneath `JELLYFIN_DATA_PATH`.
 - **Calibre-Web Automated:** `CWA_LIBRARY_PATH` mounts at `/calibre-library`. Keep its config, destructive ingest directory, and library separate; follow [storage preparation](setup.md#review-the-settings).
 
+## Add Audiobookshelf or Unpackerr
+
+Select `audiobookshelf` for read-only audiobook playback and optional podcast downloads or `unpackerr` for archived torrent downloads. Both are optional. To add both to Plundarr:
+
+```sh
+make generate PRESET=plundarr ADD_SERVICES=audiobookshelf,unpackerr
+```
+
+Set the library and download paths in the generated `.env` before startup. Open Audiobookshelf on `AUDIOBOOKSHELF_WEBUI_PORT` and Unpackerr on `UNPACKERR_WEBUI_PORT`. Their generated `config/audiobookshelf/README.md` and `config/unpackerr/README.md` cover permissions, first login, and connection checks.
+
+## Choose the Whisparr image
+
+Boudoirr includes Main (`whisparr`). Add `whisparr-alt` for a second instance. Both default to `ghcr.io/whisparr/whisparr:v5-develop`. To choose another image, edit the desired instance in the generated `.env`.
+
+| Instance | Image repository | Tag |
+| --- | --- | --- |
+| Main | `WHISPARR_IMAGE` | `WHISPARR_TAG` |
+| Alt | `WHISPARR_ALT_IMAGE` | `WHISPARR_ALT_TAG` |
+
+For hotio stable, use `ghcr.io/hotio/whisparr` and `v3`. Review [Whisparr’s guidance](https://github.com/Whisparr/whisparr-next) before changing versions on an existing database.
+
 ## Choose Boudoirr companions
 
-Boudoirr includes removable Cruisarr, Jellyfin, and Stash companions. Use `REMOVE_SERVICES=cruisarr,jellyfin,stash` to omit them, or remove individual IDs. Cruisarr uses Jellyfin for login; follow [Cruisarr setup](project-guides/cruisarr.md) for its private image access and owner setup.
+Boudoirr selects [Velvarr](project-guides/velvarr.md), Jellyfin, and Stash. To run private Cruisarr alongside Velvarr, add `ADD_SERVICES=cruisarr`. To use Cruisarr alone, also set `REMOVE_SERVICES=velvarr`. In `make configure`, select the request apps you want. Each has its own port, data directory, and setup key.
 
 The [Stash guide](project-guides/stash.md) covers shared read-only libraries, its writable creators directory, recycling, first scan, and backups. Main Whisparr's `/data/movies` and `/data/scenes` match Jellyfin's `/data/movies/main` and `/data/scenes/main`; Alt uses the corresponding `/alt` directories. Keep recycle and import folders out of media-library scans.
 
-For a second Whisparr instance, read the [Whisparr Alt chart](https://github.com/scottgigawatt/plundarr/blob/main/docker/services/whisparr-alt/README.md). Keep its database, host libraries, API key, and download categories separate. Select metadata providers inside Whisparr.
+For a second Whisparr instance, read the [Whisparr Alt chart](https://github.com/scottgigawatt/plundarr/blob/main/docker/services/whisparr-alt/README.md). Keep its database, host libraries, API key, and download categories separate. On v5, complete setup and choose the instance's metadata sources before connecting request apps. Use StashDB for scenes to fulfill StashDB requests. Test the saved Whisparr connection after setup, since its ping endpoint can succeed while setup is pending.
 
 ## Preview and sync Recyclarr
 
@@ -78,7 +99,7 @@ Apply the reviewed configuration deliberately:
 make recyclarr-sync PRESET=plundarr
 ```
 
-Recyclarr is excluded from ordinary startup. See its [configuration notes](https://github.com/scottgigawatt/plundarr/blob/main/docker/services/recyclarr/config/README.md) for templates and profile choices.
+Recyclarr v9 starts a temporary server for each command and exits when the command finishes. Its configuration and sync state persist under `RECYCLARR_CONFIG_PATH`. See its [configuration notes](https://github.com/scottgigawatt/plundarr/blob/main/docker/services/recyclarr/config/README.md) for templates and profile choices.
 
 ## Configure Duplex services
 

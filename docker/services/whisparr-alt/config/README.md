@@ -2,7 +2,7 @@
 
 This directory holds the second Whisparr instance's database, API key, and settings independently of the primary instance. Shared import staging, movies, scenes, recycling, and downloads use separate mounts configured in `.env`.
 
-Choose **TMDB** or **TPDB** under **Settings → General → Movie metadata source** before importing movies. Fresh Whisparr v3 instances default to TMDB; scenes use StashDB. To use both movie providers, provision a second instance and choose a different provider in each. Either instance can use either provider. Host directory names do not select it. Regeneration preserves existing paths, databases, and provider settings; it does not convert records or move files.
+On v5, use **Choose Metadata Sources** during first setup. For Velvarr, select **StashDB** scenes and **ThePornDB** movies before saving. The choices then lock for that database. On v3, choose the movie source under **Settings → General → Movie metadata source**. Main and Alt keep separate settings.
 
 Export backups through Whisparr and store copies outside this directory. Stop this instance before copying the whole directory for a filesystem backup.
 

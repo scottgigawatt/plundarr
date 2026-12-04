@@ -101,8 +101,17 @@ services:
       # Homepage Stash click target
       HOMEPAGE_VAR_STASH_HREF: ${HOMEPAGE_VAR_STASH_HREF}
 
+      # Homepage Velvarr click target
+      HOMEPAGE_VAR_VELVARR_HREF: ${HOMEPAGE_VAR_VELVARR_HREF}
+
       # Homepage Cruisarr click target
       HOMEPAGE_VAR_CRUISARR_HREF: ${HOMEPAGE_VAR_CRUISARR_HREF}
+
+      # Homepage Audiobookshelf click target
+      HOMEPAGE_VAR_AUDIOBOOKSHELF_HREF: ${HOMEPAGE_VAR_AUDIOBOOKSHELF_HREF}
+
+      # Homepage Unpackerr click target
+      HOMEPAGE_VAR_UNPACKERR_HREF: ${HOMEPAGE_VAR_UNPACKERR_HREF}
 
       # Homepage Jellyfin Vue click target
       HOMEPAGE_VAR_JELLYFIN_VUE_HREF: ${HOMEPAGE_VAR_JELLYFIN_VUE_HREF}

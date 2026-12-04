@@ -92,6 +92,18 @@
         {
             "customType": "regex",
             "managerFilePatterns": [
+                "/^docker\\/services\\/gluetun\\/environment\\.env$/"
+            ],
+            "matchStrings": [
+                "GLUETUN_IMAGE_PIN=\"\\$\\{GLUETUN_IMAGE_PIN-@(?<currentDigest>sha256:[a-f0-9]{64})\\}\""
+            ],
+            "depNameTemplate": "qmcgaw/gluetun",
+            "currentValueTemplate": "latest",
+            "datasourceTemplate": "docker"
+        },
+        {
+            "customType": "regex",
+            "managerFilePatterns": [
                 "/^Makefile$/"
             ],
             "matchStrings": [
@@ -212,6 +224,13 @@
             "schedule": ["* 0-7 * * 1"],
             "automergeSchedule": ["* 0-7 * * 1"],
             "groupName": "weekly production dependencies"
+        },
+
+        // Verify shutdown behavior and recovery compatibility before updating this image.
+        {
+            "matchPackageNames": ["qmcgaw/gluetun"],
+            "groupName": "Gluetun recovery image",
+            "automerge": false
         },
 
         //

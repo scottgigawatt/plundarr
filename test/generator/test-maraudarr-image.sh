@@ -171,7 +171,7 @@ assert_absent " build " "${TEST_ROOT}/pull/docker.log"
 #
 run_case build missing failure success success
 assert_contains "pull ${TEST_IMAGE}" "${TEST_ROOT}/build/docker.log"
-assert_contains " build " "${TEST_ROOT}/build/docker.log"
+assert_contains "--file docker-compose.maraudarr.yml --file docker-compose.maraudarr.build.yml build " "${TEST_ROOT}/build/docker.log"
 
 #
 # Report a failure only after neither retrieval path produces an image.
