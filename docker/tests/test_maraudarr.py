@@ -681,7 +681,7 @@ class MaraudarrTests(unittest.TestCase):
         self.assertIn("http://127.0.0.1:8686/ping", lidarr)
         self.assertIn("- *prowlarr-dependency", lidarr)
         self.assertIn("ghcr.io/recyclarr/recyclarr:${RECYCLARR_TAG}", recyclarr)
-        self.assertIn("profiles:\n      - tools", recyclarr)
+        self.assertRegex(recyclarr, r"profiles: +# [^\n]+\n      - tools +#")
         self.assertIn("${RECYCLARR_CONFIG_PATH}:/config:rw", recyclarr)
         self.assertNotIn("ports:", recyclarr)
         self.assertIn('RECYCLARR_TAG="${RECYCLARR_TAG:-9}"', environment)

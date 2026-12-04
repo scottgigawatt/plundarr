@@ -1,4 +1,3 @@
-
     - Sonarr Anime:
         icon: sonarr.svg
         href: {{HOMEPAGE_VAR_SONARR_ANIME_HREF}}

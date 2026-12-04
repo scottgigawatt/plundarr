@@ -1,4 +1,3 @@
-
     - NZBGet:
         icon: nzbget.svg
         href: {{HOMEPAGE_VAR_NZBGET_HREF}}

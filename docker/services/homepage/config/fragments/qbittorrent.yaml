@@ -1,4 +1,3 @@
-
     - qBittorrent:
         icon: qbittorrent.svg
         href: {{HOMEPAGE_VAR_QBITTORRENT_HREF}}
