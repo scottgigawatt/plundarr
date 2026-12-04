@@ -13,6 +13,7 @@ Start with [setup](../setup.md), then use the guide for the service you are conf
 | Monitor media servers | [Monitoring](monitoring.md) |
 | Add Plex/Jellyfin theme songs | [Themerr](themerr.md) |
 | Choose a request app and connect Jellyfin | [Velvarr](velvarr.md) or [private Cruisarr](cruisarr.md) |
+| Switch colors across media apps in your browser | [App themes](app-themes.md) |
 | Configure Jellyfin Web or Vue | [Jellyfin](jellyfin.md) |
 | Catalog shared libraries and creators | [Stash](stash.md) |
 | Use Linux or Synology helpers | [Host scripts](scripts.md) |

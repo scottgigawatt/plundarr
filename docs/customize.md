@@ -118,6 +118,10 @@ Run it explicitly from the repository root:
 make kometa-overlay-reset PRESET=duplex
 ```
 
+## Switch application themes
+
+Choose a [theme.park palette for your media apps](project-guides/app-themes.md) and switch it in your browser while the services are running.
+
 ## Find other integrations
 
 Use the [service guides](project-guides/index.md) for Jellyfin Web/Vue, monitoring, Portainer, VPN settings, and theme songs. Each selected service's generated config directory contains its local first-run notes. Homepage widget credentials can be added after application setup; its generated notes explain browser links and internal API addresses.

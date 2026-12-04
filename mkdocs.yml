@@ -59,6 +59,7 @@ nav:
       - Themerr theme songs: project-guides/themerr.md
       - Velvarr requests: project-guides/velvarr.md
       - Cruisarr requests: project-guides/cruisarr.md
+      - Switch app themes: project-guides/app-themes.md
       - Jellyfin customization: project-guides/jellyfin.md
       - Stash cataloging: project-guides/stash.md
       - Testing: project-guides/testing.md

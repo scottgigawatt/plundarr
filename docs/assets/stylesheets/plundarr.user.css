@@ -1,0 +1,74 @@
+/* ==UserStyle==
+@name         Plundarr app themes
+@namespace    github.com/scottgigawatt/plundarr
+@version      1.0.0
+@description  Switch theme.park palettes across your media apps in this browser.
+@author       Scott Gigawatt
+@license      Apache-2.0
+@preprocessor uso
+@var select palette "Palette" ["nord", "dracula", "aquamarine", "dark", "hotline", "hotpink", "maroon", "organizr", "overseerr", "plex", "space-gray"]
+@var text radarr "Radarr base URL" ""
+@var text sonarr "Sonarr base URL" ""
+@var text anime "Sonarr Anime base URL" ""
+@var text lidarr "Lidarr base URL" ""
+@var text prowlarr "Prowlarr base URL" ""
+@var text bazarr "Bazarr base URL" ""
+@var text nzbget "NZBGet base URL" ""
+@var text sabnzbd "SABnzbd base URL" ""
+@var text duplicati "Duplicati base URL" ""
+@var text tautulli "Tautulli base URL" ""
+@var text plex "Plex Web base URL" ""
+==/UserStyle== */
+
+/*
+ * Copyright 2025-2026 Scott Gigawatt
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * plundarr.user.css: Load a theme.park palette at each configured application URL.
+ */
+
+/* Match the base itself and its children, including apps served below a proxy path. */
+@-moz-document url("/*[[radarr]]*/"), url-prefix("/*[[radarr]]*//") {
+  @import url("https://theme-park.dev/css/base/radarr//*[[palette]]*/.css");
+}
+
+@-moz-document url("/*[[sonarr]]*/"), url-prefix("/*[[sonarr]]*//") {
+  @import url("https://theme-park.dev/css/base/sonarr//*[[palette]]*/.css");
+}
+
+@-moz-document url("/*[[anime]]*/"), url-prefix("/*[[anime]]*//") {
+  @import url("https://theme-park.dev/css/base/sonarr//*[[palette]]*/.css");
+}
+
+@-moz-document url("/*[[lidarr]]*/"), url-prefix("/*[[lidarr]]*//") {
+  @import url("https://theme-park.dev/css/base/lidarr//*[[palette]]*/.css");
+}
+
+@-moz-document url("/*[[prowlarr]]*/"), url-prefix("/*[[prowlarr]]*//") {
+  @import url("https://theme-park.dev/css/base/prowlarr//*[[palette]]*/.css");
+}
+
+@-moz-document url("/*[[bazarr]]*/"), url-prefix("/*[[bazarr]]*//") {
+  @import url("https://theme-park.dev/css/base/bazarr//*[[palette]]*/.css");
+}
+
+@-moz-document url("/*[[nzbget]]*/"), url-prefix("/*[[nzbget]]*//") {
+  @import url("https://theme-park.dev/css/base/nzbget//*[[palette]]*/.css");
+}
+
+@-moz-document url("/*[[sabnzbd]]*/"), url-prefix("/*[[sabnzbd]]*//") {
+  @import url("https://theme-park.dev/css/base/sabnzbd//*[[palette]]*/.css");
+}
+
+@-moz-document url("/*[[duplicati]]*/"), url-prefix("/*[[duplicati]]*//") {
+  @import url("https://theme-park.dev/css/base/duplicati//*[[palette]]*/.css");
+}
+
+@-moz-document url("/*[[tautulli]]*/"), url-prefix("/*[[tautulli]]*//") {
+  @import url("https://theme-park.dev/css/base/tautulli//*[[palette]]*/.css");
+}
+
+@-moz-document url("/*[[plex]]*/"), url-prefix("/*[[plex]]*//") {
+  @import url("https://theme-park.dev/css/base/plex//*[[palette]]*/.css");
+}
