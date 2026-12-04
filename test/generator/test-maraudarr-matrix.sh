@@ -244,7 +244,7 @@ run_case duplex-core \
     --remove pattrmm,notifiarr
 
 #
-# Default Boudoirr voyage with removable Cruisarr, Jellyfin, and Stash companions.
+# Default Boudoirr voyage with removable Velvarr, Jellyfin, and Stash companions.
 #
 run_case boudoirr --preset boudoirr
 run_case boudoirr-vue --preset boudoirr --add jellyfin-vue,homepage
@@ -254,6 +254,26 @@ run_case boudoirr-external-vue --preset boudoirr --remove jellyfin --add jellyfi
 # The optional second Whisparr has independent state and conditional Homepage settings.
 #
 run_case boudoirr-whisparr-alt --preset boudoirr --add whisparr-alt,homepage
+run_case boudoirr-whisparr-v3 --preset boudoirr --add whisparr-alt --whisparr-channel v3
+
+# Check both resolved images and config mounts without starting either Whisparr service.
+for variant in boudoirr-whisparr-alt boudoirr-whisparr-v3; do
+    docker compose --project-directory "${TEST_ROOT}/${variant}" config --format json | "${PYTHON_BIN}" -c '
+import json
+import sys
+from pathlib import Path
+
+stable = sys.argv[1] == "boudoirr-whisparr-v3"
+image = "ghcr.io/hotio/whisparr:v3" if stable else "ghcr.io/whisparr/whisparr:v5-develop"
+services = json.load(sys.stdin)["services"]
+for name in ("whisparr", "whisparr-alt"):
+    service = services[name]
+    assert service["image"] == image
+    config = next(mount for mount in service["volumes"] if mount["target"] == "/config")
+    assert Path(config["source"]).name == (name if stable else name + "-v5")
+' "${variant}"
+done
+
 run_case whisparr-alt --preset custom --add whisparr-alt,homepage
 
 #
@@ -277,17 +297,15 @@ run_case boudoirr-plex \
     --add plex
 
 #
-# Cruisarr is a removable Boudoirr default and remains selectable in custom stacks.
+# Exercise Velvarr alone, the private alternative, and both request apps together.
 #
-run_case boudoirr-cruisarr \
-    --preset boudoirr \
-    --add homepage
-run_case boudoirr-without-cruisarr --preset boudoirr --remove cruisarr
-run_case boudoirr-without-companions --preset boudoirr --remove cruisarr,jellyfin,stash
+run_case boudoirr-cruisarr --preset boudoirr --add cruisarr,homepage --remove velvarr
+run_case boudoirr-both-requests --preset boudoirr --add cruisarr,homepage
+run_case boudoirr-without-companions --preset boudoirr --remove velvarr,jellyfin,stash
 
 # Stash is independent of the other companions and can accompany an external Jellyfin.
 run_case boudoirr-without-stash --preset boudoirr --remove stash --add homepage
-run_case boudoirr-stash-only-companion --preset boudoirr --remove cruisarr,jellyfin --add homepage
+run_case boudoirr-stash-only-companion --preset boudoirr --remove velvarr,jellyfin --add homepage
 run_case custom-stash --preset custom --add stash,homepage
 run_case plundarr-stash --preset plundarr --add stash
 run_case jellyfin-stash --preset jellyfin --add stash

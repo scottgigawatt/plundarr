@@ -35,6 +35,57 @@ class WhisparrAltTests(unittest.TestCase):
         """Load the real service catalog for each generated-stack scenario."""
         self.catalog = Catalog(Path(__file__).resolve().parents[1])
 
+    def test_channel_selection_swaps_both_images_and_keeps_each_database(self) -> None:
+        """Keep explicit custom v3 settings while switching and regenerating both channels."""
+        with (
+            tempfile.TemporaryDirectory() as temporary,
+            patch("maraudarr.cli.Catalog", return_value=self.catalog),
+            patch("maraudarr.render.validate_compose"),
+            redirect_stdout(io.StringIO()),
+        ):
+            output = Path(temporary)
+            args = [
+                "build",
+                "--plain",
+                "--preset",
+                "boudoirr",
+                "--add",
+                "whisparr-alt,homepage",
+                "--output",
+                temporary,
+            ]
+            self.assertEqual(main(args), 0)
+            compose = (output / "docker-compose.yml").read_text()
+            for prefix in ("WHISPARR", "WHISPARR_ALT"):
+                self.assertIn(f"${{{prefix}_V5_IMAGE}}:${{{prefix}_V5_TAG}}", compose)
+                self.assertIn(f"${{{prefix}_V5_CONFIG_PATH}}:/config:rw", compose)
+
+            # A saved hotio installation has no channel marker and may use custom data paths.
+            saved = (
+                'WHISPARR_TAG="v3"\nWHISPARR_ALT_TAG="v3"\nWHISPARR_CONFIG_PATH="./custom-main"\n'
+            )
+            (output / ".env").write_text(saved)
+            for choice in (
+                [],
+                ["--whisparr-channel", "v5-develop"],
+                [],
+                ["--whisparr-channel", "v3"],
+            ):
+                self.assertEqual(main(args + choice), 0)
+                environment = (output / ".env").read_text()
+                compose = (output / "docker-compose.yml").read_text()
+                for assignment in saved.splitlines():
+                    self.assertIn(assignment, environment)
+                expected = "_V5" if 'WHISPARR_CHANNEL="v5-develop"' in environment else ""
+                for prefix in ("WHISPARR", "WHISPARR_ALT"):
+                    self.assertIn(
+                        f"${{{prefix}{expected}_IMAGE}}:${{{prefix}{expected}_TAG}}", compose
+                    )
+                    self.assertIn(f"${{{prefix}{expected}_CONFIG_PATH}}:/config:rw", compose)
+                if choice:
+                    self.assertIn(f'WHISPARR_CHANNEL="{choice[-1]}"', environment)
+            self.assertIn('WHISPARR_CHANNEL="v3"', environment)
+
     def test_every_preset_starts_without_alt(self) -> None:
         """Avoid adding a second automation database through defaults or dependencies."""
         for preset_id in self.catalog.presets:
@@ -70,11 +121,11 @@ class WhisparrAltTests(unittest.TestCase):
         )
         self.assertIn("- *arr-stack-container", alt)
         self.assertIn("- *whisparr-healthcheck", alt)
-        self.assertIn("image: ghcr.io/hotio/whisparr:${WHISPARR_ALT_TAG}", alt)
-        self.assertIn("${COMPOSE_PROJECT_NAME}-whisparr-alt-${WHISPARR_ALT_TAG}", alt)
+        self.assertIn("image: ${WHISPARR_ALT_V5_IMAGE}:${WHISPARR_ALT_V5_TAG}", alt)
+        self.assertIn("${COMPOSE_PROJECT_NAME}-whisparr-alt-${WHISPARR_ALT_V5_TAG}", alt)
         self.assertIn("hostname: whisparr-alt", alt)
         self.assertIn("${WHISPARR_ALT_WEBUI_PORT}:6969", alt)
-        self.assertIn("${WHISPARR_ALT_CONFIG_PATH}:/config:rw", alt)
+        self.assertIn("${WHISPARR_ALT_V5_CONFIG_PATH}:/config:rw", alt)
         self.assertNotIn("${WHISPARR_ALT_DATA_PATH}:/data:rw", alt)
         self.assertIn("${WHISPARR_ALT_IMPORT_PATH}:/data/import:rw", alt)
         self.assertIn("${WHISPARR_ALT_MOVIES_PATH}:/data/movies:rw", alt)
@@ -236,7 +287,7 @@ class WhisparrAltTests(unittest.TestCase):
                     if has_card:
                         self.assertIn(f"{{{{HOMEPAGE_VAR_{prefix}_CONTAINER}}}}", homepage)
                         self.assertIn(
-                            f"HOMEPAGE_VAR_{prefix}_CONTAINER: ${{COMPOSE_PROJECT_NAME}}-{service_id}-${{{prefix}_TAG}}",
+                            f"HOMEPAGE_VAR_{prefix}_CONTAINER: ${{COMPOSE_PROJECT_NAME}}-{service_id}-${{{prefix}_V5_TAG}}",
                             compose,
                         )
                         self.assertIn(

@@ -45,6 +45,8 @@ class VpnRecoveryTests(unittest.TestCase):
                     if "privateerr" not in plan.service_ids:
                         self.assertNotIn("PRIVATEERR_AUTO_RECOVER", environment)
                         self.assertNotIn("PRIVATEERR_GLUETUN_API_KEY", environment)
+                        self.assertNotIn("PRIVATEERR_RECOVER_ON_PORT_FORWARD", environment)
+                        self.assertNotIn("PRIVATEERR_PORT_FORWARD_FAILURE_SECONDS", compose)
                         continue
 
                     enabled = "true" if "gluetun" in plan.service_ids else "false"
@@ -54,6 +56,15 @@ class VpnRecoveryTests(unittest.TestCase):
                     )
                     self.assertIn(
                         'PRIVATEERR_GENERATION_TIMEOUT_SECONDS="${PRIVATEERR_GENERATION_TIMEOUT_SECONDS:-180}"',
+                        environment,
+                    )
+
+                    self.assertIn(
+                        f'PRIVATEERR_RECOVER_ON_PORT_FORWARD="${{PRIVATEERR_RECOVER_ON_PORT_FORWARD:-{enabled}}}"',
+                        environment,
+                    )
+                    self.assertIn(
+                        'PRIVATEERR_PORT_FORWARD_FAILURE_SECONDS="${PRIVATEERR_PORT_FORWARD_FAILURE_SECONDS:-300}"',
                         environment,
                     )
 
@@ -77,6 +88,8 @@ class VpnRecoveryTests(unittest.TestCase):
                     for name in (
                         "PRIVATEERR_AUTO_RECOVER",
                         "PRIVATEERR_GLUETUN_API_KEY",
+                        "PRIVATEERR_RECOVER_ON_PORT_FORWARD",
+                        "PRIVATEERR_PORT_FORWARD_FAILURE_SECONDS",
                         "PRIVATEERR_GENERATION_TIMEOUT_SECONDS",
                     ):
                         self.assertIn(f"{name}: ${{{name}}}", privateerr)
@@ -161,7 +174,10 @@ class VpnRecoveryTests(unittest.TestCase):
             "PRIVATEERR_RECOVERY_INTERVAL_SECONDS": 'PRIVATEERR_RECOVERY_INTERVAL_SECONDS="45"',
             "PRIVATEERR_RECOVERY_FAILURE_SECONDS": 'PRIVATEERR_RECOVERY_FAILURE_SECONDS="180"',
             "PRIVATEERR_RECOVERY_COOLDOWN_SECONDS": 'PRIVATEERR_RECOVERY_COOLDOWN_SECONDS="600"',
+            "PRIVATEERR_RECOVER_ON_PORT_FORWARD": 'PRIVATEERR_RECOVER_ON_PORT_FORWARD="true"',
+            "PRIVATEERR_PORT_FORWARD_FAILURE_SECONDS": 'PRIVATEERR_PORT_FORWARD_FAILURE_SECONDS="420"',
             "PRIVATEERR_GENERATION_TIMEOUT_SECONDS": 'PRIVATEERR_GENERATION_TIMEOUT_SECONDS="240"',
+            "GLUETUN_IMAGE_PIN": 'GLUETUN_IMAGE_PIN="@sha256:operator-pin"',
             "PRIVATEERR_TAG": 'PRIVATEERR_TAG="operator-pinned"',
             "GLUETUN_ENTRYPOINT_WRAPPER": 'GLUETUN_ENTRYPOINT_WRAPPER="/gluetun/scripts/operator-wrapper.sh"',
         }
@@ -190,6 +206,11 @@ class VpnRecoveryTests(unittest.TestCase):
             self.assertIn(assignment, environment)
 
         self.assertIn('PRIVATEERR_AUTO_RECOVER="${PRIVATEERR_AUTO_RECOVER:-true}"', environment)
+        self.assertIn(
+            'PRIVATEERR_RECOVER_ON_PORT_FORWARD="${PRIVATEERR_RECOVER_ON_PORT_FORWARD:-false}"',
+            environment,
+        )
+        self.assertIn('GLUETUN_IMAGE_PIN=""', environment)
         self.assertRegex(environment, r'(?m)^PRIVATEERR_GLUETUN_API_KEY="[a-f0-9]{64}"$')
 
     def test_config_generation_leaves_runtime_scripts_and_state_untouched(self) -> None:

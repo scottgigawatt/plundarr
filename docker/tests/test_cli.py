@@ -82,7 +82,7 @@ class MaraudarrCliTests(unittest.TestCase):
     def test_boudoirr_cli_default_and_removal_reach_the_generation_plan(self) -> None:
         """Keep all three companions selected initially and independently removable."""
         plans: list[StackPlan] = []
-        companions = {"cruisarr", "jellyfin", "stash"}
+        companions = {"velvarr", "jellyfin", "stash"}
         removals = tuple(
             ",".join(group) for size in range(4) for group in combinations(sorted(companions), size)
         )
@@ -112,7 +112,7 @@ class MaraudarrCliTests(unittest.TestCase):
         offered: list[set[str]] = []
         defaults: list[set[str]] = []
         plans: list[StackPlan] = []
-        companions = {"cruisarr", "jellyfin", "stash"}
+        companions = {"velvarr", "jellyfin", "stash"}
         removals = tuple(
             ",".join(group) for size in range(4) for group in combinations(sorted(companions), size)
         )

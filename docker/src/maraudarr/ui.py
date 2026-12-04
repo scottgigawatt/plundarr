@@ -200,6 +200,23 @@ class UI:
             raise UserCancelled("Voyage cancelled before leaving port.")
         return str(answer)
 
+    def choose_whisparr_channel(self) -> str | None:
+        """Select a channel for both instances while retaining saved choices by default."""
+        if self.plain or prompts is None or not sys.stdin.isatty():
+            return None
+        answer = prompts.select(
+            "Choose the Whisparr channel for Main and Alt",
+            choices=[
+                prompts.Choice("Keep current choice (new stack: v5-develop)", "keep"),
+                prompts.Choice("v5-develop — Whisparr development image", "v5-develop"),
+                prompts.Choice("v3 — hotio stable image", "v3"),
+            ],
+            style=_prompt_style(),
+        ).ask()
+        if answer is None:
+            raise UserCancelled("Whisparr selection cancelled.")
+        return None if answer == "keep" else str(answer)
+
     def show_service_choices(self, services: list[Service]) -> None:
         """Explain selectable services before interactive checkbox prompts.
 
@@ -421,6 +438,9 @@ class UI:
             )
         if "calibre-web-automated" in selected:
             steps.append("Check CWA config, ingest, and library paths in .env.")
+        if "velvarr" in selected:
+            steps.append("Keep VELVARR_SECRET_KEY with backups; read VELVARR_SETUP_SECRET locally.")
+            steps.append("Open Velvarr, finish owner setup with Jellyfin, then connect Whisparr.")
         if "cruisarr" in selected:
             steps.append(
                 "Authenticate the deployment host to ghcr.io before pulling private Cruisarr images."
@@ -429,7 +449,7 @@ class UI:
             steps.append(
                 "Keep CRUISARR_SECRET_KEY with backups; read CRUISARR_SETUP_SECRET locally."
             )
-            steps.append("Complete Cruisarr setup with Jellyfin, then connect Whisparr v3.")
+            steps.append("Complete Cruisarr setup with Jellyfin, then connect Whisparr.")
 
         if "stash" in selected:
             steps.append("Review Stash's media paths and permissions in .env before launch.")

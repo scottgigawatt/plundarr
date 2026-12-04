@@ -119,7 +119,7 @@ class MaraudarrTests(unittest.TestCase):
                 "prowlarr",
                 "qbittorrent",
                 "whisparr",
-                "cruisarr",
+                "velvarr",
                 "jellyfin",
                 "stash",
                 "cleanuparr",
@@ -131,8 +131,8 @@ class MaraudarrTests(unittest.TestCase):
         self.assertIn("  jellyfin:", compose)
         self.assertNotIn("  plex:", compose)
 
-    def test_whisparr_defaults_to_the_v3_release_channel(self) -> None:
-        """Keep Boudoirr on Whisparr v3 instead of hotio's v2 latest tag."""
+    def test_whisparr_defaults_to_v5_develop(self) -> None:
+        """Use the official development channel for new Boudoirr projects."""
 
         environment = render_environment(
             self.catalog,
@@ -141,7 +141,7 @@ class MaraudarrTests(unittest.TestCase):
             generate_secrets=False,
         )
 
-        self.assertIn('WHISPARR_TAG="${WHISPARR_TAG:-v3}"', environment)
+        self.assertIn('WHISPARR_V5_TAG="${WHISPARR_V5_TAG:-v5-develop}"', environment)
         self.assertNotIn('WHISPARR_TAG="${WHISPARR_TAG:-latest}"', environment)
 
     def test_automation_presets_support_optional_downloader_modes(self) -> None:
@@ -866,7 +866,7 @@ class MaraudarrTests(unittest.TestCase):
         self.assertIn(19696, published_ports["boudoirr"])
         self.assertIn(18080, published_ports["boudoirr"])
         self.assertIn(21011, published_ports["boudoirr"])
-        self.assertIn(16699, published_ports["boudoirr"])
+        self.assertIn(16700, published_ports["boudoirr"])
         self.assertIn(18096, published_ports["boudoirr"])
         self.assertIn(28096, published_ports["jellyfin"])
         self.assertIn(48213, published_ports["calibre-web-automated"])

@@ -100,11 +100,13 @@ class StackPlan:
         preset: Preset that supplied the plan's identity and core services.
         services: Fully resolved services in stable generation order.
         auto_added: Required service IDs absent from the explicit selection.
+        whisparr_channel: Optional image channel for both Whisparr instances.
     """
 
     preset: Preset
     services: tuple[Service, ...]
     auto_added: tuple[str, ...]
+    whisparr_channel: str | None = None
 
     @property
     def service_ids(self) -> tuple[str, ...]:

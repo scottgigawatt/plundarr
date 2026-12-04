@@ -51,13 +51,32 @@ Maraudarr prepares mounts; configure library records inside each application aft
 - **Lidarr:** Set `HOST_MUSIC_PATH` and select `/music` as its root. Selected Plex receives it read-only. Jellyfin can see that music only when the host directory is beneath `JELLYFIN_DATA_PATH`.
 - **Calibre-Web Automated:** `CWA_LIBRARY_PATH` mounts at `/calibre-library`. Keep its config, destructive ingest directory, and library separate; follow [storage preparation](setup.md#review-the-settings).
 
+## Choose the Whisparr channel
+
+Fresh projects use `ghcr.io/whisparr/whisparr:v5-develop` for Main and optional Alt. In `make configure`, select the channel after choosing services. For the stable release, run:
+
+```sh
+make generate PRESET=boudoirr ADD_SERVICES=whisparr-alt WHISPARR_CHANNEL=v3
+```
+
+This selects `ghcr.io/hotio/whisparr:v3` for both instances. Use `WHISPARR_CHANNEL=v5-develop` to select development again. Omit `ADD_SERVICES=whisparr-alt` for Main alone. Include your other service choices each time. Regeneration remembers the channel.
+
+Each channel has a separate configuration directory and database for each instance. Switching back restores that channel's settings. Media and download mounts stay at the same paths. Back up application data before changing channels, check library roots before enabling downloads, and update the API key in connected applications when you change databases.
+
+| Channel | Main repository and tag in `.env` | Main data directory |
+| --- | --- | --- |
+| v5 develop | `WHISPARR_V5_IMAGE`, `WHISPARR_V5_TAG` | `WHISPARR_V5_CONFIG_PATH` (default `./config/whisparr-v5`) |
+| v3 stable | `WHISPARR_IMAGE`, `WHISPARR_TAG` | `WHISPARR_CONFIG_PATH` (default `./config/whisparr`) |
+
+Alt uses the same settings with the `WHISPARR_ALT_` prefix and its own `whisparr-alt-v5` and `whisparr-alt` config directories. To confirm the selected image references before startup, run `docker compose --project-directory dist/boudoirr config --images`.
+
 ## Choose Boudoirr companions
 
-Boudoirr includes removable Cruisarr, Jellyfin, and Stash companions. Use `REMOVE_SERVICES=cruisarr,jellyfin,stash` to omit them, or remove individual IDs. Cruisarr uses Jellyfin for login; follow [Cruisarr setup](project-guides/cruisarr.md) for its private image access and owner setup.
+Boudoirr selects [Velvarr](project-guides/velvarr.md), Jellyfin, and Stash. To run private Cruisarr alongside Velvarr, add `ADD_SERVICES=cruisarr`. To use Cruisarr alone, also set `REMOVE_SERVICES=velvarr`. In `make configure`, select the request apps you want. Each has its own port, data directory, and setup key.
 
 The [Stash guide](project-guides/stash.md) covers shared read-only libraries, its writable creators directory, recycling, first scan, and backups. Main Whisparr's `/data/movies` and `/data/scenes` match Jellyfin's `/data/movies/main` and `/data/scenes/main`; Alt uses the corresponding `/alt` directories. Keep recycle and import folders out of media-library scans.
 
-For a second Whisparr instance, read the [Whisparr Alt chart](https://github.com/scottgigawatt/plundarr/blob/main/docker/services/whisparr-alt/README.md). Keep its database, host libraries, API key, and download categories separate. Select metadata providers inside Whisparr.
+For a second Whisparr instance, read the [Whisparr Alt chart](https://github.com/scottgigawatt/plundarr/blob/main/docker/services/whisparr-alt/README.md). Keep its database, host libraries, API key, and download categories separate. On v5, complete setup and choose the instance's metadata sources before connecting request apps. Use StashDB for scenes to fulfill StashDB requests. Test the saved Whisparr connection after setup, since its ping endpoint can succeed while setup is pending.
 
 ## Preview and sync Recyclarr
 

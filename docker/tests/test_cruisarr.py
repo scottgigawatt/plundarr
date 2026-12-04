@@ -34,19 +34,19 @@ class CruisarrTests(unittest.TestCase):
         """Load the real catalog independently for each integration scenario."""
         self.catalog = Catalog(Path(__file__).resolve().parents[1])
 
-    def test_boudoirr_default_is_removable_and_other_presets_remain_independent(self) -> None:
-        """Select Cruisarr for Boudoirr without forcing it or local integration servers."""
+    def test_private_app_is_optional_in_every_preset(self) -> None:
+        """Keep private pulls optional and allow external integration servers."""
         whisparr = self.catalog.services["whisparr"]
         cruisarr = self.catalog.services["cruisarr"]
 
-        self.assertIn("cruisarr", whisparr.recommended)
+        self.assertIn("velvarr", whisparr.recommended)
         self.assertEqual(cruisarr.recommended, ("whisparr", "jellyfin"))
         self.assertEqual(cruisarr.requires, ())
-        self.assertIn("cruisarr", self.catalog.preset("boudoirr").defaults)
+        self.assertNotIn("cruisarr", self.catalog.preset("boudoirr").defaults)
         self.assertNotIn("cruisarr", self.catalog.preset("boudoirr").core)
         self.assertIn("jellyfin", self.catalog.preset("boudoirr").defaults)
         self.assertNotIn("jellyfin", self.catalog.preset("boudoirr").core)
-        self.assertIn("cruisarr", self.catalog.resolve("boudoirr").service_ids)
+        self.assertNotIn("cruisarr", self.catalog.resolve("boudoirr").service_ids)
         self.assertEqual(cruisarr.named_volumes, {})
 
         for preset_id in self.catalog.presets:
@@ -64,6 +64,37 @@ class CruisarrTests(unittest.TestCase):
         removed = self.catalog.resolve("boudoirr", remove={"cruisarr"})
         self.assertNotIn("cruisarr", removed.service_ids)
         self.assertIn("jellyfin", removed.service_ids)
+
+    def test_boudoirr_request_apps_have_independent_state_and_ports(self) -> None:
+        """Render each request-app combination with its own cards and recovery secrets."""
+        for apps in ({"velvarr"}, {"cruisarr"}, {"velvarr", "cruisarr"}, set[str]()):
+            with self.subTest(apps=apps):
+                plan = self.catalog.resolve(
+                    "boudoirr", add=apps | {"homepage"}, remove={"velvarr", "cruisarr"} - apps
+                )
+                environment = render_environment(self.catalog, plan, None)
+                cards = render_homepage_services(self.catalog, plan)
+                compose = render_compose(self.catalog, plan)
+                keys: set[str] = set()
+
+                for app, port in (("velvarr", 16700), ("cruisarr", 16699)):
+                    prefix = app.upper()
+                    self.assertEqual(f"  {app}:" in compose, app in apps)
+                    self.assertEqual(f"- {app.title()}:" in cards, app in apps)
+                    self.assertEqual(f"HOMEPAGE_VAR_{prefix}_HREF=" in environment, app in apps)
+
+                    if app in apps:
+                        self.assertIn(
+                            f'{prefix}_WEBUI_PORT="${{{prefix}_WEBUI_PORT:-{port}}}"', environment
+                        )
+                        self.assertIn(f"./config/{app}", environment)
+                        match = re.search(
+                            rf'^{prefix}_SECRET_KEY="([0-9a-f]{{64}})"$', environment, re.M
+                        )
+                        assert match is not None
+                        keys.add(match.group(1))
+
+                self.assertEqual(len(keys), len(apps))
 
     def test_jellyfin_homepage_uses_internal_port_independently_of_host_offsets(self) -> None:
         """Keep widget requests inside Docker while browser links follow published ports."""
@@ -88,7 +119,7 @@ class CruisarrTests(unittest.TestCase):
 
     def test_jellyfin_removal_keeps_requests_and_omits_local_dashboard_settings(self) -> None:
         """Support an external Jellyfin server without leaving a stale local card."""
-        plan = self.catalog.resolve("boudoirr", add={"homepage"}, remove={"jellyfin"})
+        plan = self.catalog.resolve("boudoirr", add={"homepage", "cruisarr"}, remove={"jellyfin"})
         compose = render_compose(self.catalog, plan)
         environment = render_environment(self.catalog, plan, None, generate_secrets=False)
         homepage = render_homepage_services(self.catalog, plan)
@@ -252,7 +283,7 @@ class CruisarrTests(unittest.TestCase):
 
     def test_existing_tag_is_preserved_with_repository_defaults(self) -> None:
         """Preserve a selected immutable image tag when rendering repository defaults."""
-        plan = self.catalog.resolve("boudoirr")
+        plan = self.catalog.resolve("boudoirr", add={"cruisarr"})
 
         with tempfile.TemporaryDirectory() as temporary_directory:
             env_path = Path(temporary_directory) / ".env"
@@ -309,11 +340,11 @@ class CruisarrTests(unittest.TestCase):
         output = io.StringIO()
 
         with redirect_stdout(output):
-            UI(plain=True).show_plan(self.catalog.resolve("boudoirr", remove={"cruisarr"}))
+            UI(plain=True).show_plan(self.catalog.resolve("boudoirr", remove={"velvarr"}))
 
-        self.assertIn("Recommended integrations (optional): cruisarr", output.getvalue())
+        self.assertIn("Recommended integrations (optional): velvarr", output.getvalue())
         output = io.StringIO()
-        plan = self.catalog.resolve("boudoirr", remove={"jellyfin"})
+        plan = self.catalog.resolve("boudoirr", add={"cruisarr"}, remove={"jellyfin"})
 
         with redirect_stdout(output):
             ui = UI(plain=True)
@@ -334,7 +365,7 @@ class CruisarrTests(unittest.TestCase):
         ui = UI()
         ui.plain = False
 
-        for service_id in ("cruisarr", "jellyfin", "stash"):
+        for service_id in ("velvarr", "jellyfin", "stash"):
             with (
                 self.subTest(service=service_id),
                 patch("maraudarr.ui.sys.stdin.isatty", return_value=True),
@@ -359,9 +390,9 @@ class CruisarrTests(unittest.TestCase):
         output = io.StringIO()
         ui = UI()
         ui.console = Console(file=output, color_system=None, width=120)
-        ui.show_plan(self.catalog.resolve("boudoirr", remove={"cruisarr"}))
+        ui.show_plan(self.catalog.resolve("boudoirr", remove={"velvarr"}))
 
-        self.assertIn("Recommended integrations (optional): cruisarr", output.getvalue())
+        self.assertIn("Recommended integrations (optional): velvarr", output.getvalue())
 
 
 if __name__ == "__main__":

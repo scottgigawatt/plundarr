@@ -12,7 +12,7 @@ Start with [setup](../setup.md), then use the guide for the service you are conf
 | Deploy a Docker management interface | [Portainer](portainer.md) |
 | Monitor media servers | [Monitoring](monitoring.md) |
 | Add Plex/Jellyfin theme songs | [Themerr](themerr.md) |
-| Configure requests and Jellyfin login | [Cruisarr](cruisarr.md) |
+| Choose a request app and connect Jellyfin | [Velvarr](velvarr.md) or [private Cruisarr](cruisarr.md) |
 | Configure Jellyfin Web or Vue | [Jellyfin](jellyfin.md) |
 | Catalog shared libraries and creators | [Stash](stash.md) |
 | Use Linux or Synology helpers | [Host scripts](scripts.md) |

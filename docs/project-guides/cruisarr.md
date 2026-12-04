@@ -1,6 +1,6 @@
 # Discover and request adult media with Cruisarr 🔞
 
-[Cruisarr](https://github.com/scottgigawatt/cruisarr) discovers adult movies and scenes, sends approved requests to Whisparr v3, and connects users to Jellyfin playback. Boudoirr selects Cruisarr, Jellyfin, and [Stash](stash.md) by default; you can remove each service in the CLI or interactive picker.
+[Cruisarr](https://github.com/scottgigawatt/cruisarr) discovers adult movies and scenes, sends approved requests to Whisparr, and connects users to Jellyfin playback. Select Cruisarr in Boudoirr if you have access to its private image.
 
 Use this guide to generate Boudoirr, complete Cruisarr setup, and maintain its application data.
 
@@ -11,7 +11,7 @@ You need:
 - An AMD64 or ARM64 host. The Cruisarr image does not support ARMv7.
 - Access to the private Cruisarr repository and its GitHub Container Registry (GHCR) package. The [authentication procedure](#authenticate-and-select-the-image) uses an account with package access and a personal access token (classic) with `read:packages`.
 - A Jellyfin server, its API key, and an account that can access the intended libraries. Jellyfin provides owner setup and user authentication; Plex alone cannot provide that login.
-- Whisparr v3 and its API key to fulfill requests. Whisparr and Jellyfin can run in this project or on another reachable host.
+- Whisparr with its v3 API available and the instance's API key to fulfill requests. Whisparr and Jellyfin can run in this project or on another reachable host.
 - Credentials for the metadata providers you select in Cruisarr. TMDB movie discovery requires a TMDB API read access token; scenes use StashDB.
 
 The examples use Boudoirr. For another preset, replace `boudoirr` in commands and paths with your preset ID.
@@ -20,25 +20,13 @@ The Make examples run from the Plundarr repository root and use the published ge
 
 ## Select the services
 
-Generate Boudoirr with Cruisarr and a local Jellyfin server:
+To use Cruisarr as the sole request app, run:
 
 ```sh
-make generate PRESET=boudoirr
+make generate PRESET=boudoirr ADD_SERVICES=cruisarr REMOVE_SERVICES=velvarr
 ```
 
-If Jellyfin already runs in another project or on another host, omit the local Jellyfin container and connect the existing server during setup:
-
-```sh
-make generate PRESET=boudoirr REMOVE_SERVICES=jellyfin
-```
-
-To omit Cruisarr, clear its initially checked box in `make configure`, or use:
-
-```sh
-make generate PRESET=boudoirr REMOVE_SERVICES=cruisarr
-```
-
-To omit requests and local Jellyfin playback while retaining Stash, use `REMOVE_SERVICES=cruisarr,jellyfin`. Add `stash` to that list to omit all three companions. Other presets can select either service through `ADD_SERVICES` or `make configure`. Include your complete service selection whenever you regenerate a project.
+To run both request apps, omit `REMOVE_SERVICES=velvarr`. For an external Jellyfin server, include `jellyfin` in the comma-separated removal list. The interactive picker offers the same service choices. Repeat your complete selection when regenerating the project.
 
 ## Review the generated defaults
 
@@ -77,11 +65,11 @@ docker login ghcr.io
 
 Synology Container Manager must also have authenticated access to `ghcr.io` when it pulls the project. A login on your workstation does not authenticate the NAS. See [Cruisarr's private-image guide](https://github.com/scottgigawatt/cruisarr/blob/main/docs/operations/private-images.md) for package requirements.
 
-The Compose chart uses `${CRUISARR_IMAGE}:${CRUISARR_TAG}`. Keep the repository and tag separate in `dist/boudoirr/.env`; do not put a tag or digest in `CRUISARR_IMAGE`. Publication provides `latest` and commit-specific `sha-` tags. The [Cruisarr v0.39.4 release](https://github.com/scottgigawatt/cruisarr/releases/tag/v0.39.4) also has a verified `v0.39.4` image tag. For example, these assignments select its published source revision:
+The Compose chart uses `${CRUISARR_IMAGE}:${CRUISARR_TAG}`. Keep the repository and tag separate in `dist/boudoirr/.env`; do not put a tag or digest in `CRUISARR_IMAGE`. Publication provides `latest` and commit-specific `sha-` tags. Use a published version tag when pinning a release. For example:
 
 ```sh
 CRUISARR_IMAGE="ghcr.io/scottgigawatt/cruisarr"
-CRUISARR_TAG="sha-c01d10b30c35d8e73720ff6e9dc254048a4e92de"
+CRUISARR_TAG="v0.41.3"
 ```
 
 Regeneration preserves your image assignments. To update an existing installation, follow [Update Cruisarr](#update-cruisarr) after creating a backup.
@@ -111,7 +99,7 @@ After changing `.env` for a running container, recreate it with `docker compose 
 2. Open your host address on port `16699`, or the configured HTTPS reverse proxy. Read `CRUISARR_SETUP_SECRET` locally from `dist/boudoirr/.env` and supply it during owner setup.
 3. Connect Jellyfin using your account, API key, and selected adult-media libraries. Use `http://jellyfin:8096` for a Jellyfin container in this project. For a separate server, use an address reachable from the Cruisarr container.
 4. Set Jellyfin's external URL to the address users open in their browsers. An internal Docker hostname is not a browser playback address.
-5. Connect Whisparr v3 at `http://whisparr:6969` with its API key. Select the movie provider configured in that Whisparr instance.
+5. Connect Whisparr at `http://whisparr:6969` with its API key. Select the movie provider configured in that Whisparr instance.
 6. Configure credentials for each selected metadata provider in Cruisarr settings.
 
 ### Configure Whisparr libraries

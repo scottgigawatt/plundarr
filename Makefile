@@ -179,6 +179,7 @@ PRIVATEERR_GENERATED_METADATA  ?= $(CONFIG_PATH)/gluetun/wireguard/privateerr.en
 #
 PRESET                ?= plundarr
 ADD_SERVICES          ?=
+WHISPARR_CHANNEL      ?=
 REMOVE_SERVICES       ?=
 DEPLOYMENT_ROOT       ?= dist
 DEPLOYMENT_PATH       ?= $(DEPLOYMENT_ROOT)/$(PRESET)
@@ -1057,6 +1058,7 @@ $(GENERATE): $(ENSURE_MARAUDARR_IMAGE)
 		--preset "$(PRESET)" \
 		--remove "$(REMOVE_SERVICES)" \
 		--add "$(ADD_SERVICES)" \
+		$(if $(WHISPARR_CHANNEL),--whisparr-channel "$(WHISPARR_CHANNEL)") \
 		--output-root "$(MARAUDARR_OUTPUT_ROOT)"
 
 #

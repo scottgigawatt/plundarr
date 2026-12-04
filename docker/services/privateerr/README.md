@@ -10,7 +10,7 @@ Recreating the complete stack loads changed environment values, but recovery-ena
 
 ## Automatic Gluetun recovery 🛟
 
-When Gluetun is selected, Maraudarr enables `PRIVATEERR_AUTO_RECOVER=true` and generates a shared control API key in `.env`. Privateerr refreshes stale PIA settings after sustained tunnel failure without recreating Gluetun or dependent applications. The `_SECONDS` timing controls and recovery opt-out are available in the generated environment; regeneration preserves your values. Privateerr without Gluetun leaves recovery disabled.
+When Gluetun is selected, Maraudarr enables `PRIVATEERR_AUTO_RECOVER=true` and generates a shared control API key in `.env`. Privateerr refreshes stale PIA settings after sustained tunnel failure without recreating Gluetun or dependent applications. The `_SECONDS` timing controls and recovery opt-out are available in the generated environment; regeneration preserves your values. Privateerr without Gluetun leaves recovery disabled. For a healthy tunnel that loses its PIA lease, see [Recover a missing forwarded port](../../../docs/project-guides/vpn.md#recover-a-missing-forwarded-port) for image requirements and timing.
 
 Privateerr installs `gluetun-entrypoint-wrapper.sh` and `qbittorrent-port-forwarding.sh` into `/gluetun/scripts` on every startup, before its healthcheck reports readiness. These two paths are image-owned; keep custom scripts under separate names. See the [VPN configuration guide](../../../docs/project-guides/vpn.md) for timings, script ownership, and authentication.
 

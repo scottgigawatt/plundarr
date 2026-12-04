@@ -18,6 +18,7 @@ import shlex
 import shutil
 import subprocess
 import tempfile
+from dataclasses import replace
 from pathlib import Path
 
 from maraudarr.catalog import Catalog
@@ -181,6 +182,7 @@ def _prepare_service(
             ),
             "Homepage Bazarr click target and widget": "bazarr" in selected,
             "Homepage Seerr click target and widget": "seerr" in selected,
+            "Homepage Velvarr click target": "velvarr" in selected,
             "Homepage Cruisarr click target": "cruisarr" in selected,
             "Homepage Stash click target": "stash" in selected,
             "Homepage Themerr click target": "themerr" in selected,
@@ -290,6 +292,11 @@ def render_compose(catalog: Catalog, plan: StackPlan) -> str:
         + extract_footer(base_source)
         + volume_section
     )
+    # Switch the image, config mount and matching Homepage name together.
+    if plan.whisparr_channel == "v3":
+        content = re.sub(
+            r"\$\{(WHISPARR(?:_ALT)?)_V5_(IMAGE|TAG|CONFIG_PATH)\}", r"${\1_\2}", content
+        )
     foundation = prune_unused_anchors(extract_foundation(base_source), content)
     return render_header(plan) + foundation + content
 
@@ -314,6 +321,7 @@ def _filter_homepage_env(
         ),
         "Homepage Bazarr click-target and widget variables": "bazarr" in selected,
         "Homepage Seerr click-target and widget variables": "seerr" in selected,
+        "Homepage Velvarr click-target variables": "velvarr" in selected,
         "Homepage Cruisarr click-target variables": "cruisarr" in selected,
         "Homepage Stash click-target variables": "stash" in selected,
         "Homepage Themerr click-target variables": "themerr" in selected,
@@ -419,7 +427,9 @@ def _generate_first_run_secrets(rendered: str, existing: dict[str, str]) -> str:
         "TRACEARR_JWT_SECRET": secrets.token_hex(32),
         "TRACEARR_COOKIE_SECRET": secrets.token_hex(32),
         "TRACEARR_AUTH_SECRET": secrets.token_hex(32),
+        "VELVARR_SECRET_KEY": secrets.token_hex(32),
         "CRUISARR_SECRET_KEY": secrets.token_hex(32),
+        "VELVARR_SETUP_SECRET": secrets.token_urlsafe(32),
         "CRUISARR_SETUP_SECRET": secrets.token_urlsafe(32),
     }
     for key, value in generated.items():
@@ -460,6 +470,7 @@ def render_environment(
     base_source = catalog.source_path("templates/environment.env").read_text()
     selected = set(plan.service_ids)
     include_plex_homepage = plan.preset.id == "plundarr" or "plex" in selected
+    existing_project = existing_path is not None and existing_path.is_file()
     rendered_sections = [base_source]
     for service in plan.services:
         section = catalog.source_path(service.environment).read_text()
@@ -470,6 +481,16 @@ def render_environment(
                 "${PRIVATEERR_AUTO_RECOVER:-true}",
                 "${PRIVATEERR_AUTO_RECOVER:-false}",
             )
+        # A fresh paired stack can switch endpoints using the verified Gluetun build.
+        # Existing stacks keep their image and opt in through their saved environment.
+        if service.id == "privateerr" and (existing_project or "gluetun" not in selected):
+            section = section.replace(
+                "${PRIVATEERR_RECOVER_ON_PORT_FORWARD:-true}",
+                "${PRIVATEERR_RECOVER_ON_PORT_FORWARD:-false}",
+            )
+        if service.id == "gluetun" and existing_project:
+            section = re.sub(r"^GLUETUN_IMAGE_PIN=.*$", 'GLUETUN_IMAGE_PIN=""', section, flags=re.M)
+
         if service.id == "homepage":
             section = _filter_homepage_env(
                 section,
@@ -574,6 +595,13 @@ def render_environment(
                 f"host.or.ip:{offset_port}",
             )
     existing = _existing_values(existing_path) if existing_path else {}
+    # Store the generator choice once, including while both services are deselected.
+    if selected.intersection({"whisparr", "whisparr-alt"}):
+        channel = plan.whisparr_channel or "v5-develop"
+        existing.pop("WHISPARR_CHANNEL", None)
+        rendered += (
+            "\n# Whisparr channel selected during generation\n" + f'WHISPARR_CHANNEL="{channel}"\n'
+        )
     if generate_secrets:
         rendered = _generate_first_run_secrets(rendered, existing)
     rendered = _preserve_values(rendered, existing)
@@ -582,6 +610,7 @@ def render_environment(
         for service in catalog.services.values()
     ]
     known_keys = set[str]().union(*(_assignment_keys(source) for source in all_sources))
+    known_keys.add("WHISPARR_CHANNEL")
     rendered = _preserve_inactive_values(rendered, existing, known_keys)
     return align_env_comments(rendered)
 
@@ -644,6 +673,7 @@ def render_homepage_services(catalog: Catalog, plan: StackPlan) -> str:
         ("sonarr-anime", "Sonarr Anime"),
         ("bazarr", "Bazarr"),
         ("seerr", "Seerr"),
+        ("velvarr", "Velvarr"),
         ("cruisarr", "Cruisarr"),
         ("themerr", "Themerr"),
         ("whisparr", "Whisparr"),
@@ -661,6 +691,7 @@ def render_homepage_services(catalog: Catalog, plan: StackPlan) -> str:
             "stash",
             "jellyfin-vue",
             "calibre-web-automated",
+            "velvarr",
             "cruisarr",
             "themerr",
             "whisparr",
@@ -919,6 +950,24 @@ def write_stack(
     compose_path = output_dir / "docker-compose.yml"
     env_path = output_dir / ".env"
     example_env_path = output_dir / "example.env"
+    if plan.whisparr_channel is None and {"whisparr", "whisparr-alt"}.intersection(
+        plan.service_ids
+    ):
+        saved = _existing_values(env_path)
+        # Older environments with an explicit tag belong to the hotio image family.
+        previous = (
+            "v3" if {"WHISPARR_TAG", "WHISPARR_ALT_TAG"}.intersection(saved) else "v5-develop"
+        )
+        if "WHISPARR_CHANNEL" in saved:
+            match = re.fullmatch(
+                r"""WHISPARR_CHANNEL=(?P<quote>["']?)(?P<channel>v3|v5-develop)(?P=quote)(?:\s+#.*)?""",
+                saved["WHISPARR_CHANNEL"],
+            )
+            if match is None:
+                raise RenderError("Choose v3 or v5-develop with --whisparr-channel.")
+            previous = match.group("channel")
+        plan = replace(plan, whisparr_channel=previous)
+
     compose = render_compose(catalog, plan)
     environment = render_environment(catalog, plan, env_path)
     example_environment = render_environment(

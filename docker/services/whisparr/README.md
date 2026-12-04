@@ -1,8 +1,8 @@
 # Whisparr service chart 🔞
 
-Automates an adult media library with Whisparr v3 and anchors the Boudoirr preset. The chart defaults to hotio's floating `v3` release channel because its `latest` tag still tracks Whisparr v2. Download clients remain selectable; tags below v3 are unsupported. Keep the cargo sorted before setting sail.
+Whisparr Main manages movies and scenes in Boudoirr. Fresh projects use the official v5 development image. [Choose the Whisparr channel](../../../docs/customize.md#choose-the-whisparr-channel) to select hotio v3 stable, set an image override, or change both Main and Alt together.
 
-Whisparr organizes movies and scenes. Movies support **TMDB** or **TPDB**, selected independently per instance under **Settings → General → Movie metadata source**; scenes use StashDB. Fresh Whisparr v3 instances default to TMDB, which supports movie collections. To use both movie providers, select the optional [Whisparr Alt service](../whisparr-alt/README.md) and choose a different provider in each instance. Either instance can use either movie provider. Both instances wait for Prowlarr to be healthy during Compose startup.
+On v3 stable, movies support **TMDB** or **TPDB**, selected independently per instance under **Settings → General → Movie metadata source**; scenes use StashDB. Fresh Whisparr v3 instances default to TMDB, which supports movie collections. To use both movie providers, select the optional [Whisparr Alt service](../whisparr-alt/README.md) and choose a different provider in each instance. Either instance can use either movie provider. Both instances wait for Prowlarr to be healthy during Compose startup.
 
 ## Review the selective mounts
 
@@ -10,6 +10,7 @@ The chart mounts manual-import staging, movies, scenes, and its recycling bin se
 
 | Setting | Boudoirr default | Container path |
 | --- | --- | --- |
+| `WHISPARR_V5_CONFIG_PATH` | `./config/whisparr-v5` | `/config` on v5 |
 | `WHISPARR_CONFIG_PATH` | `./config/whisparr` | `/config` |
 | `WHISPARR_IMPORT_PATH` | `/volume1/jellyfin/import` | `/data/import` |
 | `WHISPARR_MOVIES_PATH` | `/volume1/jellyfin/movies/main` | `/data/movies` |
@@ -26,7 +27,7 @@ A 1 MiB temporary filesystem supplies the writable `/data` parent with the confi
 2. Add `/data` as Whisparr's root folder. Under **Settings → Media Management**, use `movies/` as the leading directory in **Movie Folder Format** and `scenes/` in **Scene Folder Format**, retaining your naming tokens after each prefix. Whisparr chooses the format from the matched item's scene/movie type; root folders have no provider designation.
 3. Set **Scene Import Folder Format** to `import`. Whisparr resolves this relative to `/data`, scanning `/data/import`. Use the corresponding movie or scene import screen and select the intended files. Process shared staging through one instance at a time.
 4. Set **Recycling Bin** to `/data/recycle` and review the cleanup interval. The mount alone does not enable recycling. Use a different host recycle directory for each instance so one instance's cleanup does not remove the other's files.
-5. Choose **TMDB** or **TPDB** under **Settings → General → Movie metadata source** before adding or importing movies. This setting applies to movies; scene lookups use StashDB. Host directory names do not select a metadata provider. Configure Prowlarr with this instance's own API key and use distinct download-client categories for the two instances.
+5. On v5, select the instance's scene and movie metadata sources before adding media. The selection locks when saved. For Velvarr, choose StashDB scenes and TPDB movies. On v3, select the movie source under **Settings → General → Movie metadata source**.
 
 Maraudarr preserves existing `.env` assignments, databases, and provider settings during regeneration. Review the generated movie paths before launch. Changing a provider does not convert existing records or move files; refresh uses each record's stored provider. See upstream [movie-provider defaults](https://github.com/Whisparr/Whisparr-Eros/blob/v3.6.4-release.1865/src/NzbDrone.Core/Configuration/ConfigService.cs#L610-L615), [search routing and collection metadata](https://github.com/Whisparr/Whisparr-Eros/blob/v3.6.4-release.1865/src/NzbDrone.Core/MetadataSource/SkyHook/SkyHookProxy.cs), and [refresh behavior](https://github.com/Whisparr/Whisparr-Eros/blob/v3.6.4-release.1865/src/NzbDrone.Core/Movies/RefreshMovieService.cs).
 
