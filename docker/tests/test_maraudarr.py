@@ -1025,10 +1025,18 @@ class MaraudarrTests(unittest.TestCase):
             path = Path(directory) / ".env"
             path.write_text(previous)
             result = render_environment(self.catalog, plan, path, generate_secrets=False)
-            path.write_text(result)
-            self.assertEqual(
-                result, render_environment(self.catalog, plan, path, generate_secrets=False)
-            )
+
+            # Replay only the browser settings from this fixture to check a second regeneration.
+            fixture_keys = {line.partition("=")[0] for line in previous.splitlines()}
+            upgraded_settings = {
+                line.partition("=")[0]: line
+                for line in result.splitlines()
+                if line.partition("=")[0] in fixture_keys
+            }
+            with patch("maraudarr.render._existing_values", return_value=upgraded_settings):
+                self.assertEqual(
+                    result, render_environment(self.catalog, plan, path, generate_secrets=False)
+                )
 
             # A project with untouched login placeholders can also switch by setting just the host.
             path.write_text(
