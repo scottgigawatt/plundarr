@@ -264,7 +264,7 @@ class WhisparrAltTests(unittest.TestCase):
                             compose,
                         )
                         self.assertIn(
-                            f'HOMEPAGE_VAR_{prefix}_HREF="${{HOMEPAGE_VAR_{prefix}_HREF:-http://host.or.ip:${{{prefix}_WEBUI_PORT}}}}"',
+                            f'HOMEPAGE_VAR_{prefix}_HREF="${{HOMEPAGE_VAR_{prefix}_HREF:-http://${{HOMEPAGE_LAN_HOST}}:${{{prefix}_WEBUI_PORT}}}}"',
                             environment,
                         )
 

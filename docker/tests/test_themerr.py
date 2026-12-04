@@ -50,7 +50,7 @@ class ThemerrTests(unittest.TestCase):
                 self.assertIn(
                     f'THEMERR_CONNECTOR_PORT="${{THEMERR_CONNECTOR_PORT:-{port + 1}}}"', environment
                 )
-                self.assertIn("https://host.or.ip:", environment)
+                self.assertIn("https://${HOMEPAGE_LAN_HOST}:${THEMERR_WEBUI_PORT}", environment)
                 cards = render_homepage_services(self.catalog, plan)
                 self.assertIn("- Themerr:", cards)
                 self.assertNotIn("widget:", cards.split("- Themerr:", 1)[1].split("\n    - ", 1)[0])

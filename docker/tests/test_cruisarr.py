@@ -113,7 +113,10 @@ class CruisarrTests(unittest.TestCase):
                     compose,
                 )
                 self.assertIn(
-                    f'HOMEPAGE_VAR_JELLYFIN_HREF="${{HOMEPAGE_VAR_JELLYFIN_HREF:-http://host.or.ip:{host_port}}}"',
+                    f'JELLYFIN_WEBUI_PORT="${{JELLYFIN_WEBUI_PORT:-{host_port}}}"', environment
+                )
+                self.assertIn(
+                    'HOMEPAGE_VAR_JELLYFIN_HREF="${HOMEPAGE_VAR_JELLYFIN_HREF:-http://${HOMEPAGE_LAN_HOST}:${JELLYFIN_WEBUI_PORT}}"',
                     environment,
                 )
 
@@ -239,7 +242,7 @@ class CruisarrTests(unittest.TestCase):
                 'CRUISARR_WEBUI_PORT="${CRUISARR_WEBUI_PORT:-16699}"': 'CRUISARR_WEBUI_PORT="17699"',
                 'CRUISARR_ORIGIN="${CRUISARR_ORIGIN:-}"': 'CRUISARR_ORIGIN="https://cruisarr.example.com"',
                 'CRUISARR_ALLOW_HTTP="${CRUISARR_ALLOW_HTTP:-1}"': 'CRUISARR_ALLOW_HTTP="0"',
-                'HOMEPAGE_VAR_CRUISARR_HREF="${HOMEPAGE_VAR_CRUISARR_HREF:-http://host.or.ip:${CRUISARR_WEBUI_PORT}}"': 'HOMEPAGE_VAR_CRUISARR_HREF="https://requests.example.com"',
+                'HOMEPAGE_VAR_CRUISARR_HREF="${HOMEPAGE_VAR_CRUISARR_HREF:-http://${HOMEPAGE_LAN_HOST}:${CRUISARR_WEBUI_PORT}}"': 'HOMEPAGE_VAR_CRUISARR_HREF="https://requests.example.com"',
             }
             edited = first_environment
 
@@ -331,7 +334,7 @@ class CruisarrTests(unittest.TestCase):
         plan = self.catalog.resolve("boudoirr", add={"cruisarr", "homepage"})
         environment = render_environment(self.catalog, plan, None, generate_secrets=False)
         self.assertIn(
-            'HOMEPAGE_VAR_CRUISARR_HREF="${HOMEPAGE_VAR_CRUISARR_HREF:-http://host.or.ip:${CRUISARR_WEBUI_PORT}}"',
+            'HOMEPAGE_VAR_CRUISARR_HREF="${HOMEPAGE_VAR_CRUISARR_HREF:-http://${HOMEPAGE_LAN_HOST}:${CRUISARR_WEBUI_PORT}}"',
             environment,
         )
 

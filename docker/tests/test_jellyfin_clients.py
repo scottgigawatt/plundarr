@@ -65,7 +65,7 @@ class JellyfinClientsTests(unittest.TestCase):
                 self.assertIn(
                     f'JELLYFIN_VUE_WEBUI_PORT="${{JELLYFIN_VUE_WEBUI_PORT:-{port}}}"', environment
                 )
-                self.assertIn(f"http://host.or.ip:{port}", environment)
+                self.assertIn("http://${HOMEPAGE_LAN_HOST}:${JELLYFIN_VUE_WEBUI_PORT}", environment)
                 self.assertIn("${JELLYFIN_VUE_WEBUI_PORT}:80", compose)
                 self.assertIn("- Jellyfin Vue:", card)
                 self.assertIn("HOMEPAGE_VAR_JELLYFIN_VUE_HREF", compose)

@@ -887,7 +887,7 @@ class MaraudarrTests(unittest.TestCase):
             generate_secrets=False,
         )
         self.assertIn(
-            'HOMEPAGE_VAR_QBITTORRENT_HREF="${HOMEPAGE_VAR_QBITTORRENT_HREF:-http://host.or.ip:18080}"',
+            'HOMEPAGE_VAR_QBITTORRENT_HREF="${HOMEPAGE_VAR_QBITTORRENT_HREF:-http://${HOMEPAGE_LAN_HOST}:${QBITTORRENT_WEBUI_PORT}}"',
             boudoirr_homepage,
         )
 
@@ -1007,6 +1007,97 @@ class MaraudarrTests(unittest.TestCase):
         self.assertRegex(nzbget_password, r'^NZBGET_PASS="[A-Za-z0-9_-]{20,}"$')
         self.assertNotIn("changeme", nzbget_password)
 
+    def test_homepage_lan_links_upgrade_only_generated_placeholders(self) -> None:
+        """Adopt old generated links while retaining off-host URLs, widgets and explicit ports."""
+
+        plan = self.catalog.resolve("custom", add={"homepage", "radarr", "sonarr", "themerr"})
+        previous = (
+            'HOMEPAGE_LAN_HOST="nas.lan"\n'
+            'HOMEPAGE_VAR_RADARR_HREF="${HOMEPAGE_VAR_RADARR_HREF:-http://host.or.ip:37878}"  # local movie UI\n'
+            'HOMEPAGE_VAR_SONARR_HREF="${HOMEPAGE_VAR_SONARR_HREF:-http://host.or.ip:54321}"\n'
+            'HOMEPAGE_VAR_THEMERR_HREF="${HOMEPAGE_VAR_THEMERR_HREF:-https://host.or.ip:${THEMERR_WEBUI_PORT}}"\n'
+            'HOMEPAGE_VAR_RADARR_URL="http://radarr.internal"\n'
+            'HOMEPAGE_EXTERNAL_URL="https://home.example.com"\n'
+            'HOMEPAGE_ALLOWED_HOSTS="home.example.com"\n'
+            'RADARR_WEBUI_PORT="48888"\n'
+        )
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / ".env"
+            path.write_text(previous)
+            result = render_environment(self.catalog, plan, path, generate_secrets=False)
+
+            # Replay only the browser settings from this fixture to check a second regeneration.
+            fixture_keys = {line.partition("=")[0] for line in previous.splitlines()}
+            upgraded_settings = {
+                line.partition("=")[0]: line
+                for line in result.splitlines()
+                if line.partition("=")[0] in fixture_keys
+            }
+
+            with patch("maraudarr.render._existing_values", return_value=upgraded_settings):
+                self.assertEqual(
+                    result, render_environment(self.catalog, plan, path, generate_secrets=False)
+                )
+
+            # A project with untouched login placeholders can also switch by setting just the host.
+            path.write_text(
+                'HOMEPAGE_EXTERNAL_URL="${HOMEPAGE_EXTERNAL_URL:-http://host.or.ip:${HOMEPAGE_WEBUI_PORT}}"\n'
+                'HOMEPAGE_ALLOWED_HOSTS="${HOMEPAGE_ALLOWED_HOSTS:-host.or.ip:33000}"\n'
+            )
+            upgraded = render_environment(self.catalog, plan, path, generate_secrets=False)
+            self.assertIn("http://${HOMEPAGE_LAN_HOST}:${HOMEPAGE_WEBUI_PORT}", upgraded)
+            self.assertIn(
+                "HOMEPAGE_ALLOWED_HOSTS:-${HOMEPAGE_LAN_HOST}:${HOMEPAGE_WEBUI_PORT}", upgraded
+            )
+
+        self.assertIn('http://${HOMEPAGE_LAN_HOST}:${RADARR_WEBUI_PORT}}"', result)
+        self.assertIn("# local movie UI", result)
+        self.assertIn('https://${HOMEPAGE_LAN_HOST}:${THEMERR_WEBUI_PORT}}"', result)
+
+        for line in previous.splitlines():
+            if not line.startswith(("HOMEPAGE_VAR_RADARR_HREF=", "HOMEPAGE_VAR_THEMERR_HREF=")):
+                self.assertIn(line, result)
+
+        # Plundarr's external Plex card and bookmarks still need their own destinations.
+        external = render_environment(self.catalog, self.catalog.resolve("plundarr"), None)
+        self.assertIn(
+            'HOMEPAGE_VAR_PLEX_HREF="${HOMEPAGE_VAR_PLEX_HREF:-http://host.or.ip:32400}"', external
+        )
+        self.assertIn(
+            'HOMEPAGE_VAR_WIKI_HREF="${HOMEPAGE_VAR_WIKI_HREF:-http://host.or.ip}"', external
+        )
+
+    def test_homepage_plex_link_follows_local_service_selection(self) -> None:
+        """Keep explicit Plex URLs while switching the generated card between local and external."""
+
+        local = self.catalog.resolve("plundarr", add={"plex"})
+        external = self.catalog.resolve("plundarr")
+        local_link = (
+            'HOMEPAGE_VAR_PLEX_HREF="${HOMEPAGE_VAR_PLEX_HREF:-http://${HOMEPAGE_LAN_HOST}:32400}"'
+        )
+        external_link = (
+            'HOMEPAGE_VAR_PLEX_HREF="${HOMEPAGE_VAR_PLEX_HREF:-http://host.or.ip:32400}"'
+        )
+        custom_link = 'HOMEPAGE_VAR_PLEX_HREF="https://plex.example.org"'
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / ".env"
+
+            # A user may add or remove local Plex when regenerating an existing Plundarr preset.
+            for plan, previous, expected in (
+                (external, local_link, external_link),
+                (local, external_link, local_link),
+                (external, custom_link, custom_link),
+                (local, custom_link, custom_link),
+            ):
+                with self.subTest(previous=previous, expected=expected):
+                    path.write_text(f"{previous}  # Plex browser address\n")
+                    result = render_environment(self.catalog, plan, path, generate_secrets=False)
+                    self.assertRegex(
+                        result, rf"(?m)^{re.escape(expected)} +# Plex browser address$"
+                    )
+
     def test_homepage_password_login_survives_generation_and_migration(self) -> None:
         """Add authentication to old deployments without rotating existing values."""
 
@@ -1024,7 +1115,7 @@ class MaraudarrTests(unittest.TestCase):
         self.assertIn('HOMEPAGE_AUTH_ENABLED="${HOMEPAGE_AUTH_ENABLED:-true}"', example)
         self.assertIn("http://127.0.0.1:3000/api/healthcheck", compose)
         self.assertIn(
-            'HOMEPAGE_EXTERNAL_URL="${HOMEPAGE_EXTERNAL_URL:-http://host.or.ip:${HOMEPAGE_WEBUI_PORT}}"',
+            'HOMEPAGE_EXTERNAL_URL="${HOMEPAGE_EXTERNAL_URL:-http://${HOMEPAGE_LAN_HOST}:${HOMEPAGE_WEBUI_PORT}}"',
             example,
         )
 
@@ -1339,7 +1430,7 @@ class MaraudarrTests(unittest.TestCase):
             environment,
         )
         self.assertIn(
-            'HOMEPAGE_VAR_LIDARR_HREF="${HOMEPAGE_VAR_LIDARR_HREF:-http://host.or.ip:38686}"',
+            'HOMEPAGE_VAR_LIDARR_HREF="${HOMEPAGE_VAR_LIDARR_HREF:-http://${HOMEPAGE_LAN_HOST}:${LIDARR_WEBUI_PORT}}"',
             environment,
         )
         self.assertIn("HOMEPAGE_VAR_LIDARR_CONTAINER", compose)
