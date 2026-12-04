@@ -80,6 +80,8 @@ Verify claims against source and the supported release; label unreleased behavio
 
 ## Code quality and comments
 
+Preserve the file header, explanatory comments, section order, and spacing when editing configuration. In `.editorconfig`, place a plain-English purpose comment immediately above `root = true` and each settings block. Frame it with a bare `#` line above and below, and leave one blank line between blocks. Group matching settings when the comment explains every file type or exception it covers. When consolidating sections, retain the reasons documented in the original comments and compare the result with the pre-change file.
+
 Code comments use concise plain English rather than pirate language. Project-owned scripts, Dockerfiles, Compose files, environment files, and configuration files must begin with the established copyright, `SPDX-License-Identifier: Apache-2.0`, and filename summary block. Preserve the blank lines and comment-only separator lines around each header field.
 
 Put a blank line before a standalone explanatory comment that introduces the next logical code block. Keep a short explanatory sentence on one comment line; split comments only when their structure or length genuinely requires it.
