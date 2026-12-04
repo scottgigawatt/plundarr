@@ -684,7 +684,10 @@ class MaraudarrTests(unittest.TestCase):
         self.assertIn("profiles:\n      - tools", recyclarr)
         self.assertIn("${RECYCLARR_CONFIG_PATH}:/config:rw", recyclarr)
         self.assertNotIn("ports:", recyclarr)
-        self.assertIn('RECYCLARR_TAG="${RECYCLARR_TAG:-8}"', environment)
+        self.assertIn('RECYCLARR_TAG="${RECYCLARR_TAG:-9}"', environment)
+        self.assertIn('entrypoint: ["/sbin/tini", "--", "recyclarr"]', recyclarr)
+        self.assertIn('RECYCLARR_SERVER_URL: ""', recyclarr)
+        self.assertIn('command: ["--help"]', recyclarr)
         self.assertIn(
             'HOST_MUSIC_PATH="${HOST_MUSIC_PATH:-/volume1/music/Music/Media/Music}"',
             environment,

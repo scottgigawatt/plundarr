@@ -99,7 +99,7 @@ Apply the reviewed configuration deliberately:
 make recyclarr-sync PRESET=plundarr
 ```
 
-Recyclarr is excluded from ordinary startup. See its [configuration notes](https://github.com/scottgigawatt/plundarr/blob/main/docker/services/recyclarr/config/README.md) for templates and profile choices.
+Recyclarr v9 starts a temporary server for each command and exits when the command finishes. Its configuration and sync state persist under `RECYCLARR_CONFIG_PATH`. See its [configuration notes](https://github.com/scottgigawatt/plundarr/blob/main/docker/services/recyclarr/config/README.md) for templates and profile choices.
 
 ## Configure Duplex services
 
