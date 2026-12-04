@@ -42,7 +42,7 @@ The wrapper installed by Privateerr lets Privateerr reach Gluetun's health liste
 | `PRIVATEERR_RECOVERY_INTERVAL_SECONDS` | `30` | Seconds between health probes. |
 | `PRIVATEERR_RECOVERY_FAILURE_SECONDS` | `120` | Startup grace and continuous failure threshold, in seconds. |
 | `PRIVATEERR_RECOVERY_COOLDOWN_SECONDS` | `300` | Initial retry delay in seconds; failed attempts back off up to one hour. |
-| `PRIVATEERR_RECOVER_ON_PORT_FORWARD` | `false` | Allow same-region server switching when a healthy tunnel has lost its PIA forwarded port. |
+| `PRIVATEERR_RECOVER_ON_PORT_FORWARD` | `true` for fresh paired stacks | Allow same-region server switching when a healthy tunnel has lost its PIA forwarded port. |
 | `PRIVATEERR_PORT_FORWARD_FAILURE_SECONDS` | `300` | Seconds of confirmed port loss before each switch attempt (1–9999). |
 | `PRIVATEERR_GENERATION_TIMEOUT_SECONDS` | `180` | Maximum seconds for each PIA configuration generation. |
 
