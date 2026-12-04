@@ -1,0 +1,32 @@
+#
+# Copyright 2025-2026 Scott Gigawatt
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# docker-compose.maraudarr.build.yml: Docker Compose overlay for building the
+#                                     Maraudarr generator image locally.
+#
+
+#
+# Include this file after docker-compose.maraudarr.yml for local Maraudarr builds.
+#
+services:
+  #
+  # Extend Maraudarr with its local image build settings.
+  #
+  maraudarr:
+    # Docker image build and container information
+    image: ${MARAUDARR_IMAGE}                      # Tag the locally built generator image
+    build:                                         # Local development image settings
+      context: docker                              # Complete Maraudarr build context
+      dockerfile: Dockerfile                       # Maraudarr image recipe
+      args:                                        # Configurable image build arguments
+        ALPINE_TAG: ${ALPINE_TAG}                  # Base Alpine image version and digest
+        DOCKER_COMPOSE_TAG: ${DOCKER_COMPOSE_TAG}  # Compose donor image version and digest
+        MARAUDARR_BIN_HOME: ${MARAUDARR_BIN_HOME}  # Application install directory
+        MARAUDARR_UID: ${MARAUDARR_UID}            # Default unprivileged runtime user ID
+        MARAUDARR_GID: ${MARAUDARR_GID}            # Default unprivileged runtime group ID
+        MARAUDARR_GROUP: ${MARAUDARR_GROUP}        # Default unprivileged runtime group name
+        IMAGE_CREATED: ${IMAGE_CREATED}            # OCI image creation timestamp
+        IMAGE_REVISION: ${IMAGE_REVISION}          # OCI source revision
+        IMAGE_VERSION: ${MARAUDARR_TAG}            # OCI image version

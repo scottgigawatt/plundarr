@@ -254,23 +254,27 @@ run_case boudoirr-external-vue --preset boudoirr --remove jellyfin --add jellyfi
 # The optional second Whisparr has independent state and conditional Homepage settings.
 #
 run_case boudoirr-whisparr-alt --preset boudoirr --add whisparr-alt,homepage
-run_case boudoirr-whisparr-v3 --preset boudoirr --add whisparr-alt --whisparr-channel v3
-
-# Check both resolved images and config mounts without starting either Whisparr service.
-for variant in boudoirr-whisparr-alt boudoirr-whisparr-v3; do
-    docker compose --project-directory "${TEST_ROOT}/${variant}" config --format json | "${PYTHON_BIN}" -c '
+# Resolve both default images and an independent Alt override using the same two services.
+for variant in defaults custom-alt; do
+    case "${variant}" in
+        defaults) set -- docker compose ;;
+        custom-alt) set -- env WHISPARR_ALT_IMAGE=ghcr.io/hotio/whisparr WHISPARR_ALT_TAG=v3 docker compose ;;
+    esac
+    "$@" --project-directory "${TEST_ROOT}/boudoirr-whisparr-alt" config --format json | "${PYTHON_BIN}" -c '
 import json
 import os
 import sys
 
-stable = sys.argv[1] == "boudoirr-whisparr-v3"
-image = "ghcr.io/hotio/whisparr:v3" if stable else "ghcr.io/whisparr/whisparr:v5-develop"
 services = json.load(sys.stdin)["services"]
+assert {name for name in services if name.startswith("whisparr")} == {"whisparr", "whisparr-alt"}
 for name in ("whisparr", "whisparr-alt"):
     service = services[name]
-    assert service["image"] == image
+    expected = "ghcr.io/whisparr/whisparr:v5-develop"
+    if name == "whisparr-alt" and sys.argv[1] == "custom-alt":
+        expected = "ghcr.io/hotio/whisparr:v3"
+    assert service["image"] == expected
     config = next(mount for mount in service["volumes"] if mount["target"] == "/config")
-    assert os.path.basename(config["source"]) == (name if stable else name + "-v5")
+    assert os.path.basename(config["source"]) == name
 ' "${variant}"
 done
 

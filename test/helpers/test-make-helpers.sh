@@ -688,8 +688,9 @@ NO_COLOR=1 make --dry-run build \
     DOCKER_COMPOSE=true \
     DOCKER_BUILDX=true \
     >"${test_output}/build.out"
-grep -F 'BUILDX_BUILDER="plundarr-local" true --project-name "maraudarr"' \
-    "${test_output}/build.out" >/dev/null
+grep -F 'BUILDX_BUILDER="plundarr-local"' "${test_output}/build.out" |
+    grep -F 'true --project-name "maraudarr"' |
+    grep -F -- '--file "docker-compose.maraudarr.yml" --file "docker-compose.maraudarr.build.yml" build' >/dev/null
 
 #
 # Keep target groups and framed dependency comments reviewable.

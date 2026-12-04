@@ -13,7 +13,6 @@ from __future__ import annotations
 import argparse
 import os
 import sys
-from dataclasses import replace
 from pathlib import Path
 
 from maraudarr import __version__
@@ -78,11 +77,6 @@ def _parser() -> argparse.ArgumentParser:
         default="",
         help="Comma-separated optional services to remove.",
     )
-    build_parser.add_argument(
-        "--whisparr-channel",
-        choices=("v5-develop", "v3"),
-        help="Select the image and config directory for Main and Alt. Defaults to the saved channel or v5-develop.",
-    )
     _add_output_arguments(build_parser)
 
     configure_parser = subparsers.add_parser(
@@ -133,10 +127,7 @@ def _interactive_plan(catalog: Catalog, ui: UI) -> StackPlan:
     ]
     ui.show_service_choices(selectable_services)
     selected = ui.choose_services(selectable_services, set(preset.defaults))
-    plan = catalog.resolve(preset_id, selected=selected)
-    if {"whisparr", "whisparr-alt"}.intersection(plan.service_ids):
-        plan = replace(plan, whisparr_channel=ui.choose_whisparr_channel())
-    return plan
+    return catalog.resolve(preset_id, selected=selected)
 
 
 def main(arguments: list[str] | None = None) -> int:
@@ -183,7 +174,6 @@ def main(arguments: list[str] | None = None) -> int:
                 add=_comma_set(arguments_namespace.add),
                 remove=_comma_set(arguments_namespace.remove),
             )
-            plan = replace(plan, whisparr_channel=arguments_namespace.whisparr_channel)
             output_path = _output_path(arguments_namespace, plan)
             return _write(catalog, plan, output_path, ui)
 

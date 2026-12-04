@@ -200,23 +200,6 @@ class UI:
             raise UserCancelled("Voyage cancelled before leaving port.")
         return str(answer)
 
-    def choose_whisparr_channel(self) -> str | None:
-        """Select a channel for both instances while retaining saved choices by default."""
-        if self.plain or prompts is None or not sys.stdin.isatty():
-            return None
-        answer = prompts.select(
-            "Choose the Whisparr channel for Main and Alt",
-            choices=[
-                prompts.Choice("Keep current choice (new stack: v5-develop)", "keep"),
-                prompts.Choice("v5-develop — Whisparr development image", "v5-develop"),
-                prompts.Choice("v3 — hotio stable image", "v3"),
-            ],
-            style=_prompt_style(),
-        ).ask()
-        if answer is None:
-            raise UserCancelled("Whisparr selection cancelled.")
-        return None if answer == "keep" else str(answer)
-
     def show_service_choices(self, services: list[Service]) -> None:
         """Explain selectable services before interactive checkbox prompts.
 

@@ -394,9 +394,9 @@ services:
       - *prowlarr-dependency   # Wait until Prowlarr indexer manager is healthy
 
     # Docker image and container information
-    image: ${WHISPARR_V5_IMAGE}:${WHISPARR_V5_TAG}                       # Use the selected Whisparr repository and tag
-    container_name: ${COMPOSE_PROJECT_NAME}-whisparr-${WHISPARR_V5_TAG}  # Namespace the container name by project and tag
-    hostname: whisparr                                                   # Set the container hostname
+    image: ${WHISPARR_IMAGE}:${WHISPARR_TAG}                          # Use the selected Whisparr repository and tag
+    container_name: ${COMPOSE_PROJECT_NAME}-whisparr-${WHISPARR_TAG}  # Namespace the container name by project and tag
+    hostname: whisparr                                                # Set the container hostname
 
     # Define the host and container ports
     ports:
@@ -404,7 +404,7 @@ services:
 
     # Mount host directories into the container
     volumes:
-      - ${WHISPARR_V5_CONFIG_PATH}:/config:rw      # Persistent Whisparr configuration
+      - ${WHISPARR_CONFIG_PATH}:/config:rw         # Persistent Whisparr configuration
       - ${WHISPARR_IMPORT_PATH}:/data/import:rw    # Shared staging directory for manual imports
       - ${WHISPARR_MOVIES_PATH}:/data/movies:rw    # Managed movie library
       - ${WHISPARR_SCENES_PATH}:/data/scenes:rw    # Managed scene library

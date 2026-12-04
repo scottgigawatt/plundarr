@@ -61,7 +61,7 @@ The source templates are intentionally readable, commented Compose and environme
 
 Existing assignments are indexed by variable name. Selected variables keep their user-managed lines, temporarily inactive service values move to a marked footer, and first-run secrets replace placeholders only when no existing value is available. Fresh deployments use the preset's `COMPOSE_PROJECT_NAME` default. Regeneration preserves an existing project-name assignment, including an operator override.
 
-The Plundarr preset defaults to the `plundarr` Compose project. Maraudarr's local build/run chart uses the explicit project name `maraudarr`. Keep customized deployment names distinct from `maraudarr` and other projects so their lifecycle commands remain separate.
+The Plundarr preset defaults to the `plundarr` Compose project. Maraudarr uses the Compose project name `maraudarr`. Make runs the generator with `docker-compose.maraudarr.yml` and adds `docker-compose.maraudarr.build.yml` for source builds. Keep customized deployment names distinct from `maraudarr` and other projects so their lifecycle commands remain separate.
 
 ## 5. Stage, validate, and publish output
 

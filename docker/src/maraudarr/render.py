@@ -18,7 +18,6 @@ import shlex
 import shutil
 import subprocess
 import tempfile
-from dataclasses import replace
 from pathlib import Path
 
 from maraudarr.catalog import Catalog
@@ -292,11 +291,6 @@ def render_compose(catalog: Catalog, plan: StackPlan) -> str:
         + extract_footer(base_source)
         + volume_section
     )
-    # Switch the image, config mount and matching Homepage name together.
-    if plan.whisparr_channel == "v3":
-        content = re.sub(
-            r"\$\{(WHISPARR(?:_ALT)?)_V5_(IMAGE|TAG|CONFIG_PATH)\}", r"${\1_\2}", content
-        )
     foundation = prune_unused_anchors(extract_foundation(base_source), content)
     return render_header(plan) + foundation + content
 
@@ -368,6 +362,27 @@ def _assignment_keys(source: str) -> set[str]:
     """Return assignment names found at the start of environment lines."""
     assignment = re.compile(r"^(?P<key>[A-Za-z_][A-Za-z0-9_]*)=", re.MULTILINE)
     return {match.group("key") for match in assignment.finditer(source)}
+
+
+def _preserve_whisparr_image_settings(existing: dict[str, str]) -> None:
+    """Keep the effective image and storage of stacks generated with earlier charts."""
+    preview_v5 = re.fullmatch(
+        r"""WHISPARR_CHANNEL=["']?v5-develop["']?(?:\s+#.*)?""",
+        existing.get("WHISPARR_CHANNEL", ""),
+    )
+    for prefix in ("WHISPARR", "WHISPARR_ALT"):
+        if preview_v5:
+            for field in ("IMAGE", "TAG", "CONFIG_PATH"):
+                key = f"{prefix}_{field}"
+                old_key = f"{prefix}_V5_{field}"
+                if old_key in existing:
+                    value = existing[old_key].split("=", 1)[1]
+                    existing[key] = f"{key}=" + value.replace("${" + old_key, "${" + key)
+
+        # Released tag-only charts used hotio for every tag, including custom builds.
+        if f"{prefix}_TAG" in existing and f"{prefix}_IMAGE" not in existing:
+            key = f"{prefix}_IMAGE"
+            existing[key] = f'{key}="${{{key}:-ghcr.io/hotio/whisparr}}"'
 
 
 def _preserve_values(rendered: str, existing: dict[str, str]) -> str:
@@ -595,13 +610,7 @@ def render_environment(
                 f"host.or.ip:{offset_port}",
             )
     existing = _existing_values(existing_path) if existing_path else {}
-    # Store the generator choice once, including while both services are deselected.
-    if selected.intersection({"whisparr", "whisparr-alt"}):
-        channel = plan.whisparr_channel or "v5-develop"
-        existing.pop("WHISPARR_CHANNEL", None)
-        rendered += (
-            "\n# Whisparr channel selected during generation\n" + f'WHISPARR_CHANNEL="{channel}"\n'
-        )
+    _preserve_whisparr_image_settings(existing)
     if generate_secrets:
         rendered = _generate_first_run_secrets(rendered, existing)
     rendered = _preserve_values(rendered, existing)
@@ -610,7 +619,6 @@ def render_environment(
         for service in catalog.services.values()
     ]
     known_keys = set[str]().union(*(_assignment_keys(source) for source in all_sources))
-    known_keys.add("WHISPARR_CHANNEL")
     rendered = _preserve_inactive_values(rendered, existing, known_keys)
     return align_env_comments(rendered)
 
@@ -817,10 +825,10 @@ def write_config(catalog: Catalog, plan: StackPlan, output_dir: Path) -> Path:
     _seed_config_tree(catalog.source_path("config"), config_path)
 
     for service in plan.services:
-        directory = service.service
-        if directory in {"whisparr", "whisparr-alt"} and plan.whisparr_channel != "v3":
-            directory += "-v5"
-        _seed_config_tree(catalog.config_path(service), config_path / directory)
+        _seed_config_tree(
+            catalog.config_path(service),
+            config_path / service.service,
+        )
 
     if "homepage" in plan.service_ids:
         _atomic_write(
@@ -950,24 +958,6 @@ def write_stack(
     compose_path = output_dir / "docker-compose.yml"
     env_path = output_dir / ".env"
     example_env_path = output_dir / "example.env"
-    if plan.whisparr_channel is None and {"whisparr", "whisparr-alt"}.intersection(
-        plan.service_ids
-    ):
-        saved = _existing_values(env_path)
-        # Older environments with an explicit tag belong to the hotio image family.
-        previous = (
-            "v3" if {"WHISPARR_TAG", "WHISPARR_ALT_TAG"}.intersection(saved) else "v5-develop"
-        )
-        if "WHISPARR_CHANNEL" in saved:
-            match = re.fullmatch(
-                r"""WHISPARR_CHANNEL=(?P<quote>["']?)(?P<channel>v3|v5-develop)(?P=quote)(?:\s+#.*)?""",
-                saved["WHISPARR_CHANNEL"],
-            )
-            if match is None:
-                raise RenderError("Choose v3 or v5-develop with --whisparr-channel.")
-            previous = match.group("channel")
-        plan = replace(plan, whisparr_channel=previous)
-
     compose = render_compose(catalog, plan)
     environment = render_environment(catalog, plan, env_path)
     example_environment = render_environment(

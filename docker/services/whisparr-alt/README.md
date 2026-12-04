@@ -2,7 +2,7 @@
 
 Runs an optional second Whisparr instance with its own database, settings, API key, port, and managed library. Select it in Maraudarr or pass `ADD_SERVICES=whisparr-alt`.
 
-Main and Alt share the [Whisparr channel selection](../../../docs/customize.md#choose-the-whisparr-channel). Each has separate configuration, an API key, and storage. On v3, select TMDB or TPDB under **Settings → General → Movie metadata source** for each instance. Scenes use StashDB.
+Alt defaults to `ghcr.io/whisparr/whisparr:v5-develop`. Set `WHISPARR_ALT_IMAGE` and `WHISPARR_ALT_TAG` in the generated `.env` to select its image independently of Main.
 
 Use the published generator through the [interactive setup](../../../docs/customize.md) or the Make examples below.
 
@@ -24,11 +24,10 @@ Edit `dist/boudoirr/.env` before starting the instance. Fresh `.env` and `exampl
 
 | Setting | Boudoirr default | Purpose |
 | --- | --- | --- |
-| `WHISPARR_ALT_V5_TAG` | `v5-develop` | Official development image tag |
-| `WHISPARR_ALT_TAG` | `v3` | hotio stable image tag |
-| `WHISPARR_ALT_V5_CONFIG_PATH` | `./config/whisparr-alt-v5` | Development database and settings |
+| `WHISPARR_ALT_IMAGE` | `ghcr.io/whisparr/whisparr` | Image repository |
+| `WHISPARR_ALT_TAG` | `v5-develop` | Selected image tag |
+| `WHISPARR_ALT_CONFIG_PATH` | `./config/whisparr-alt` | Database and settings for this instance |
 | `WHISPARR_ALT_WEBUI_PORT` | `16970` | Host port; the container listens on `6969` |
-| `WHISPARR_ALT_CONFIG_PATH` | `./config/whisparr-alt` | Separate database and settings mounted at `/config` |
 | `WHISPARR_ALT_IMPORT_PATH` | `/volume1/jellyfin/import` | Shared staging mounted at `/data/import` |
 | `WHISPARR_ALT_MOVIES_PATH` | `/volume1/jellyfin/movies/alt` | Movie library mounted at `/data/movies` |
 | `WHISPARR_ALT_SCENES_PATH` | `/volume1/jellyfin/scenes/alt` | Separate scene library mounted at `/data/scenes` |
@@ -46,7 +45,7 @@ A 1 MiB temporary filesystem provides a writable `/data` parent owned by the con
 ## Connect the second instance
 
 1. Start the generated stack with `make up PRESET=boudoirr`, then open your host address on port `16970`.
-2. On v5, select the scene and movie metadata sources for Alt before adding media. The selection locks when saved. Use StashDB scenes for Velvarr or Cruisarr scene requests. If Main handles TPDB movies, a Cruisarr installation can use Alt for TMDB movies. On v3, choose the movie provider under **Settings → General → Movie metadata source**.
+2. On v5, select the scene and movie metadata sources for Alt before adding media. The selection locks when saved. Use StashDB scenes for Velvarr or Cruisarr scene requests. If Main handles TPDB movies, a Cruisarr installation can use Alt for TMDB movies.
 3. Add `/data` as Alt's root folder, use the `movies/` folder-format prefix, and choose quality profiles. Set the import and recycling fields as described above. Configure the shared download client with a distinct category such as `whisparr-alt`.
 4. In Prowlarr, add a separate Whisparr application using `http://whisparr-alt:6969` and Alt's own API key from **Settings → General**. Use `http://prowlarr:9696` as the Prowlarr server URL inside this project. Test and sync the connection independently of the primary instance.
 5. Add the corresponding folder to Jellyfin. With the Boudoirr defaults, Alt's `/data/movies` corresponds to Jellyfin's `/data/movies/alt`. Alt's `/data/scenes` similarly corresponds to Jellyfin's `/data/scenes/alt`. Do not add staging or recycling directories as media libraries.

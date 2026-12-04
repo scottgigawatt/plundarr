@@ -141,7 +141,7 @@ class MaraudarrTests(unittest.TestCase):
             generate_secrets=False,
         )
 
-        self.assertIn('WHISPARR_V5_TAG="${WHISPARR_V5_TAG:-v5-develop}"', environment)
+        self.assertIn('WHISPARR_TAG="${WHISPARR_TAG:-v5-develop}"', environment)
         self.assertNotIn('WHISPARR_TAG="${WHISPARR_TAG:-latest}"', environment)
 
     def test_automation_presets_support_optional_downloader_modes(self) -> None:

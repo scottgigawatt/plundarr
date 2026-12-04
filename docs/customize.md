@@ -51,24 +51,16 @@ Maraudarr prepares mounts; configure library records inside each application aft
 - **Lidarr:** Set `HOST_MUSIC_PATH` and select `/music` as its root. Selected Plex receives it read-only. Jellyfin can see that music only when the host directory is beneath `JELLYFIN_DATA_PATH`.
 - **Calibre-Web Automated:** `CWA_LIBRARY_PATH` mounts at `/calibre-library`. Keep its config, destructive ingest directory, and library separate; follow [storage preparation](setup.md#review-the-settings).
 
-## Choose the Whisparr channel
+## Choose the Whisparr image
 
-Fresh projects use `ghcr.io/whisparr/whisparr:v5-develop` for Main and optional Alt. In `make configure`, select the channel after choosing services. For the stable release, run:
+Boudoirr includes Main (`whisparr`). Add `whisparr-alt` for a second instance. Both default to `ghcr.io/whisparr/whisparr:v5-develop`. To choose another image, edit the desired instance in the generated `.env`.
 
-```sh
-make generate PRESET=boudoirr ADD_SERVICES=whisparr-alt WHISPARR_CHANNEL=v3
-```
-
-This selects `ghcr.io/hotio/whisparr:v3` for both instances. Use `WHISPARR_CHANNEL=v5-develop` to select development again. Omit `ADD_SERVICES=whisparr-alt` for Main alone. Include your other service choices each time. Regeneration remembers the channel.
-
-Each channel has a separate configuration directory and database for each instance. Switching back restores that channel's settings. Media and download mounts stay at the same paths. Back up application data before changing channels, check library roots before enabling downloads, and update the API key in connected applications when you change databases.
-
-| Channel | Main repository and tag in `.env` | Main data directory |
+| Instance | Image repository | Tag |
 | --- | --- | --- |
-| v5 develop | `WHISPARR_V5_IMAGE`, `WHISPARR_V5_TAG` | `WHISPARR_V5_CONFIG_PATH` (default `./config/whisparr-v5`) |
-| v3 stable | `WHISPARR_IMAGE`, `WHISPARR_TAG` | `WHISPARR_CONFIG_PATH` (default `./config/whisparr`) |
+| Main | `WHISPARR_IMAGE` | `WHISPARR_TAG` |
+| Alt | `WHISPARR_ALT_IMAGE` | `WHISPARR_ALT_TAG` |
 
-Alt uses the same settings with the `WHISPARR_ALT_` prefix and its own `whisparr-alt-v5` and `whisparr-alt` config directories. To confirm the selected image references before startup, run `docker compose --project-directory dist/boudoirr config --images`.
+For hotio stable, use `ghcr.io/hotio/whisparr` and `v3`. Review [Whisparr’s guidance](https://github.com/Whisparr/whisparr-next) before changing versions on an existing database.
 
 ## Choose Boudoirr companions
 
