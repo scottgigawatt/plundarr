@@ -390,11 +390,16 @@ run_case plundarr-without-tracearr --preset plundarr --remove tracearr
 run_case duplex-monitoring --preset duplex --add tracearr,tautulli,homepage
 
 #
+# The audiobook server and torrent archive extractor use independent settings.
+#
+run_case optional-media-tools --preset custom --add audiobookshelf,unpackerr,homepage
+
+#
 # Every catalog service in one chart catches cross-service interpolation errors.
 #
 run_case everything \
     --preset plundarr \
-    --add portainer,apprise,imagemaid,jellyfin,jellyfin-vue,lidarr,notifiarr,nzbget,overlay-reset,pattrmm,plex,recyclarr,sabnzbd,sonarr-anime,tautulli,themerr,cruisarr,stash,watchtower,whisparr,whisparr-alt
+    --add audiobookshelf,unpackerr,velvarr,portainer,apprise,imagemaid,jellyfin,jellyfin-vue,lidarr,notifiarr,nzbget,overlay-reset,pattrmm,plex,recyclarr,sabnzbd,sonarr-anime,tautulli,themerr,cruisarr,stash,watchtower,whisparr,whisparr-alt
 
 #
 # Report one clear success line after every Compose chart passes.

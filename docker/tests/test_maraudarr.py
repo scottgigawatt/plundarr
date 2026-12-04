@@ -1175,7 +1175,7 @@ class MaraudarrTests(unittest.TestCase):
 
         plan = self.catalog.resolve(
             "plundarr",
-            add={"jellyfin", "nzbget", "sonarr-anime", "tautulli"},
+            add={"audiobookshelf", "unpackerr", "jellyfin", "nzbget", "sonarr-anime", "tautulli"},
         )
         homepage = render_homepage_services(self.catalog, plan)
 
@@ -1183,6 +1183,8 @@ class MaraudarrTests(unittest.TestCase):
         media_group = homepage[: homepage.index("- Data:")]
         downloads_group = homepage[homepage.index("- Downloads:") :]
         self.assertIn("- Jellyfin:", media_group)
+        self.assertIn("- Audiobookshelf:", media_group)
+        self.assertIn("- Unpackerr:", downloads_group)
         self.assertIn("- Calibre-Web Automated:", media_group)
         self.assertIn("- Sonarr Anime:", media_group)
         self.assertIn("{{HOMEPAGE_VAR_SONARR_ANIME_CONTAINER}}", media_group)
@@ -1190,6 +1192,35 @@ class MaraudarrTests(unittest.TestCase):
         self.assertIn("- NZBGet:", downloads_group)
         self.assertIn("{{HOMEPAGE_VAR_QBITTORRENT_CONTAINER}}", downloads_group)
         self.assertNotIn("- Jellyfin:", downloads_group)
+
+    def test_optional_audio_and_extraction_services_run_independently(self) -> None:
+        """Keep each add-on selectable alone and preserve its storage and port contract."""
+        for service_id, port, mounts in (
+            (
+                "audiobookshelf",
+                13378,
+                (
+                    "${AUDIOBOOKSHELF_CONFIG_PATH}:/config:rw",
+                    "${AUDIOBOOKSHELF_METADATA_PATH}:/metadata:rw",
+                    "${AUDIOBOOKSHELF_BOOKS_PATH}:/audiobooks:ro",
+                    "${AUDIOBOOKSHELF_PODCASTS_PATH}:/podcasts:rw",
+                ),
+            ),
+            ("unpackerr", 5656, ("${HOST_TORRENTS_DOWNLOADS_PATH}:/downloads/torrents:rw",)),
+        ):
+            with self.subTest(service=service_id):
+                plan = self.catalog.resolve("custom", selected={service_id})
+                self.assertEqual(plan.service_ids, (service_id,))
+                chart = render_compose(self.catalog, plan)
+                for mount in mounts:
+                    self.assertIn(mount, chart)
+
+                variable = service_id.upper() + "_WEBUI_PORT"
+                environment = render_environment(self.catalog, plan, None, generate_secrets=False)
+                self.assertIn(
+                    f"${{{variable}:-{port + plan.preset.host_port_offset}}}", environment
+                )
+                self.assertNotIn(service_id, self.catalog.resolve("plundarr").service_ids)
 
     def test_custom_homepage_omits_unselected_cards_and_variables(self) -> None:
         """Exclude cards and variables for services outside a custom plan."""

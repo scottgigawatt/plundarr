@@ -185,6 +185,8 @@ def _prepare_service(
             "Homepage Cruisarr click target": "cruisarr" in selected,
             "Homepage Stash click target": "stash" in selected,
             "Homepage Themerr click target": "themerr" in selected,
+            "Homepage Audiobookshelf click target": "audiobookshelf" in selected,
+            "Homepage Unpackerr click target": "unpackerr" in selected,
             "Homepage Jellyfin Vue click target": "jellyfin-vue" in selected,
             "Homepage Whisparr click target": "whisparr" in selected,
             "Homepage Whisparr Alt click target": "whisparr-alt" in selected,
@@ -319,6 +321,8 @@ def _filter_homepage_env(
         "Homepage Cruisarr click-target variables": "cruisarr" in selected,
         "Homepage Stash click-target variables": "stash" in selected,
         "Homepage Themerr click-target variables": "themerr" in selected,
+        "Homepage Audiobookshelf click-target variables": "audiobookshelf" in selected,
+        "Homepage Unpackerr click-target variables": "unpackerr" in selected,
         "Homepage Jellyfin Vue click-target variables": "jellyfin-vue" in selected,
         "Homepage Whisparr click-target variables": "whisparr" in selected,
         "Homepage Whisparr Alt click-target variables": "whisparr-alt" in selected,
@@ -688,6 +692,7 @@ def render_homepage_services(catalog: Catalog, plan: StackPlan) -> str:
         ("whisparr-alt", "Whisparr Alt"),
         ("jellyfin", "Jellyfin"),
         ("stash", "Stash"),
+        ("audiobookshelf", "Audiobookshelf"),
         ("jellyfin-vue", "Jellyfin Vue"),
         ("calibre-web-automated", "Calibre-Web Automated"),
     ):
@@ -698,6 +703,7 @@ def render_homepage_services(catalog: Catalog, plan: StackPlan) -> str:
             "jellyfin",
             "stash",
             "jellyfin-vue",
+            "audiobookshelf",
             "calibre-web-automated",
             "velvarr",
             "cruisarr",
@@ -725,6 +731,7 @@ def render_homepage_services(catalog: Catalog, plan: StackPlan) -> str:
         ("qbittorrent", "qBittorrent"),
         ("sabnzbd", "SABnzbd"),
         ("nzbget", "NZBGet"),
+        ("unpackerr", "Unpackerr"),
     ):
         if service_id in selected:
             fragment = homepage_root / "fragments" / f"{service_id}.yaml"

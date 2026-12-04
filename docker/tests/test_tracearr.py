@@ -65,7 +65,7 @@ class TracearrTests(unittest.TestCase):
         footer = compose.split("\nvolumes:\n", 1)[1]
         self.assertEqual(
             re.findall(r"^  ([a-z-]+): \{\}  +#", footer, re.M),
-            ["tracearr-db-data", "tracearr-redis-data", "tracearr-backups"],
+            ["tracearr-db-data", "tracearr-redis-data", "tracearr-backups", "tracearr-images"],
         )
         self.assertIn(
             "# Tracearr PostgreSQL database containing application state and viewing history",
@@ -75,6 +75,10 @@ class TracearrTests(unittest.TestCase):
             "# Tracearr Redis queue and cache data, persisted between container restarts", footer
         )
         self.assertIn("# Tracearr backup workspace mounted at /data/backup", footer)
+
+        self.assertIn(
+            "tracearr-images:/data/tracearr/image-cache:rw", extract_service(compose, "tracearr")
+        )
 
         # Let Compose scope storage by project so independent deployments cannot share it accidentally.
         self.assertNotIn("name:", footer)

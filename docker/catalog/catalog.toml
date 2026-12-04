@@ -94,6 +94,15 @@ url = "https://nzbget.com"
 order = 240
 requires = ["gluetun"]
 
+# Unpackerr extracts torrent archives for import by media automation services.
+[services.unpackerr]
+title = "Unpackerr"
+description = "Extracts torrent archives for import by media automation services."
+category = "Download clients"
+url = "https://unpackerr.zip/"
+order = 250
+recommended = ["qbittorrent"]
+
 #
 # Media automation services.
 #
@@ -242,6 +251,14 @@ category = "Media servers"
 url = "https://github.com/crocodilestick/Calibre-Web-Automated"
 order = 425
 
+# Audiobookshelf serves audiobook and podcast libraries with per-user listening progress.
+[services.audiobookshelf]
+title = "Audiobookshelf"
+description = "Serves audiobook and podcast libraries with per-user listening progress."
+category = "Media servers"
+url = "https://www.audiobookshelf.org/"
+order = 426
+
 # Kometa manages Plex collections, metadata, and overlays from an external config tree.
 [services.kometa]
 title = "Kometa"
@@ -343,6 +360,7 @@ compose_services = ["tracearr-db", "tracearr-redis", "tracearr"]
 tracearr-db-data = "Tracearr PostgreSQL database containing application state and viewing history"
 tracearr-redis-data = "Tracearr Redis queue and cache data, persisted between container restarts"
 tracearr-backups = "Tracearr backup workspace mounted at /data/backup"
+tracearr-images = "Cached posters retained across Tracearr container recreation"
 
 # Duplicati backs up selected configuration and host data.
 [services.duplicati]

@@ -51,6 +51,16 @@ Maraudarr prepares mounts; configure library records inside each application aft
 - **Lidarr:** Set `HOST_MUSIC_PATH` and select `/music` as its root. Selected Plex receives it read-only. Jellyfin can see that music only when the host directory is beneath `JELLYFIN_DATA_PATH`.
 - **Calibre-Web Automated:** `CWA_LIBRARY_PATH` mounts at `/calibre-library`. Keep its config, destructive ingest directory, and library separate; follow [storage preparation](setup.md#review-the-settings).
 
+## Add Audiobookshelf or Unpackerr
+
+Select `audiobookshelf` for audiobook and podcast playback or `unpackerr` for archived torrent downloads. Both are optional. To add both to Plundarr:
+
+```sh
+make generate PRESET=plundarr ADD_SERVICES=audiobookshelf,unpackerr
+```
+
+Set the library and download paths in the generated `.env` before startup. Open Audiobookshelf on `AUDIOBOOKSHELF_WEBUI_PORT` and Unpackerr on `UNPACKERR_WEBUI_PORT`. Their generated `config/audiobookshelf/README.md` and `config/unpackerr/README.md` cover permissions, first login, and connection checks.
+
 ## Choose the Whisparr image
 
 Boudoirr includes Main (`whisparr`). Add `whisparr-alt` for a second instance. Both default to `ghcr.io/whisparr/whisparr:v5-develop`. To choose another image, edit the desired instance in the generated `.env`.
