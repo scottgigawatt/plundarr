@@ -1,4 +1,3 @@
-
     - SABnzbd:
         icon: sabnzbd.svg
         href: {{HOMEPAGE_VAR_SABNZBD_HREF}}
