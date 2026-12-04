@@ -260,8 +260,8 @@ run_case boudoirr-whisparr-v3 --preset boudoirr --add whisparr-alt --whisparr-ch
 for variant in boudoirr-whisparr-alt boudoirr-whisparr-v3; do
     docker compose --project-directory "${TEST_ROOT}/${variant}" config --format json | "${PYTHON_BIN}" -c '
 import json
+import os
 import sys
-from pathlib import Path
 
 stable = sys.argv[1] == "boudoirr-whisparr-v3"
 image = "ghcr.io/hotio/whisparr:v3" if stable else "ghcr.io/whisparr/whisparr:v5-develop"
@@ -270,7 +270,7 @@ for name in ("whisparr", "whisparr-alt"):
     service = services[name]
     assert service["image"] == image
     config = next(mount for mount in service["volumes"] if mount["target"] == "/config")
-    assert Path(config["source"]).name == (name if stable else name + "-v5")
+    assert os.path.basename(config["source"]) == (name if stable else name + "-v5")
 ' "${variant}"
 done
 

@@ -817,10 +817,10 @@ def write_config(catalog: Catalog, plan: StackPlan, output_dir: Path) -> Path:
     _seed_config_tree(catalog.source_path("config"), config_path)
 
     for service in plan.services:
-        _seed_config_tree(
-            catalog.config_path(service),
-            config_path / service.service,
-        )
+        directory = service.service
+        if directory in {"whisparr", "whisparr-alt"} and plan.whisparr_channel != "v3":
+            directory += "-v5"
+        _seed_config_tree(catalog.config_path(service), config_path / directory)
 
     if "homepage" in plan.service_ids:
         _atomic_write(

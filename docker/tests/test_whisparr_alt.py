@@ -13,6 +13,7 @@ import re
 import tempfile
 import unittest
 from contextlib import redirect_stdout
+from dataclasses import replace
 from pathlib import Path
 from unittest.mock import patch
 
@@ -65,26 +66,27 @@ class WhisparrAltTests(unittest.TestCase):
                 'WHISPARR_TAG="v3"\nWHISPARR_ALT_TAG="v3"\nWHISPARR_CONFIG_PATH="./custom-main"\n'
             )
             (output / ".env").write_text(saved)
-            for choice in (
-                [],
-                ["--whisparr-channel", "v5-develop"],
-                [],
-                ["--whisparr-channel", "v3"],
+            for choice, channel in (
+                ([], "v3"),
+                (["--whisparr-channel", "v5-develop"], "v5-develop"),
+                ([], "v5-develop"),
+                (["--whisparr-channel", "v3"], "v3"),
             ):
                 self.assertEqual(main(args + choice), 0)
                 environment = (output / ".env").read_text()
                 compose = (output / "docker-compose.yml").read_text()
                 for assignment in saved.splitlines():
                     self.assertIn(assignment, environment)
-                expected = "_V5" if 'WHISPARR_CHANNEL="v5-develop"' in environment else ""
+                self.assertIn(f'WHISPARR_CHANNEL="{channel}"', environment)
+                expected = "_V5" if channel == "v5-develop" else ""
                 for prefix in ("WHISPARR", "WHISPARR_ALT"):
                     self.assertIn(
                         f"${{{prefix}{expected}_IMAGE}}:${{{prefix}{expected}_TAG}}", compose
                     )
                     self.assertIn(f"${{{prefix}{expected}_CONFIG_PATH}}:/config:rw", compose)
-                if choice:
-                    self.assertIn(f'WHISPARR_CHANNEL="{choice[-1]}"', environment)
-            self.assertIn('WHISPARR_CHANNEL="v3"', environment)
+                for app in ("whisparr", "whisparr-alt"):
+                    directory = app + ("-v5" if channel == "v5-develop" else "")
+                    self.assertTrue((output / "config" / directory / "README.md").is_file())
 
     def test_every_preset_starts_without_alt(self) -> None:
         """Avoid adding a second automation database through defaults or dependencies."""
@@ -297,7 +299,10 @@ class WhisparrAltTests(unittest.TestCase):
 
     def test_regeneration_preserves_overrides_and_both_databases(self) -> None:
         """Survive removal and reselection without losing either application's configuration."""
-        plan = self.catalog.resolve("boudoirr", add={"whisparr-alt", "homepage"})
+        plan = replace(
+            self.catalog.resolve("boudoirr", add={"whisparr-alt", "homepage"}),
+            whisparr_channel="v3",
+        )
 
         with tempfile.TemporaryDirectory() as temporary:
             output = Path(temporary)
