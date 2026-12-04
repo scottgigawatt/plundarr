@@ -11,70 +11,64 @@ Plundarr helps you run a media stack with one Docker Compose file, using Docker 
 </p>
 
 <p align="center">
-  <a href="https://github.com/scottgigawatt/plundarr/stargazers"><img src="https://img.shields.io/github/stars/scottgigawatt/plundarr?label=Treasure%20Hunters&amp;style=social&amp;logo=github&amp;logoColor=181717" alt="GitHub stars: Treasure Hunters" /></a>
-  <a href="https://github.com/scottgigawatt/plundarr/forks"><img src="https://img.shields.io/github/forks/scottgigawatt/plundarr?label=Mutinous%20Forks&amp;style=social&amp;logo=github&amp;logoColor=181717" alt="GitHub forks: Mutinous Forks" /></a>
-  <a href="https://github.com/scottgigawatt/plundarr/watchers"><img src="https://img.shields.io/github/watchers/scottgigawatt/plundarr?label=Crow%27s%20Nest%20Lookouts&amp;style=social&amp;logo=github&amp;logoColor=181717" alt="GitHub watchers: Crow&#x27;s Nest Lookouts" /></a>
-  <a href="https://github.com/scottgigawatt/plundarr/releases/latest"><img src="https://img.shields.io/github/v/release/scottgigawatt/plundarr?label=Latest%20Voyage&amp;style=social&amp;logo=github&amp;logoColor=181717" alt="Latest plundarr release" /></a>
+  <a href="https://github.com/scottgigawatt/plundarr/stargazers"><img src="https://img.shields.io/github/stars/scottgigawatt/plundarr?label=Stars&amp;style=social&amp;logo=github&amp;logoColor=181717" alt="GitHub stars" /></a>
+  <a href="https://github.com/scottgigawatt/plundarr/forks"><img src="https://img.shields.io/github/forks/scottgigawatt/plundarr?label=Forks&amp;style=social&amp;logo=github&amp;logoColor=181717" alt="GitHub forks" /></a>
+  <a href="https://github.com/scottgigawatt/plundarr/watchers"><img src="https://img.shields.io/github/watchers/scottgigawatt/plundarr?label=Watchers&amp;style=social&amp;logo=github&amp;logoColor=181717" alt="GitHub watchers" /></a>
+  <a href="https://github.com/scottgigawatt/plundarr/releases/latest"><img src="https://img.shields.io/github/v/release/scottgigawatt/plundarr?label=Release&amp;style=social&amp;logo=github&amp;logoColor=181717" alt="Latest plundarr release" /></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/scottgigawatt/plundarr/releases/latest"><img src="https://img.shields.io/github/release-date/scottgigawatt/plundarr?label=Voyage%20date&amp;style=flat&amp;logo=github&amp;logoColor=white&amp;color=D7263D&amp;labelColor=D7263D" alt="Date of latest release" /></a>
-  <a href="https://hub.docker.com/r/scottgigawatt/maraudarr/tags"><img src="https://img.shields.io/docker/v/scottgigawatt/maraudarr?label=Maraudarr%20tag&amp;style=flat&amp;logo=docker&amp;logoColor=white&amp;sort=semver&amp;color=CE3A21&amp;labelColor=CE3A21" alt="Latest semantic-version image tag" /></a>
-  <a href="https://hub.docker.com/r/scottgigawatt/maraudarr/tags"><img src="https://img.shields.io/docker/image-size/scottgigawatt/maraudarr?label=Released%20image&amp;style=flat&amp;logo=docker&amp;logoColor=white&amp;sort=semver&amp;arch=amd64&amp;color=C54E05&amp;labelColor=C54E05" alt="Compressed linux/amd64 size of latest semantic-version image" /></a>
+  <a href="https://github.com/scottgigawatt/plundarr/releases/latest"><img src="https://img.shields.io/github/release-date/scottgigawatt/plundarr?label=Release%20date&amp;style=flat&amp;logo=github&amp;logoColor=white&amp;color=D7263D&amp;labelColor=D7263D" alt="Date of latest release" /></a>
+  <a href="https://hub.docker.com/r/scottgigawatt/maraudarr/tags"><img src="https://img.shields.io/docker/v/scottgigawatt/maraudarr?label=Docker%20tag&amp;style=flat&amp;logo=docker&amp;logoColor=white&amp;sort=semver&amp;color=CE3A21&amp;labelColor=CE3A21" alt="Latest semantic-version image tag" /></a>
+  <a href="https://hub.docker.com/r/scottgigawatt/maraudarr/tags"><img src="https://img.shields.io/docker/image-size/scottgigawatt/maraudarr?label=Release%20size&amp;style=flat&amp;logo=docker&amp;logoColor=white&amp;sort=semver&amp;arch=amd64&amp;color=C54E05&amp;labelColor=C54E05" alt="Compressed linux/amd64 size of latest semantic-version image" /></a>
+  <a href="https://hub.docker.com/r/scottgigawatt/maraudarr/tags"><img src="https://img.shields.io/docker/image-size/scottgigawatt/maraudarr/latest?label=Latest%20size&amp;style=flat&amp;logo=docker&amp;logoColor=white&amp;arch=amd64&amp;color=AE5A00&amp;labelColor=AE5A00" alt="Compressed linux/amd64 size of the latest image alias" /></a>
 </p>
 
 <p align="center">
-  <a href="https://hub.docker.com/r/scottgigawatt/maraudarr/tags"><img src="https://img.shields.io/docker/image-size/scottgigawatt/maraudarr/latest?label=Latest%20image&amp;style=flat&amp;logo=docker&amp;logoColor=white&amp;arch=amd64&amp;color=AE5A00&amp;labelColor=AE5A00" alt="Compressed linux/amd64 size of the latest image alias" /></a>
-  <a href="https://github.com/scottgigawatt/plundarr/compare"><img src="https://img.shields.io/github/commits-since/scottgigawatt/plundarr/latest/main?label=Since%20voyage&amp;style=flat&amp;logo=git&amp;logoColor=white&amp;sort=semver&amp;color=956500&amp;labelColor=956500" alt="Commits on main since latest release" /></a>
-  <a href="https://hub.docker.com/r/scottgigawatt/maraudarr"><img src="https://img.shields.io/docker/pulls/scottgigawatt/maraudarr?label=Maraudarr%20pulls&amp;style=flat&amp;logo=docker&amp;logoColor=white&amp;color=7A6F00&amp;labelColor=7A6F00" alt="Maraudarr image pulls on Docker Hub" /></a>
+  <a href="https://github.com/scottgigawatt/plundarr/compare"><img src="https://img.shields.io/github/commits-since/scottgigawatt/plundarr/latest/main?label=Commits%20since%20release&amp;style=flat&amp;logo=git&amp;logoColor=white&amp;sort=semver&amp;color=956500&amp;labelColor=956500" alt="Commits on main since latest release" /></a>
+  <a href="https://hub.docker.com/r/scottgigawatt/maraudarr"><img src="https://img.shields.io/docker/pulls/scottgigawatt/maraudarr?label=Docker%20pulls&amp;style=flat&amp;logo=docker&amp;logoColor=white&amp;color=7A6F00&amp;labelColor=7A6F00" alt="Maraudarr image pulls on Docker Hub" /></a>
+  <a href="https://hub.docker.com/r/scottgigawatt/maraudarr"><img src="https://img.shields.io/docker/stars/scottgigawatt/maraudarr?label=Docker%20stars&amp;style=flat&amp;logo=docker&amp;logoColor=white&amp;color=5F7800&amp;labelColor=5F7800" alt="Docker Hub image stars" /></a>
+  <a href="https://github.com/scottgigawatt/plundarr/commits/main"><img src="https://img.shields.io/github/last-commit/scottgigawatt/plundarr?label=Last%20commit&amp;style=flat&amp;logo=git&amp;logoColor=white&amp;color=447D0E&amp;labelColor=447D0E" alt="Date of the last commit to main" /></a>
 </p>
 
 <p align="center">
-  <a href="https://hub.docker.com/r/scottgigawatt/maraudarr"><img src="https://img.shields.io/docker/stars/scottgigawatt/maraudarr?label=Maraudarr%20stars&amp;style=flat&amp;logo=docker&amp;logoColor=white&amp;color=5F7800&amp;labelColor=5F7800" alt="Docker Hub image stars" /></a>
-  <a href="https://github.com/scottgigawatt/plundarr/commits/main"><img src="https://img.shields.io/github/last-commit/scottgigawatt/plundarr?label=Last%20Plunder&amp;style=flat&amp;logo=git&amp;logoColor=white&amp;color=447D0E&amp;labelColor=447D0E" alt="Date of the last commit to main" /></a>
-  <a href="https://github.com/scottgigawatt/plundarr/graphs/commit-activity"><img src="https://img.shields.io/github/commit-activity/y/scottgigawatt/plundarr?label=Deck%20activity&amp;style=flat&amp;logo=git&amp;logoColor=white&amp;color=288029&amp;labelColor=288029" alt="Commits during the past year" /></a>
+  <a href="https://github.com/scottgigawatt/plundarr/graphs/commit-activity"><img src="https://img.shields.io/github/commit-activity/y/scottgigawatt/plundarr?label=Commit%20activity&amp;style=flat&amp;logo=git&amp;logoColor=white&amp;color=288029&amp;labelColor=288029" alt="Commits during the past year" /></a>
+  <a href="https://github.com/scottgigawatt/plundarr/issues"><img src="https://img.shields.io/github/issues/scottgigawatt/plundarr?label=Open%20issues&amp;style=flat&amp;logo=github&amp;logoColor=white&amp;color=138243&amp;labelColor=138243" alt="Open GitHub issues" /></a>
+  <a href="https://github.com/scottgigawatt/plundarr/issues?q=is%3Aissue+is%3Aclosed"><img src="https://img.shields.io/github/issues-closed/scottgigawatt/plundarr?label=Closed%20issues&amp;style=flat&amp;logo=github&amp;logoColor=white&amp;color=08825C&amp;labelColor=08825C" alt="Closed GitHub issues" /></a>
+  <a href="https://github.com/scottgigawatt/plundarr/pulls?q=is%3Apr+is%3Aclosed"><img src="https://img.shields.io/github/issues-pr-closed/scottgigawatt/plundarr?label=Closed%20PRs&amp;style=flat&amp;logo=github&amp;logoColor=white&amp;color=008274&amp;labelColor=008274" alt="Closed GitHub pull requests" /></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/scottgigawatt/plundarr/issues"><img src="https://img.shields.io/github/issues/scottgigawatt/plundarr?label=Open%20bounties&amp;style=flat&amp;logo=github&amp;logoColor=white&amp;color=138243&amp;labelColor=138243" alt="Open GitHub issues" /></a>
-  <a href="https://github.com/scottgigawatt/plundarr/issues?q=is%3Aissue+is%3Aclosed"><img src="https://img.shields.io/github/issues-closed/scottgigawatt/plundarr?label=Settled%20bounties&amp;style=flat&amp;logo=github&amp;logoColor=white&amp;color=08825C&amp;labelColor=08825C" alt="Closed GitHub issues" /></a>
-  <a href="https://github.com/scottgigawatt/plundarr/pulls?q=is%3Apr+is%3Aclosed"><img src="https://img.shields.io/github/issues-pr-closed/scottgigawatt/plundarr?label=Closed%20voyages&amp;style=flat&amp;logo=github&amp;logoColor=white&amp;color=008274&amp;labelColor=008274" alt="Closed GitHub pull requests" /></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/github/license/scottgigawatt/plundarr?label=License&amp;style=flat&amp;logo=apache&amp;logoColor=white&amp;color=007F88&amp;labelColor=007F88" alt="Apache 2.0 license" /></a>
+  <a href="https://github.com/scottgigawatt/plundarr/tree/main"><img src="https://img.shields.io/github/languages/code-size/scottgigawatt/plundarr?label=Code%20size&amp;style=flat&amp;logo=github&amp;logoColor=white&amp;color=007D9C&amp;labelColor=007D9C" alt="Repository code size" /></a>
+  <a href="https://github.com/scottgigawatt/plundarr"><img src="https://img.shields.io/github/repo-size/scottgigawatt/plundarr?label=Repo%20size&amp;style=flat&amp;logo=github&amp;logoColor=white&amp;color=1769B0&amp;labelColor=1769B0" alt="Repository size" /></a>
+  <a href="https://github.com/scottgigawatt/plundarr/actions/workflows/validate-pr.yml"><img src="https://img.shields.io/github/actions/workflow/status/scottgigawatt/plundarr/validate-pr.yml?label=Validation&amp;event=pull_request&amp;style=flat&amp;logo=githubactions&amp;logoColor=white&amp;color=2D55C4&amp;labelColor=2D55C4" alt="Latest pull-request validation status" /></a>
 </p>
 
 <p align="center">
-  <a href="./LICENSE"><img src="https://img.shields.io/github/license/scottgigawatt/plundarr?label=Legal%20Scroll&amp;style=flat&amp;logo=apache&amp;logoColor=white&amp;color=007F88&amp;labelColor=007F88" alt="Legal Scroll: Apache 2.0 license" /></a>
-  <a href="https://github.com/scottgigawatt/plundarr/tree/main"><img src="https://img.shields.io/github/languages/code-size/scottgigawatt/plundarr?label=Source%20cargo&amp;style=flat&amp;logo=github&amp;logoColor=white&amp;color=007D9C&amp;labelColor=007D9C" alt="Repository code size" /></a>
-  <a href="https://github.com/scottgigawatt/plundarr"><img src="https://img.shields.io/github/repo-size/scottgigawatt/plundarr?label=Cargo%20Hold&amp;style=flat&amp;logo=github&amp;logoColor=white&amp;color=1769B0&amp;labelColor=1769B0" alt="Repository size" /></a>
-</p>
-
-<p align="center">
-  <a href="https://github.com/scottgigawatt/plundarr/actions/workflows/validate-pr.yml"><img src="https://img.shields.io/github/actions/workflow/status/scottgigawatt/plundarr/validate-pr.yml?label=Chart%20Inspection&amp;event=pull_request&amp;style=flat&amp;logo=githubactions&amp;logoColor=white&amp;color=2D55C4&amp;labelColor=2D55C4" alt="Latest pull-request validation status" /></a>
   <a href="https://github.com/scottgigawatt/plundarr/actions/workflows/codeql-actions.yml"><img src="https://img.shields.io/github/actions/workflow/status/scottgigawatt/plundarr/codeql-actions.yml?label=CodeQL&amp;branch=main&amp;style=flat&amp;logo=githubactions&amp;logoColor=white&amp;color=3D48C0&amp;labelColor=3D48C0" alt="CodeQL on main" /></a>
   <a href="https://www.bestpractices.dev/projects/14767"><img src="https://img.shields.io/cii/summary/14767?label=OpenSSF%20Best%20Practices&amp;style=flat&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0xMiAyIDMgNnY2YzAgNSA0IDggOSAxMCA1LTIgOS01IDktMTBWNnptLTEgMTQtNC00IDItMiAyIDIgNC00IDIgMnoiLz48L3N2Zz4%3D&amp;logoColor=white&amp;color=4C3CB9&amp;labelColor=4C3CB9" alt="OpenSSF Best Practices status" /></a>
+  <img src="https://img.shields.io/badge/Container-Docker-007D9C?style=flat&amp;logo=docker&amp;logoColor=white&amp;color=5E39B5&amp;labelColor=5E39B5" alt="Runs in Docker" />
+  <img src="https://img.shields.io/badge/Tested%20on-Synology%20%7C%20macOS-007D9C?style=flat&amp;logo=synology&amp;logoColor=white&amp;color=723AB4&amp;labelColor=723AB4" alt="Tested on Synology and macOS" />
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Containers-Ahoy%21-007D9C?style=flat&amp;logo=docker&amp;logoColor=white&amp;color=5E39B5&amp;labelColor=5E39B5" alt="Containers: Ahoy!" />
-  <img src="https://img.shields.io/badge/Sea--Tested-Synology%20%7C%20macOS-007D9C?style=flat&amp;logo=synology&amp;logoColor=white&amp;color=723AB4&amp;labelColor=723AB4" alt="Sea-tested on Synology and macOS" />
-  <img src="https://img.shields.io/badge/Cloaked-by%20PIA%20%26%20WireGuard-116DB4?style=flat&amp;logo=wireguard&amp;logoColor=white&amp;color=8537AF&amp;labelColor=8537AF" alt="Cloaked by PIA and WireGuard" />
-</p>
-
-<p align="center">
-  <a href="https://github.com/scottgigawatt/plundarr/actions/workflows/build-and-push.yml"><img src="https://img.shields.io/github/actions/workflow/status/scottgigawatt/plundarr/build-and-push.yml?branch=main&amp;label=Maraudarr%20build&amp;style=flat&amp;logo=githubactions&amp;logoColor=white&amp;color=9730A8&amp;labelColor=9730A8" alt="Maraudarr build status on main" /></a>
+  <img src="https://img.shields.io/badge/VPN-PIA%20%26%20WireGuard-116DB4?style=flat&amp;logo=wireguard&amp;logoColor=white&amp;color=8537AF&amp;labelColor=8537AF" alt="VPN: PIA and WireGuard" />
+  <a href="https://github.com/scottgigawatt/plundarr/actions/workflows/build-and-push.yml"><img src="https://img.shields.io/github/actions/workflow/status/scottgigawatt/plundarr/build-and-push.yml?branch=main&amp;label=Image%20build&amp;style=flat&amp;logo=githubactions&amp;logoColor=white&amp;color=9730A8&amp;labelColor=9730A8" alt="Maraudarr build status on main" /></a>
   <a href="https://github.com/scottgigawatt/plundarr/actions/workflows/pages.yml"><img src="https://img.shields.io/github/actions/workflow/status/scottgigawatt/plundarr/pages.yml?label=Docs%20deploy&amp;branch=main&amp;style=flat&amp;logo=githubactions&amp;logoColor=white&amp;color=A82B9C&amp;labelColor=A82B9C" alt="Documentation deployment status on main" /></a>
-  <a href="https://github.com/scottgigawatt/plundarr/pkgs/container/maraudarr"><img src="https://img.shields.io/badge/Fleet-amd64%20%7C%20arm64%20%7C%20arm%2Fv7-A32BA3?style=flat&amp;logo=docker&amp;logoColor=white&amp;color=B72989&amp;labelColor=B72989" alt="Maraudarr images for amd64, arm64, and arm/v7" /></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/scottgigawatt/plundarr/actions/workflows/build-and-push.yml"><img src="https://img.shields.io/badge/Bilge%20Check-Trivy-C42878?style=flat&amp;logo=aqua&amp;logoColor=white&amp;color=C52977&amp;labelColor=C52977" alt="Container images scanned with Trivy" /></a>
-  <a href="https://github.com/scottgigawatt/plundarr"><img src="https://img.shields.io/badge/dynamic/xml?label=Visiting%20crew&amp;style=flat&amp;logo=github&amp;logoColor=white&amp;url=https%3A%2F%2Fvisitor-badge.laobi.icu%2Fbadge%3Fpage_id%3Dscottgigawatt.plundarr&amp;query=%28%2F%2F%2A%5Blocal-name%28%29%3D%27text%27%5D%29%5Blast%28%29%5D&amp;color=CE2C6E&amp;labelColor=CE2C6E" alt="Cached visitor-badge request count, not unique visitors" /></a>
+  <a href="https://github.com/scottgigawatt/plundarr/pkgs/container/maraudarr"><img src="https://img.shields.io/badge/Platforms-amd64%20%7C%20arm64%20%7C%20arm%2Fv7-A32BA3?style=flat&amp;logo=docker&amp;logoColor=white&amp;color=B72989&amp;labelColor=B72989" alt="Maraudarr images for amd64, arm64, and arm/v7" /></a>
+  <a href="https://github.com/scottgigawatt/plundarr/actions/workflows/build-and-push.yml"><img src="https://img.shields.io/badge/Image%20scan-Trivy-C42878?style=flat&amp;logo=aqua&amp;logoColor=white&amp;color=C52977&amp;labelColor=C52977" alt="Container images scanned with Trivy" /></a>
+  <a href="https://github.com/scottgigawatt/plundarr"><img src="https://img.shields.io/badge/dynamic/xml?label=Badge%20views&amp;style=flat&amp;logo=github&amp;logoColor=white&amp;url=https%3A%2F%2Fvisitor-badge.laobi.icu%2Fbadge%3Fpage_id%3Dscottgigawatt.plundarr&amp;query=%28%2F%2F%2A%5Blocal-name%28%29%3D%27text%27%5D%29%5Blast%28%29%5D&amp;color=CE2C6E&amp;labelColor=CE2C6E" alt="Cached visitor-badge request count, not unique visitors" /></a>
 </p>
 
 <p align="center">─── ⛧ ───</p>
 
 <p align="center">
   <em>☠️ Compose in dependency hell? Bribe the ferryman and enter</em>
-  <a href="https://discord.gg/BpEGzWwGYf"><img src="https://img.shields.io/discord/1403601106315116626?label=%F0%9F%94%A5HADES%F0%9F%94%A5&amp;style=flat&amp;logo=discord&amp;logoColor=white&amp;color=D62F65&amp;labelColor=D62F65" alt="HADES Discord community" align="absmiddle" /></a>
+  <a href="https://discord.gg/BpEGzWwGYf"><img src="https://img.shields.io/discord/1403601106315116626?label=HADES%20Discord&amp;style=flat&amp;logo=discord&amp;logoColor=white&amp;color=D62F65&amp;labelColor=D62F65" alt="HADES Discord community" align="absmiddle" /></a>
 </p>
 <!-- markdownlint-enable MD033 -->
 
