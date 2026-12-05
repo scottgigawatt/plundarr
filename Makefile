@@ -379,12 +379,14 @@ MARAUDARR_BUILD_COMPOSE = BUILDX_BUILDER="$(BUILDX_BUILDER_NAME)" $(MARAUDARR_CO
 
 #
 # Run one disposable generator as the host user so generated files stay editable.
+# Make has already resolved the generator image before these runs.
 # Batch commands disable stdin and the TTY; the picker uses the chart's terminal.
 #
-MARAUDARR_RUN_OPTIONS     ?= --rm --no-deps --user "$$(id -u):$$(id -g)"
-MARAUDARR_RUN             = $(MARAUDARR_COMPOSE) run $(MARAUDARR_RUN_OPTIONS) --interactive=false -T maraudarr
-MARAUDARR_RUN_STYLED      = $(MARAUDARR_COMPOSE) run $(MARAUDARR_RUN_OPTIONS) --interactive=false maraudarr
-MARAUDARR_RUN_INTERACTIVE = $(MARAUDARR_COMPOSE) run $(MARAUDARR_RUN_OPTIONS) maraudarr
+MARAUDARR_RUN_OPTIONS    ?= --rm --no-deps --user "$$(id -u):$$(id -g)"
+MARAUDARR_COMPOSE_RUN     = MARAUDARR_PULL_POLICY=never $(MARAUDARR_COMPOSE) run $(MARAUDARR_RUN_OPTIONS)
+MARAUDARR_RUN             = $(MARAUDARR_COMPOSE_RUN) --interactive=false -T maraudarr
+MARAUDARR_RUN_STYLED      = $(MARAUDARR_COMPOSE_RUN) --interactive=false maraudarr
+MARAUDARR_RUN_INTERACTIVE = $(MARAUDARR_COMPOSE_RUN) maraudarr
 MARAUDARR_BUILD           = $(MARAUDARR_BUILD_COMPOSE) build $(MARAUDARR_BUILD_OPTIONS) maraudarr
 
 #
