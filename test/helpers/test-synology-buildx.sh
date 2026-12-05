@@ -16,7 +16,16 @@ set -eu
 fixture=$(mktemp -d "${TMPDIR:-/tmp}/plundarr-buildx-test.XXXXXXXX")
 trap 'rm -rf "$fixture"' EXIT
 trap 'exit 1' HUP INT TERM
-mkdir -p "$fixture/bin" "$fixture/account"
+mkdir -p "$fixture/bin" "$fixture/account" "$fixture/installer"
+cp scripts/synology/install-buildx.sh "$fixture/installer/"
+cp scripts/synology/install-buildx.env "$fixture/installer/install-buildx.env"
+
+#
+# Use a separate release and API pin so changes to the shipped settings cannot invalidate the fixture.
+#
+printf '%s\n' 'BUILDX_VERSION=v9.9.9' 'DOCKER_API_VERSION=1.43' 'DOCKER_BUILDKIT=0' \
+    'COMPOSE_DOCKER_CLI_BUILD=0' 'BUILDX_RELEASE_URL=https://example.test/releases' \
+    'BUILDX_SOCKET=unix:///fixture/docker.sock' >> "$fixture/installer/install-buildx.env"
 
 #
 # The daemon stub rejects a remote context or an inherited API override.
@@ -24,7 +33,11 @@ mkdir -p "$fixture/bin" "$fixture/account"
 cat > "$fixture/bin/docker" <<'STUB'
 #!/bin/sh
 set -eu
-test "$1 $2 $3 $4" = '--host unix:///var/run/docker.sock version --format'
+if [ "$1" = buildx ]; then
+    printf '%s\n' 'github.com/docker/buildx v9.9.9 fixture'
+    exit 0
+fi
+test "$1 $2 $3 $4" = '--host unix:///fixture/docker.sock version --format'
 test -z "${DOCKER_CONTEXT+x}${DOCKER_API_VERSION+x}"
 printf '%s\n' "$FIXTURE_SERVER"
 STUB
@@ -42,7 +55,7 @@ cat > "$fixture/bin/curl" <<'STUB'
 #!/bin/sh
 set -eu
 while [ "$1" != --output ]; do shift; done
-test "$3" = 'https://github.com/docker/buildx/releases/download/v0.39.1/buildx-v0.39.1.linux-amd64'
+test "$3" = 'https://example.test/releases/v9.9.9/buildx-v9.9.9.linux-amd64'
 printf 'truncated binary\n' > "$2"
 STUB
 chmod 0700 "$fixture/bin/"*
@@ -57,7 +70,7 @@ chmod 0700 "$fixture/bin/"*
 run_installer() {
     env HOME="$fixture/account" SHELL=/bin/sh DOCKER_CONFIG="$fixture/account/.docker" \
         DOCKER_API_VERSION=1.24 DOCKER_CONTEXT=remote PATH="$fixture/bin:$PATH" \
-        FIXTURE_SERVER="$server" sh scripts/synology/install-buildx.sh "$@"
+        FIXTURE_SERVER="$server" sh "$fixture/installer/install-buildx.sh" "$@"
 }
 
 #
@@ -91,3 +104,14 @@ test "$(cat "$plugins/docker-buildx")" = 'existing plugin'
 test "$(cat "$fixture/account/.profile")" = 'existing profile'
 test ! -e "$fixture/account/.config/plundarr/buildx.env"
 test -z "$(find "$plugins" -name '.plundarr-buildx.*' -print)"
+
+
+#
+# Accept the fixture asset once its pinned digest matches and persist the companion file's values.
+#
+digest=$(printf 'truncated binary\n' | sha256sum | awk '{print $1}')
+printf 'BUILDX_SHA256_AMD64=%s\n' "$digest" >> "$fixture/installer/install-buildx.env"
+run_installer
+printf '%s\n' 'export DOCKER_BUILDKIT=0' 'export COMPOSE_DOCKER_CLI_BUILD=0' \
+    'export DOCKER_API_VERSION=1.43' > "$fixture/expected.env"
+cmp "$fixture/expected.env" "$fixture/account/.config/plundarr/buildx.env"

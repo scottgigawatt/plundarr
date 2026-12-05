@@ -15,10 +15,6 @@
 
 set -eu
 
-version=v0.39.1
-target_api=1.43
-socket=unix:///var/run/docker.sock
-
 #
 # fail: Report an actionable error and stop the installer.
 #
@@ -66,10 +62,23 @@ case "$#:${1:-}" in
 esac
 
 #
+# Locate the companion settings relative to this script even when called outside the checkout.
+# Keep the requested pin separately so the probe can use unrestricted API negotiation.
+#
+script_dir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+# shellcheck source=scripts/synology/install-buildx.env
+. "$script_dir/install-buildx.env"
+target_api=$DOCKER_API_VERSION
+case "$BUILDX_SOCKET" in
+    unix:///*) ;;
+    *) fail 'Set BUILDX_SOCKET to a local unix:/// socket in install-buildx.env.' ;;
+esac
+
+#
 # Query the NAS socket without inheriting an API pin or a remote Docker context.
 #
 unset DOCKER_API_VERSION DOCKER_CONTEXT
-server=$(docker --host "$socket" version --format '{{.Server.Version}} {{.Server.MinAPIVersion}} {{.Server.APIVersion}}') ||
+server=$(docker --host "$BUILDX_SOCKET" version --format '{{.Server.Version}} {{.Server.MinAPIVersion}} {{.Server.APIVersion}}') ||
     fail 'Start Container Manager and run this command as a user with access to its Docker socket.'
 printf '%s\n' "$server" | awk 'NF == 3 && $2 ~ /^[0-9]+[.][0-9]+$/ && $3 ~ /^[0-9]+[.][0-9]+$/ {
     printf "Docker Engine %s | server API %s | minimum API %s\n", $1, $3, $2
@@ -87,7 +96,7 @@ fi
 printf '%s\n' "$server" | awk -v pin="$target_api" '
     function supported(v) { return v ~ /^1\.[0-9]+$/ }
     function minor(v) { return substr(v, 3) + 0 }
-    { ok = NF == 3 && supported($2) && supported($3) && minor($2) <= minor(pin) && minor(pin) <= minor($3) }
+    { ok = NF == 3 && supported(pin) && supported($2) && supported($3) && minor($2) <= minor(pin) && minor(pin) <= minor($3) }
     END { exit !ok }
 ' || fail "The local daemon must accept API $target_api. Review its reported range before installing."
 
@@ -97,20 +106,30 @@ printf '%s\n' "$server" | awk -v pin="$target_api" '
 case "$(uname -s):$(uname -m)" in
     Linux:x86_64)
         arch=amd64
-        sha256=903090816da68f8bc1a2ff5346dd163a5adacfce4548d003c75df42cd47a9bf4
+        sha256=$BUILDX_SHA256_AMD64
         ;;
     Linux:aarch64)
         arch=arm64
-        sha256=05c88e0f9152825e609a1cdb391faf14d5f94d23d071eaecb87bae69d98da8b8
+        sha256=$BUILDX_SHA256_ARM64
         ;;
     Linux:armv7l)
         arch=arm-v7
-        sha256=e6c51234507ef11ea661a8f714412a5eb9abeba586da73dca82ad89410f03b13
+        sha256=$BUILDX_SHA256_ARM_V7
         ;;
     *) fail 'This installer supports Linux x86_64, aarch64 and armv7l. Check uname -m on the NAS.' ;;
 esac
 
-asset="buildx-${version}.linux-${arch}"
+case "$DOCKER_BUILDKIT/$COMPOSE_DOCKER_CLI_BUILD" in
+    0/0 | 0/1 | 1/0 | 1/1) ;;
+    *) fail 'Set DOCKER_BUILDKIT and COMPOSE_DOCKER_CLI_BUILD to 0 or 1 in install-buildx.env.' ;;
+esac
+
+printf '%s\n' "$sha256" | grep -Eq '^[[:xdigit:]]{64}$' ||
+    fail 'Set the SHA-256 for this architecture in install-buildx.env.'
+printf '%s\n' "$BUILDX_VERSION" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+([.-][A-Za-z0-9.-]+)?$' ||
+    fail 'Set BUILDX_VERSION to the official release tag in install-buildx.env.'
+
+asset="buildx-${BUILDX_VERSION}.linux-${arch}"
 
 #
 # Bash reads only its first existing login profile. Interactive SSH sessions
@@ -151,7 +170,7 @@ trap 'exit 1' HUP INT TERM
 #
 if ! (cd "$plugins" && printf '%s  docker-buildx\n' "$sha256" | sha256sum -c - >/dev/null 2>&1) || [ ! -x "$plugin" ]; then
     curl --fail --location --silent --show-error --proto '=https' --proto-redir '=https' \
-        --output "$staging/$asset" "https://github.com/docker/buildx/releases/download/$version/$asset"
+        --output "$staging/$asset" "${BUILDX_RELEASE_URL%/}/$BUILDX_VERSION/$asset"
     (cd "$staging" && printf '%s  %s\n' "$sha256" "$asset" | sha256sum -c -) ||
         fail 'The downloaded plugin failed SHA-256 verification. Retry with the official release.'
     chmod 0755 "$staging/$asset"
@@ -160,8 +179,8 @@ fi
 
 active_version=$(docker buildx version) || fail 'Docker could not start the installed plugin. Check the plugin path and permissions.'
 case " $active_version " in
-    *" $version "*) printf '%s\n' "$active_version" ;;
-    *) fail "Docker selected a different Buildx plugin. Check the plugin search path with docker info (expected $version)." ;;
+    *" $BUILDX_VERSION "*) printf '%s\n' "$active_version" ;;
+    *) fail "Docker selected a different Buildx plugin. Check the plugin search path with docker info (expected $BUILDX_VERSION)." ;;
 esac
 
 #
@@ -170,7 +189,7 @@ esac
 [ ! -d "$settings/buildx.env" ] || fail "Expected a settings file at $settings/buildx.env."
 env_file=$(mktemp "$settings/.buildx.env.XXXXXXXX")
 trap 'rm -rf "$staging"; rm -f "$env_file"' EXIT
-printf '%s\n' 'export DOCKER_BUILDKIT=1' 'export COMPOSE_DOCKER_CLI_BUILD=1' \
+printf '%s\n' "export DOCKER_BUILDKIT=$DOCKER_BUILDKIT" "export COMPOSE_DOCKER_CLI_BUILD=$COMPOSE_DOCKER_CLI_BUILD" \
     "export DOCKER_API_VERSION=$target_api" > "$env_file"
 mv -f "$env_file" "$settings/buildx.env"
 

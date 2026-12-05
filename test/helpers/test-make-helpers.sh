@@ -752,7 +752,7 @@ common_targets=$(awk '
         exit
     }
 ' Makefile)
-test "${common_targets}" = "BUILD_DEPENDS CHECK_ENV CHECK_PIA ENSURE_BUILDX_BUILDER ALL UP WATCHTOWER_RUN_ONCE KOMETA_OVERLAY_RESET RECYCLARR_PREVIEW RECYCLARR_SYNC DOWN PS LOGS CONFIG ENV PRINT_CONFIG PRINT_ENV BUILD BUILD_PLATFORMS TEST TEST_MAKE_HELPERS TEST_WORKFLOWS TEST_E2E BACKUP RESTORE_VPN_EXAMPLES RESET_TEST_STACK CLEAN_ARTIFACTS REMOVE_STACK HELP"
+test "${common_targets}" = "BUILD_DEPENDS CHECK_ENV CHECK_PIA ENSURE_BUILDX_BUILDER ALL UP WATCHTOWER_RUN_ONCE KOMETA_OVERLAY_RESET RECYCLARR_PREVIEW RECYCLARR_SYNC DOWN PS LOGS CONFIG ENV PRINT_CONFIG PRINT_ENV BUILD BUILD_PLATFORMS CONFIGURE_BUILDER INSTALL_BUILDX TEST TEST_MAKE_HELPERS TEST_WORKFLOWS TEST_E2E BACKUP RESTORE_VPN_EXAMPLES RESET_TEST_STACK CLEAN_ARTIFACTS REMOVE_STACK HELP"
 common_recipe_order=$(awk '
     /^\$\([A-Z0-9_]+\)(:| )/ {
         target = $0
@@ -762,7 +762,7 @@ common_recipe_order=$(awk '
             targets = targets " "
         }
         targets = targets target
-        if (++count == 29) {
+        if (target == "HELP") {
             print targets
             exit
         }
@@ -850,5 +850,6 @@ done
 # Keep workstation ownership out of the public terminal recording.
 sh test/helpers/test-demo-ls.sh
 sh test/helpers/test-synology-buildx.sh
+sh test/helpers/test-configure-builder.sh
 
 echo "Make helper tests passed."

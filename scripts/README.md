@@ -108,25 +108,25 @@ Check **View Result** for the final watch, instance, and queue limits. A failed 
 
 Use this helper on each NAS where you want to build Maraudarr from source. You need Container Manager running, a Plundarr checkout on a native NAS volume, Make, Compose, curl, sha256sum, and a persistent home directory. Use the same account for installation and builds. The installer invokes the Docker CLI directly and needs access to the local Docker socket. If your usual `docker` command is an alias for `sudo docker`, use a trusted account with socket access or perform the entire procedure in a root login shell.
 
-1. From the checkout, check the NAS architecture and the daemon’s API range:
+1. The installer detects the NAS architecture and checks the local daemon’s API range automatically. To see them before installation, optionally run:
 
    ```sh
    uname -m
    scripts/synology/install-buildx.sh --check
    ```
 
-   The check ignores any API pin already exported by your SSH session. Docker Engine 24.0.2 on DSM can report server API `1.43` and minimum `1.12`. The installer checks that the local daemon accepts `1.43` before changing files.
+   The check ignores any API pin already exported by your SSH session. Docker Engine 24.0.2 on DSM can report server API `1.43` and minimum `1.12`. The installer checks that the local daemon accepts the configured API version before changing files.
 
 2. Install the plugin as your build account:
 
    ```sh
-   scripts/synology/install-buildx.sh
+   make install-buildx
    ```
 
    If your SSH command starts Zsh directly (for example, `ssh -t nas /usr/local/bin/zsh`) or your login profile launches it with `exec`, `$SHELL` can still report `/bin/sh`. Use the command below to select Zsh explicitly. Zsh loads `.zshenv` for both login paths.
 
    ```sh
-   SHELL="$(command -v zsh)" scripts/synology/install-buildx.sh
+   make install-buildx BUILDX_LOGIN_SHELL="$(command -v zsh)"
    ```
 
    Load the settings in your current shell and check the version:
@@ -136,7 +136,7 @@ Use this helper on each NAS where you want to build Maraudarr from source. You n
    docker buildx version
    ```
 
-   Expect `v0.39.1`. The helper chooses the Linux AMD64, ARM64, or ARMv7 binary for the local CPU and verifies its pinned SHA-256 before replacing the current account’s `docker-buildx` plugin. It uses the Docker CLI plugin directory under `DOCKER_CONFIG`, which defaults to `~/.docker`. Re-running the helper reuses an intact verified installation.
+   Expect the version pinned in [the installer settings](https://github.com/scottgigawatt/plundarr/blob/main/scripts/synology/install-buildx.env). This companion file owns the version, download location, three architecture checksums, local socket, and three Docker environment values. For an upgrade, update the release tag and all three SHA-256 values from the same [official Buildx release](https://github.com/docker/buildx/releases). Run the install target again. It verifies the binary for the local CPU, replaces the per-user plugin, and refreshes the generated login settings. An intact, verified plugin can be reused offline.
 
 3. Open a new SSH login as the same user and verify the build environment:
 
@@ -144,7 +144,7 @@ Use this helper on each NAS where you want to build Maraudarr from source. You n
    printf '%s\n' "$DOCKER_BUILDKIT" "$COMPOSE_DOCKER_CLI_BUILD" "$DOCKER_API_VERSION"
    ```
 
-   Expect `1`, `1`, and `1.43`, in that order. For the DSM default `/bin/sh`, the helper adds one line to `~/.profile`. It also supports Bash and Zsh. For DSM Task Scheduler or another non-login script, source `$HOME/.config/plundarr/buildx.env` explicitly. The first two settings enable BuildKit for older Docker tooling. Compose v2 already uses BuildKit and ignores `COMPOSE_DOCKER_CLI_BUILD`. The API pin disables automatic negotiation for this account. Run the check again after a Container Manager upgrade, and unset `DOCKER_API_VERSION` when using a different engine that needs negotiation. [Docker CLI settings](https://docs.docker.com/reference/cli/docker/#environment-variables) · [Compose environment settings](https://docs.docker.com/compose/how-tos/environment-variables/envvars/#unsupported-in-compose-v2)
+   Expect the three values from `install-buildx.env`, in the order shown. For the DSM default `/bin/sh`, the helper adds one line to `~/.profile`. It also supports Bash and Zsh. For DSM Task Scheduler or another non-login script, source `$HOME/.config/plundarr/buildx.env` explicitly. The first two settings enable BuildKit for older Docker tooling. Compose v2 already uses BuildKit and ignores `COMPOSE_DOCKER_CLI_BUILD`. The API pin disables automatic negotiation for this account. Run the check again after a Container Manager upgrade, and unset `DOCKER_API_VERSION` when using a different engine that needs negotiation. [Docker CLI settings](https://docs.docker.com/reference/cli/docker/#environment-variables) · [Compose environment settings](https://docs.docker.com/compose/how-tos/environment-variables/envvars/#unsupported-in-compose-v2)
 
 4. To limit concurrent build steps on this NAS, [set the BuildKit worker limit](#set-the-buildkit-worker-limit) before the first build. Skip this step to use the defaults.
 
@@ -162,37 +162,23 @@ To undo the installer settings, remove the line sourcing `buildx.env` from the s
 
 #### Set the BuildKit worker limit
 
-Make reads an optional `~/.config/plundarr/buildkitd.toml` when it creates the local builder. Keep this file in the build account’s home on the NAS you want to limit. Leave it absent on hosts that should use BuildKit’s defaults.
+Run these targets from the checkout as the build account. The helper reads Docker’s logical CPU count and total memory reported by the daemon. Preview the suggested number of simultaneous build steps on the current NAS:
 
-1. Create or edit the configuration as the same account that runs Make:
+```sh
+make configure-builder
+```
 
-   ```sh
-   mkdir -p "$HOME/.config/plundarr"
-   vi "$HOME/.config/plundarr/buildkitd.toml"
-   ```
+The estimate reserves one logical CPU and 4 GiB of RAM for other services, budgets 3 GiB per step, and takes the smaller CPU or memory allowance with a minimum of one step. This project heuristic uses capacity, not current free memory. Build steps can have different memory needs and a single step can use multiple threads. Use one step as a conservative starting point on a busy 8 GiB NAS. Watch DSM Resource Monitor during a representative build before increasing it.
 
-2. Set the maximum number of simultaneous build steps under `[worker.oci]`. Use the existing table if the file already has one. A value of `1` runs one step at a time. Individual steps can still use multiple CPU threads.
+Wait for this builder’s active builds to finish before applying a change. Choose one command:
 
-   ```toml
-   [worker.oci]
-   max-parallelism = 1
-   ```
+| Desired behavior | Command |
+| --- | --- |
+| Run one build step at a time | `make configure-builder BUILDKIT_PARALLELISM=1` |
+| Apply the estimate for this host | `make configure-builder BUILDKIT_PARALLELISM=auto` |
+| Restore BuildKit’s default | `make configure-builder BUILDKIT_PARALLELISM=default` |
 
-3. If `plundarr-local` already exists, wait for its active builds to finish. Buildx copies the configuration when it creates the builder. Remove the idle builder with `--keep-state` to retain its cache volume. Skip this command for a new builder.
-
-   ```sh
-   docker buildx rm --keep-state plundarr-local
-   ```
-
-4. Have Make create the builder under the same name, then start it and check the effective configuration:
-
-   ```sh
-   make ensure-buildx-builder
-   docker buildx inspect --bootstrap plundarr-local
-   docker exec buildx_buildkit_plundarr-local0 cat /etc/buildkit/buildkitd.toml
-   ```
-
-   Look for `max-parallelism = 1` under the OCI worker. Run `make build` as usual. To restore the default, remove the `max-parallelism` setting and repeat the builder recreation steps.
+A host already using the defaults needs no setup. Applying a limit writes the OCI worker setting to `~/.config/plundarr/buildkitd.toml`. When the existing worker needs a different limit, the helper recreates the Make-managed builder under the same name with `--keep-state` to retain its cache. It boots the builder and prints the verified worker limit. Reapplying the same limit reuses the builder. Run `make build` when you are ready to build Maraudarr.
 
 ### `synology/tun.sh`
 

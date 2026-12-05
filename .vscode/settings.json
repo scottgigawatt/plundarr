@@ -89,6 +89,7 @@
         "BUILDPLATFORM",
         "armv",
         "BuildKit",
+        "NCPU",
         "buildx",
         "redir",
         "bypassin",
