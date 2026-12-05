@@ -265,6 +265,7 @@ run_hardened_image \
     --output "${output_mount}/custom-swatcharr"
 picker_project="${smoke_output}/custom-swatcharr"
 for bundle in "${picker_project}/config/swatcharr/bundles/"*; do
+    test ! -e "${bundle}/app"
     test -x "${bundle}/hooks/90-swatcharr.sh"
     test -x "${bundle}/hooks/91-swatcharr.sh"
     test -f "${bundle}/assets/shared/THEME-PARK-LICENSE.txt"

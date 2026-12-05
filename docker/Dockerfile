@@ -24,7 +24,7 @@ FROM docker/compose-bin:${DOCKER_COMPOSE_TAG} AS docker-compose
 #
 # Stage 2 of 5: Import Swatcharr's published, architecture-independent client integrations.
 #
-FROM ghcr.io/scottgigawatt/swatcharr:0.1.1@sha256:48f1e76a22cc82450a93eafe1a48657d42422b7e4e2987f013f24a83754246a2 AS swatcharr
+FROM ghcr.io/scottgigawatt/swatcharr:0.1.2@sha256:633c6d483b4f0ae653e9ae869f609cff9e9cb58bd1f54eb9ec334c75a2405030 AS swatcharr
 
 #
 # Stage 3 of 5: Assemble the catalog for offline generation and host-side testing.

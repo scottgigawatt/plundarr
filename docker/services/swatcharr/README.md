@@ -2,7 +2,7 @@
 
 Choose a shared color palette for the web apps in one Plundarr deployment. The picker includes all eleven [official theme.park palettes](https://docs.theme-park.dev/theme-options/) and **App default**. Open a theme banner to browse its official app screenshots without leaving the picker. Close the gallery and select the swatch below the banner to preview the palette on this page. **Apply theme** saves the choice for everyone using that stack. Each generated project has its own picker and preference, so two NAS boxes can use different themes.
 
-To try the gallery before deploying, open the [standalone picker](https://github.com/scottgigawatt/swatcharr/tree/main/docker/swatcharr/app) from a Swatcharr checkout in Safari. **Apply to preview** changes only that page.
+To try the gallery before deploying, open [`docker/swatcharr/app/index.html`](https://github.com/scottgigawatt/swatcharr/blob/main/docker/swatcharr/app/index.html) from a local Swatcharr checkout in Safari. **Apply to preview** changes only that page.
 
 ## Enable the picker
 
@@ -31,4 +31,4 @@ By default, the choice lives in `config/swatcharr/state/selected.css`. Back up t
 
 ## Licenses
 
-The [Swatcharr repository](https://github.com/scottgigawatt/swatcharr#develop-and-contribute) maintains the picker, integration scripts, and upstream license notices. Maraudarr includes the Apache license and the theme.park stylesheet notice with the client bundle.
+The [Swatcharr repository](https://github.com/scottgigawatt/swatcharr#licenses-and-attribution) maintains the picker, integration scripts, and upstream license notices. Maraudarr includes the Apache license and the theme.park stylesheet notice with the client bundle.
