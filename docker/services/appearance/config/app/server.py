@@ -73,6 +73,12 @@ ADDON_RULES = {
     item["id"]: f'@import url("../shared/{item["id"]}.css");\n' for item in CATALOG["addons"]
 }
 
+# Only presets with their own artwork receive a badge beside their name.
+PRESET_BADGES = {
+    "Plundarr": "previews/plundarr-badge.webp",
+    "Boudoirr": "previews/boudoirr-badge.webp",
+}
+
 # Serve only the public picker files. The script and state directory share no public route.
 PUBLIC_FILES = {
     "/": ("index.html", "text/html; charset=utf-8"),
@@ -81,6 +87,10 @@ PUBLIC_FILES = {
     "/catalog.js": ("catalog.js", "text/javascript; charset=utf-8"),
     "/appearance.js": ("appearance.js", "text/javascript; charset=utf-8"),
 }
+
+# Badge routes come from the fixed list of bundled images, independently of the host's settings.
+for badge in PRESET_BADGES.values():
+    PUBLIC_FILES[f"/{badge}"] = (badge, "image/webp")
 
 # Only published banners and screenshots can be served from the preview directory.
 for theme in CATALOG["themes"]:
@@ -182,9 +192,9 @@ class PickerHandler(BaseHTTPRequestHandler):
     app_dir = Path(__file__).resolve().parent
     selection = Path("/state/selected.css")
     shared_dir = app_dir.parent / "assets/shared"
-    preset = os.environ.get("APPEARANCE_PRESET", "")
-    services = os.environ.get("APPEARANCE_SERVICES", ",".join(CATALOG["apps"])).split(",")
-    allowed_host = os.environ.get("APPEARANCE_ALLOWED_HOST", "")
+    preset = os.environ.get("SWATCHARR_PRESET", "")
+    services = os.environ.get("SWATCHARR_SERVICES", ",".join(CATALOG["apps"])).split(",")
+    allowed_host = os.environ.get("SWATCHARR_ALLOWED_HOST", "")
     timeout = 10
 
     def respond(self, status: int, content_type: str, body: bytes) -> None:
@@ -203,7 +213,9 @@ class PickerHandler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def json_response(
-        self, status: int, **fields: str | tuple[str, ...] | list[str] | list[Theme] | list[Addon]
+        self,
+        status: int,
+        **fields: str | tuple[str, ...] | list[str] | list[Theme] | list[Addon] | None,
     ) -> None:
         """Use the same response format for updates and validation failures."""
         self.respond(status, "application/json", json.dumps(fields).encode("utf-8"))
@@ -232,6 +244,7 @@ class PickerHandler(BaseHTTPRequestHandler):
             self.json_response(
                 200,
                 preset=self.preset,
+                badge=PRESET_BADGES.get(self.preset),
                 themes=CATALOG["themes"],
                 addons=self.available_addons(),
                 apps=self.available_apps(),

@@ -31,10 +31,10 @@ services:
 
     # Mount host directories into the container
     volumes:
-      - ${APPEARANCE_CONFIG_PATH}/hooks/90-plundarr-appearance.sh:/custom-cont-init.d/90-plundarr-appearance.sh:ro  # Attach the local stylesheet on startup
-      - ${APPEARANCE_CONFIG_PATH}/assets/lidarr:/app/lidarr/bin/UI/Content/plundarr-appearance/assets:ro            # Serve the app stylesheet
-      - ${APPEARANCE_CONFIG_PATH}/assets/shared:/app/lidarr/bin/UI/Content/plundarr-appearance/shared:ro            # Serve shared palettes and the browser helper
-      - ${APPEARANCE_CONFIG_PATH}/state:/app/lidarr/bin/UI/Content/plundarr-appearance/state:ro                     # Read the stack selection on page reload
+      - ${SWATCHARR_CONFIG_PATH}/hooks/90-plundarr-appearance.sh:/custom-cont-init.d/90-plundarr-appearance.sh:ro   # Attach the local stylesheet on startup
+      - ${SWATCHARR_CONFIG_PATH}/assets/lidarr:/app/lidarr/bin/UI/Content/plundarr-appearance/assets:ro             # Serve the app stylesheet
+      - ${SWATCHARR_CONFIG_PATH}/assets/shared:/app/lidarr/bin/UI/Content/plundarr-appearance/shared:ro             # Serve shared palettes and the browser helper
+      - ${SWATCHARR_CONFIG_PATH}/state:/app/lidarr/bin/UI/Content/plundarr-appearance/state:ro                      # Read the stack selection on page reload
       - ${LIDARR_CONFIG_PATH}:/config:rw      # Database and Lidarr configs
       - ${HOST_DOWNLOADS_PATH}:/downloads:rw  # Location of download managers output directory
       - ${HOST_MUSIC_PATH}:/music:rw          # Location of music library on disk

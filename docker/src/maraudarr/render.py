@@ -173,11 +173,11 @@ def _prepare_service(
         )
 
     # The standard charts keep their original mounts until the operator selects Swatcharr.
-    if "appearance" not in selected and "${APPEARANCE_CONFIG_PATH}" in block:
+    if "appearance" not in selected and "${SWATCHARR_CONFIG_PATH}" in block:
         block = "".join(
             line
             for line in block.splitlines(keepends=True)
-            if "${APPEARANCE_CONFIG_PATH}" not in line
+            if "${SWATCHARR_CONFIG_PATH}" not in line
         )
 
     if service_id == "homepage":
@@ -279,16 +279,21 @@ def _appearance_bundle(catalog: Catalog) -> tuple[str, list[Path]]:
 def _appearance_chart(block: str, bundle: str, plan: StackPlan) -> str:
     """Point each app at this generator's bundle and align the resulting Compose comments."""
     block = re.sub(
-        r"(\$\{APPEARANCE_CONFIG_PATH\}/)(?!state(?:/|:))",
+        r"(\$\{SWATCHARR_CONFIG_PATH\}/)(?!state(?:/|:))",
         rf"\g<1>{bundle}/",
         block,
     )
+
+    # Servarr caches assets for a year. Change their public URLs when Maraudarr ships new styles.
+    public_root = "/UI/Content/plundarr-appearance/"
+    block = block.replace(public_root, f"{public_root}{Path(bundle).name}/")
+
     # Identify this preset even when it runs without Homepage or uses a custom Compose project name.
     block = block.replace(
-        'APPEARANCE_PRESET: ""', f"APPEARANCE_PRESET: {json.dumps(plan.preset.title)}"
+        'SWATCHARR_PRESET: ""', f"SWATCHARR_PRESET: {json.dumps(plan.preset.title)}"
     )
     block = block.replace(
-        'APPEARANCE_SERVICES: ""', f'APPEARANCE_SERVICES: "{",".join(plan.service_ids)}"'
+        'SWATCHARR_SERVICES: ""', f'SWATCHARR_SERVICES: "{",".join(plan.service_ids)}"'
     )
 
     # Keep the generated mount and environment groups readable after expanding their values.
@@ -301,7 +306,7 @@ def _appearance_chart(block: str, bundle: str, plan: StackPlan) -> str:
 
         return aligned_yaml_lines(entries, indent=6)
 
-    group = r"^      (?:- \$\{APPEARANCE_CONFIG_PATH\}|APPEARANCE_(?:PRESET|SERVICES|ALLOWED_HOST):)[^\n]+"
+    group = r"^      (?:- \$\{SWATCHARR_CONFIG_PATH\}|SWATCHARR_(?:PRESET|SERVICES|ALLOWED_HOST):)[^\n]+"
     return re.sub(rf"{group}(?:\n{group})*", align_group, block, flags=re.MULTILINE)
 
 
@@ -481,6 +486,45 @@ def _upgrade_homepage_links(rendered: str, existing: dict[str, str]) -> None:
 
         if saved and saved[1] in previous_defaults:
             existing[key] = link[0] + (saved[2] or "")
+
+
+def _rename_swatcharr_settings(existing: dict[str, str]) -> None:
+    """Move saved picker settings and their Compose references to the Swatcharr names."""
+    names = {
+        f"APPEARANCE_{field}": f"SWATCHARR_{field}"
+        for field in ("TAG", "WEBUI_PORT", "CONFIG_PATH", "ALLOWED_HOST")
+    }
+    names["HOMEPAGE_VAR_APPEARANCE_HREF"] = "HOMEPAGE_VAR_SWATCHARR_HREF"
+
+    # An explicit new assignment wins even if the old assignment appears later in the file.
+    for old, new in names.items():
+        if old in existing:
+            line = existing.pop(old)
+            existing.setdefault(new, new + line[len(old) :])
+
+    # Only unquoted and double-quoted values interpolate variables. Keep literal dollars and comments intact.
+    reference = re.compile(r"\\.|\$\$|(\$\{?)([A-Za-z_][A-Za-z0-9_]*)")
+    value_content = re.compile(r'\s*"(?:\\.|[^"\\])*"|.*?(?=\s+#|$)')
+
+    def rename_reference(match: re.Match[str]) -> str:
+        name = match[2]
+        return match[1] + names[name] if name in names else match[0]
+
+    for key, line in existing.items():
+        if "APPEARANCE_" not in line:
+            continue
+
+        value = line.partition("=")[2]
+        if value.lstrip().startswith("'"):
+            continue
+
+        existing[key] = (
+            key
+            + "="
+            + value_content.sub(
+                lambda match: reference.sub(rename_reference, match[0]), value, count=1
+            )
+        )
 
 
 def _preserve_whisparr_image_settings(existing: dict[str, str]) -> None:
@@ -729,6 +773,7 @@ def render_environment(
                 f"host.or.ip:{offset_port}",
             )
     existing = _existing_values(existing_path) if existing_path else {}
+    _rename_swatcharr_settings(existing)
     _upgrade_homepage_links(rendered, existing)
     _preserve_whisparr_image_settings(existing)
     if generate_secrets:

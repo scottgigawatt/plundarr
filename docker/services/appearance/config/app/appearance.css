@@ -114,6 +114,14 @@ fieldset:disabled label {
   clip-path: polygon(0 70%, 65% 0, 98% 0, 33% 70%, 100% 70%, 75% 100%, 0 100%);
 }
 
+/* Reserve a square in the header while preserving the proportions of each preset's artwork. */
+#preset-badge {
+  width: 3rem;
+  height: 3rem;
+  flex: none;
+  object-fit: contain;
+}
+
 .active-status {
   margin-left: auto;
   gap: 0.65rem;

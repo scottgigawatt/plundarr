@@ -43,9 +43,9 @@ class AppearanceStackTests(unittest.TestCase):
                     preset, add={"homepage"} if preset == "custom" else set()
                 )
                 self.assertNotIn("appearance", plan.service_ids)
-                self.assertNotIn("APPEARANCE_", render_compose(self.catalog, plan))
+                self.assertNotIn("SWATCHARR_", render_compose(self.catalog, plan))
                 self.assertNotIn(
-                    "APPEARANCE_",
+                    "SWATCHARR_",
                     render_environment(self.catalog, plan, None, generate_secrets=False),
                 )
                 self.assertNotIn("- Swatcharr:", render_homepage_services(self.catalog, plan))
@@ -58,22 +58,21 @@ class AppearanceStackTests(unittest.TestCase):
                 compose = render_compose(self.catalog, plan)
                 self.assertEqual(set(plan.service_ids) & {"radarr", "sonarr"}, participants)
                 picker = extract_service(compose, "appearance")
-                self.assertIn("${APPEARANCE_CONFIG_PATH}/state:/state:rw", picker)
-                self.assertRegex(
-                    picker, r"\$\{APPEARANCE_CONFIG_PATH\}/bundles/[0-9a-f]{16}/app:/app:ro"
-                )
+                self.assertIn("${SWATCHARR_CONFIG_PATH}/state:/state:rw", picker)
+                bundle = re.search(r"/bundles/([0-9a-f]{16})/app:/app:ro", picker)
+                assert bundle is not None
                 self.assertNotIn("docker.sock", picker)
 
                 for app in participants:
                     chart = extract_service(compose, app)
-                    content = f"/app/{app}/bin/UI/Content/plundarr-appearance"
+                    content = f"/app/{app}/bin/UI/Content/plundarr-appearance/{bundle[1]}"
                     self.assertIn(f"/assets/{app}:{content}/assets:ro", chart)
                     self.assertIn(f"/assets/shared:{content}/shared:ro", chart)
                     self.assertIn(f"/state:{content}/state:ro", chart)
                     self.assertIn(":/custom-cont-init.d/90-plundarr-appearance.sh:ro", chart)
 
                 # Include automatically selected participants without enabling the picker in other projects.
-                self.assertIn(f'APPEARANCE_SERVICES: "{",".join(plan.service_ids)}"', picker)
+                self.assertIn(f'SWATCHARR_SERVICES: "{",".join(plan.service_ids)}"', picker)
 
     def test_each_advertised_app_gets_read_only_theme_mounts(self) -> None:
         """Every app named by the picker can serve its own base, shared palette, and selection."""
@@ -84,9 +83,7 @@ class AppearanceStackTests(unittest.TestCase):
             with self.subTest(service=service):
                 plan = self.catalog.resolve("custom", selected={"appearance", service})
                 chart = extract_service(render_compose(self.catalog, plan), service)
-                mounts = [
-                    line for line in chart.splitlines() if "${APPEARANCE_CONFIG_PATH}" in line
-                ]
+                mounts = [line for line in chart.splitlines() if "${SWATCHARR_CONFIG_PATH}" in line]
                 self.assertTrue(any("/assets/shared:" in line for line in mounts))
                 self.assertTrue(any("/state:" in line for line in mounts))
                 self.assertTrue(
@@ -102,7 +99,7 @@ class AppearanceStackTests(unittest.TestCase):
                     self.assertNotIn("homepage", plan.service_ids)
 
                 picker = extract_service(render_compose(self.catalog, plan), "appearance")
-                self.assertIn(f'APPEARANCE_PRESET: "{plan.preset.title}"', picker)
+                self.assertIn(f'SWATCHARR_PRESET: "{plan.preset.title}"', picker)
 
     def test_homepage_link_uses_the_selected_presets_port(self) -> None:
         """Define the port before Homepage expands its link in the generated environment."""
@@ -110,16 +107,73 @@ class AppearanceStackTests(unittest.TestCase):
             with self.subTest(preset=preset):
                 plan = self.catalog.resolve(preset, add={"appearance", "homepage"})
                 environment = render_environment(self.catalog, plan, None, generate_secrets=False)
-                variable = f'APPEARANCE_WEBUI_PORT="${{APPEARANCE_WEBUI_PORT:-{port}}}"'
-                link = 'HOMEPAGE_VAR_APPEARANCE_HREF="${HOMEPAGE_VAR_APPEARANCE_HREF:-http://${HOMEPAGE_LAN_HOST}:${APPEARANCE_WEBUI_PORT}}"'
+                variable = f'SWATCHARR_WEBUI_PORT="${{SWATCHARR_WEBUI_PORT:-{port}}}"'
+                link = 'HOMEPAGE_VAR_SWATCHARR_HREF="${HOMEPAGE_VAR_SWATCHARR_HREF:-http://${HOMEPAGE_LAN_HOST}:${SWATCHARR_WEBUI_PORT}}"'
                 self.assertLess(environment.index(variable), environment.index(link))
                 self.assertIn(
-                    "{{HOMEPAGE_VAR_APPEARANCE_HREF}}", render_homepage_services(self.catalog, plan)
+                    "{{HOMEPAGE_VAR_SWATCHARR_HREF}}", render_homepage_services(self.catalog, plan)
                 )
                 self.assertIn(
-                    "HOMEPAGE_VAR_APPEARANCE_HREF",
+                    "HOMEPAGE_VAR_SWATCHARR_HREF",
                     extract_service(render_compose(self.catalog, plan), "homepage"),
                 )
+
+    def test_saved_picker_settings_follow_the_new_names(self) -> None:
+        """Keep old picker values, comments and Homepage references through deselection."""
+        themed = self.catalog.resolve("custom", selected={"appearance", "homepage"})
+        plain = self.catalog.resolve("custom", selected={"homepage"})
+        saved = (
+            'APPEARANCE_TAG="${APPEARANCE_TAG:-3.14-alpine}"\n'
+            'APPEARANCE_WEBUI_PORT="${APPEARANCE_WEBUI_PORT:-18999}"  # Keep this port\n'
+            "APPEARANCE_CONFIG_PATH='./data/Appearance #1'\n"
+            "APPEARANCE_ALLOWED_HOST=picker.example.org\n"
+            'HOMEPAGE_VAR_APPEARANCE_HREF="https://${APPEARANCE_ALLOWED_HOST}:$APPEARANCE_WEBUI_PORT"\n'
+        )
+
+        with tempfile.TemporaryDirectory() as temporary:
+            env = Path(temporary) / ".env"
+            env.write_text(saved)
+
+            # An operator can regenerate without Swatcharr before selecting it again.
+            for plan in (plain, themed, themed):
+                updated = render_environment(self.catalog, plan, env, generate_secrets=False)
+                self.assertNotIn("APPEARANCE_", updated)
+                for line in saved.replace("APPEARANCE_", "SWATCHARR_").splitlines():
+                    code, _, comment = line.partition("  #")
+                    self.assertIn(code, updated)
+                    if comment:
+                        self.assertRegex(updated, re.escape(code) + r" +#" + re.escape(comment))
+
+                env.write_text(updated)
+
+    def test_explicit_swatcharr_values_win_during_migration(self) -> None:
+        """Retain new settings and literal text even when earlier picker keys also exist."""
+        plan = self.catalog.resolve("custom", selected={"appearance", "homepage"})
+        with tempfile.TemporaryDirectory() as temporary:
+            env = Path(temporary) / ".env"
+            env.write_text(
+                "SWATCHARR_WEBUI_PORT=10999\n"
+                "APPEARANCE_WEBUI_PORT=18999\n"
+                "APPEARANCE_ALLOWED_HOST=legacy.example.org\n"
+                'SWATCHARR_ALLOWED_HOST=""\n'
+                "APPEARANCE_CONFIG_PATH='./literal/${APPEARANCE_CONFIG_PATH}'\n"
+                'HOMEPAGE_VAR_APPEARANCE_HREF="https://example.org:'
+                '${APPEARANCE_WEBUI_PORT}/$$APPEARANCE_TAG"  # $APPEARANCE_TAG\n'
+            )
+            updated = render_environment(self.catalog, plan, env, generate_secrets=False)
+
+        self.assertIn("SWATCHARR_WEBUI_PORT=10999", updated)
+        self.assertIn('SWATCHARR_ALLOWED_HOST=""', updated)
+        self.assertNotIn("18999", updated)
+        self.assertNotIn("legacy.example.org", updated)
+        self.assertIn("SWATCHARR_CONFIG_PATH='./literal/${APPEARANCE_CONFIG_PATH}'", updated)
+        self.assertRegex(
+            updated,
+            re.escape(
+                'HOMEPAGE_VAR_SWATCHARR_HREF="https://example.org:${SWATCHARR_WEBUI_PORT}/$$APPEARANCE_TAG"'
+            )
+            + r" +# \$APPEARANCE_TAG",
+        )
 
     def test_selection_survives_regeneration_and_reselection(self) -> None:
         """Exercise the picker's real state format during generator upgrades and toggling."""

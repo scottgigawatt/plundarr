@@ -26,7 +26,12 @@ for app in radarr sonarr lidarr prowlarr whisparr; do
     fi
 done
 
-appearance="$ui/Content/plundarr-appearance"
+# The generated mounts contain one revision. Its public path changes when bundled files change.
+for appearance in "$ui"/Content/plundarr-appearance/*; do
+    if [ -r "$appearance/shared/load-theme.js" ]; then
+        break
+    fi
+done
 
 # The container can still serve its native interface if an update moves the web root.
 if [ ! -f "$ui/index.html" ] || [ ! -r "$appearance/shared/load-theme.js" ]; then
@@ -47,7 +52,7 @@ fi
 
 # Both apps insert the configured URL base into this placeholder before serving the HTML.
 # Single quotes keep the app's asset fingerprinting separate from the mutable selection.
-loader="<script defer data-plundarr-app='$app' src='__URL_BASE__/Content/plundarr-appearance/shared/load-theme.js'></script>"
+loader="<script defer data-plundarr-app='$app' src='__URL_BASE__/Content/plundarr-appearance/${appearance##*/}/shared/load-theme.js'></script>"
 
 for page in "$ui/index.html" "$ui/login.html"; do
     if [ ! -f "$page" ] || grep -Fq "$loader" "$page"; then

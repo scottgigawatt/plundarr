@@ -32,9 +32,9 @@ services:
 
     # Mount host directories into the container
     volumes:
-      - ${APPEARANCE_CONFIG_PATH}/assets/jellyfin:/jellyfin/jellyfin-web/plundarr-appearance/assets:ro  # Palette rules for this web interface
-      - ${APPEARANCE_CONFIG_PATH}/assets/shared:/jellyfin/jellyfin-web/plundarr-appearance/shared:ro    # Bundled palette colors and shared styles
-      - ${APPEARANCE_CONFIG_PATH}/state:/jellyfin/jellyfin-web/plundarr-appearance/state:ro             # Current stack palette selection
+      - ${SWATCHARR_CONFIG_PATH}/assets/jellyfin:/jellyfin/jellyfin-web/plundarr-appearance/assets:ro   # Palette rules for this web interface
+      - ${SWATCHARR_CONFIG_PATH}/assets/shared:/jellyfin/jellyfin-web/plundarr-appearance/shared:ro     # Bundled palette colors and shared styles
+      - ${SWATCHARR_CONFIG_PATH}/state:/jellyfin/jellyfin-web/plundarr-appearance/state:ro              # Current stack palette selection
       - ${JELLYFIN_CONFIG_PATH}:/config:rw  # Persistent Jellyfin configuration
       - ${JELLYFIN_CACHE_PATH}:/cache:rw    # Transcoding and image cache
       - ${JELLYFIN_DATA_PATH}:/data:rw      # Media root containing library directories

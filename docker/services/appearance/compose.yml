@@ -21,8 +21,8 @@ services:
       - *security-hardening  # Drop capabilities and prevent privilege escalation
 
     # Docker image and container information
-    image: python:${APPEARANCE_TAG}                                       # Run the standard-library HTTP server
-    container_name: ${COMPOSE_PROJECT_NAME}-appearance-${APPEARANCE_TAG}  # Namespace the container name by project and tag
+    image: python:${SWATCHARR_TAG}                                        # Run the standard-library HTTP server
+    container_name: ${COMPOSE_PROJECT_NAME}-appearance-${SWATCHARR_TAG}   # Namespace the container name by project and tag
     hostname: appearance                                                  # Set the container hostname
 
     # Run the picker with a read-only root filesystem.
@@ -31,16 +31,16 @@ services:
 
     # Show the installed apps and permit an optional private reverse proxy hostname.
     environment:
-      APPEARANCE_PRESET: ""                                # Display the generated preset name in the picker
-      APPEARANCE_SERVICES: ""                              # Maraudarr fills this with the selected service IDs
-      APPEARANCE_ALLOWED_HOST: ${APPEARANCE_ALLOWED_HOST}  # Additional trusted hostname for palette changes
+      SWATCHARR_PRESET: ""                                 # Display the generated preset name in the picker
+      SWATCHARR_SERVICES: ""                               # Maraudarr fills this with the selected service IDs
+      SWATCHARR_ALLOWED_HOST: ${SWATCHARR_ALLOWED_HOST}    # Additional trusted hostname for palette changes
 
     # Publish the picker to clients on the trusted local network.
     ports:
-      - ${APPEARANCE_WEBUI_PORT}:8080  # Browser access to the shared Swatcharr setting
+      - ${SWATCHARR_WEBUI_PORT}:8080   # Browser access to the shared Swatcharr setting
 
     # Keep code separate from the single writable palette selection.
     volumes:
-      - ${APPEARANCE_CONFIG_PATH}/app:/app:ro                      # Picker interface and server
-      - ${APPEARANCE_CONFIG_PATH}/assets/shared:/assets/shared:ro  # Palette styles for the picker
-      - ${APPEARANCE_CONFIG_PATH}/state:/state:rw                  # Persist the choice across container replacements
+      - ${SWATCHARR_CONFIG_PATH}/app:/app:ro                       # Picker interface and server
+      - ${SWATCHARR_CONFIG_PATH}/assets/shared:/assets/shared:ro   # Palette styles for the picker
+      - ${SWATCHARR_CONFIG_PATH}/state:/state:rw                   # Persist the choice across container replacements

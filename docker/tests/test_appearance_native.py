@@ -43,14 +43,14 @@ class NativeAppearanceTests(unittest.TestCase):
                     bundle = "" if source == "state" else r"bundles/[0-9a-f]{16}/"
                     self.assertRegex(
                         block,
-                        re.escape("${APPEARANCE_CONFIG_PATH}/")
+                        re.escape("${SWATCHARR_CONFIG_PATH}/")
                         + bundle
                         + re.escape(f"{source}:{target}/{destination}:ro"),
                     )
 
                 # The same preset without Swatcharr must still use the original client configuration.
                 standard = catalog.resolve("custom", selected={app})
-                self.assertNotIn("APPEARANCE_CONFIG_PATH", render_compose(catalog, standard))
+                self.assertNotIn("SWATCHARR_CONFIG_PATH", render_compose(catalog, standard))
 
     def test_stash_plugin_exposes_only_the_bundled_styles_and_stack_selection(self) -> None:
         """Keep application settings and credentials outside the Stash plugin's public routes."""

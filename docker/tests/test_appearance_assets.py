@@ -13,7 +13,7 @@ import unittest
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 
-from docker.services.appearance.config.app.server import CATALOG
+from docker.services.appearance.config.app.server import CATALOG, PRESET_BADGES
 
 ASSETS = Path(__file__).resolve().parents[1] / "services/appearance/config/assets"
 RESOURCE = re.compile(r"""(?:url\(\s*|@import\s+(?=["']))["']?([^)"']+)""", re.IGNORECASE)
@@ -25,7 +25,7 @@ class AppearanceAssetsTests(unittest.TestCase):
     def test_gallery_has_every_advertised_image(self) -> None:
         """The offline gallery and running picker share the same bounded set of local WebP images."""
         previews = ASSETS.parent / "app/previews"
-        expected: set[str] = set()
+        expected = {Path(badge).name for badge in PRESET_BADGES.values()}
 
         for theme in CATALOG["themes"]:
             if theme["id"] == "default":
@@ -34,13 +34,15 @@ class AppearanceAssetsTests(unittest.TestCase):
 
             self.assertTrue(theme["screenshots"])
             for subject in ("banner", *theme["screenshots"]):
-                name = f"{theme['id']}-{subject}.webp"
-                with self.subTest(name=name):
-                    data = (previews / name).read_bytes()
-                    self.assertEqual((data[:4], data[8:12]), (b"RIFF", b"WEBP"))
-                    expected.add(name)
+                expected.add(f"{theme['id']}-{subject}.webp")
 
+        # Both gallery artwork and preset badges must be real local images.
         self.assertEqual({path.name for path in previews.glob("*.webp")}, expected)
+
+        for name in sorted(expected):
+            with self.subTest(name=name):
+                data = (previews / name).read_bytes()
+                self.assertEqual((data[:4], data[8:12]), (b"RIFF", b"WEBP"))
 
     def test_theme_link_follows_lazy_servarr_styles(self) -> None:
         """Keep the theme later in the cascade when the app inserts page styles in its head."""

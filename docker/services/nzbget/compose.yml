@@ -30,10 +30,10 @@ services:
 
     # Mount host directories into the container
     volumes:
-      - ${APPEARANCE_CONFIG_PATH}/hooks/91-plundarr-web-appearance.sh:/custom-cont-init.d/91-plundarr-web-appearance.sh:ro  # Attach the local stylesheet at startup
-      - ${APPEARANCE_CONFIG_PATH}/assets/nzbget:/app/nzbget/webui/plundarr-appearance/assets:ro                             # Serve the bundled NZBGet stylesheet and icons
-      - ${APPEARANCE_CONFIG_PATH}/assets/shared:/app/nzbget/webui/plundarr-appearance/shared:ro                             # Serve palette colors from this app
-      - ${APPEARANCE_CONFIG_PATH}/state:/app/nzbget/webui/plundarr-appearance/state:ro                                      # Read the saved choice on reload
+      - ${SWATCHARR_CONFIG_PATH}/hooks/91-plundarr-web-appearance.sh:/custom-cont-init.d/91-plundarr-web-appearance.sh:ro   # Attach the local stylesheet at startup
+      - ${SWATCHARR_CONFIG_PATH}/assets/nzbget:/app/nzbget/webui/plundarr-appearance/assets:ro                              # Serve the bundled NZBGet stylesheet and icons
+      - ${SWATCHARR_CONFIG_PATH}/assets/shared:/app/nzbget/webui/plundarr-appearance/shared:ro                              # Serve palette colors from this app
+      - ${SWATCHARR_CONFIG_PATH}/state:/app/nzbget/webui/plundarr-appearance/state:ro                                       # Read the saved choice on reload
       - ${NZBGET_CONFIG_PATH}:/config:rw                    # Configuration files
       - ${HOST_USENET_DOWNLOADS_PATH}:/downloads/usenet:rw  # Usenet downloads only
 

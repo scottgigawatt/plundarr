@@ -282,6 +282,16 @@ async function initialize() {
         document.title = `Swatcharr · ${catalog.preset}`;
       }
 
+      // Keep the generic mark until this preset's artwork has loaded successfully.
+      if (catalog.badge) {
+        const badge = document.querySelector("#preset-badge");
+        badge.addEventListener("load", () => {
+          document.querySelector(".brand-mark").hidden = true;
+          badge.hidden = false;
+        });
+        badge.src = catalog.badge;
+      }
+
       saved = await requestPreference();
     }
 
