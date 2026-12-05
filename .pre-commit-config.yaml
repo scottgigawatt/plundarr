@@ -85,6 +85,16 @@ repos:
       - id: actionlint
 
   #
+  # Check AWK whitespace against the same two-space EditorConfig rules used by VS Code.
+  #
+  - repo: https://github.com/editorconfig-checker/editorconfig-checker
+    rev: 0adfdb012938ada0cf563a40f2fceaf9466290ca  # v4.0.2  # pragma: allowlist secret
+    hooks:
+      - id: editorconfig-checker
+        name: check AWK formatting
+        files: '\.awk$'
+
+  #
   # Check project-owned shell scripts for correctness and portability issues.
   #
   - repo: https://github.com/shellcheck-py/shellcheck-py
@@ -107,6 +117,12 @@ repos:
   #
   - repo: local
     hooks:
+      - id: awk-lint
+        name: lint AWK syntax and portability
+        entry: test/policy/check-awk.sh
+        language: script
+        files: '\.awk$'
+
       - id: web-format
         name: check web formatting
         entry: node_modules/.bin/prettier --check

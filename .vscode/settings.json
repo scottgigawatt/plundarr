@@ -12,6 +12,7 @@
     // Accept project names, dependencies, and intentional pirate vocabulary.
     //
     "cSpell.words": [
+        "beaglefoot",
         "dbaeumer",
         "htmlvalidate",
         "htmlvalidateignore",
@@ -410,6 +411,8 @@
     // Mirror EditorConfig indentation while disabling VS Code auto-detection.
     //
     "[awk]": {
+        "editor.semanticHighlighting.enabled": true,
+        "editor.formatOnSave": false,
         "editor.detectIndentation": false,
         "editor.tabSize": 2,
         "editor.insertSpaces": true
@@ -501,15 +504,6 @@
         "editor.tabSize": 2,
         "editor.insertSpaces": true
     },
-
-    //
-    // Validate project AWK programs against the portable POSIX language mode.
-    // Disable compatibility diagnostics because version 0.1.0 misclassifies
-    // POSIX newline statement separators and output redirection as errors.
-    //
-    "awk.mode": "awk",
-    "awk.stylisticWarnings.compatibility": false,
-    "awk.stylisticWarnings.missingSemicolon": false,
 
     //
     // Use the checked-in Prettier configuration only for supported languages.

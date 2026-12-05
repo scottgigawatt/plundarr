@@ -13,6 +13,7 @@
     // End-of-line notes distinguish formatters from validators and highlighting.
     //
     "recommendations": [
+        "beaglefoot.awk-ide-vscode",                      // Parse AWK for semantic highlighting, diagnostics, and navigation.
         "davidanson.vscode-markdownlint",                 // Lint Markdown structure and style.
         "dbaeumer.vscode-eslint",                         // Check JavaScript against the workspace ESLint rules.
         "EditorConfig.EditorConfig",                      // Apply portable repository whitespace rules.
@@ -21,7 +22,6 @@
         "griimick.vhs",                                   // Highlight and preview VHS terminal demo tapes.
         "html-validate.vscode-html-validate",             // Check HTML structure and accessibility.
         "jq-syntax-highlighting.jq-syntax-highlighting",  // Highlight jq source; this is not a formatter.
-        "luggage66.awk",                                  // Highlight AWK syntax and provide language snippets.
         "ms-azuretools.vscode-docker",                    // Navigate Dockerfiles, images, and Compose projects.
         "charliermarsh.ruff",                             // Apply shared Python lint and formatting rules.
         "ms-python.python",                               // Provide Python language, testing, and debug support.
@@ -30,7 +30,11 @@
         "streetsidesoftware.code-spell-checker",          // Check prose and identifiers for spelling errors.
         "stylelint.vscode-stylelint",                     // Check CSS against the workspace Stylelint rules.
         "tamasfe.even-better-toml",                       // Validate and format TOML configuration.
-        "timonwong.shellcheck",                           // Surface ShellCheck diagnostics in shell scripts.
-        "TGV.awk-language-client"                         // Add portable AWK diagnostics and navigation.
-    ]
+        "timonwong.shellcheck"                            // Surface ShellCheck diagnostics in shell scripts.
+    ],
+
+    //
+    // AWK IDE supplies both the language server and highlighting for this workspace.
+    //
+    "unwantedRecommendations": ["luggage66.awk", "TGV.awk-language-client"]
 }

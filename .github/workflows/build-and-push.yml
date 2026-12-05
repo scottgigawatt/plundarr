@@ -154,6 +154,12 @@ jobs:
         run: npm ci --ignore-scripts --no-audit --no-fund
 
       #
+      # The AWK lint hook uses GNU awk's compile-only pretty-print mode.
+      #
+      - name: Ensure GNU awk is available
+        run: sudo apt-get install --yes gawk
+
+      #
       # Enforce the same Python lint, formatting, and repository checks after merges and before releases.
       #
       - name: "Scrub the Python Deck 🧽"
