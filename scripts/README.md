@@ -123,7 +123,7 @@ Use this helper on each NAS where you want to build Maraudarr from source. You n
    scripts/synology/install-buildx.sh
    ```
 
-   If your DSM login profile launches Zsh with `exec` and `echo "$SHELL"` still prints `/bin/sh`, use this install command instead. It selects Zsh’s `.zshenv` for future sessions, including when Zsh starts as a non-login shell. An entry appended to `.profile` after `exec` would never run.
+   If your SSH command starts Zsh directly (for example, `ssh -t nas /usr/local/bin/zsh`) or your login profile launches it with `exec`, `$SHELL` can still report `/bin/sh`. Use the command below to select Zsh explicitly. Zsh loads `.zshenv` for both login paths.
 
    ```sh
    SHELL="$(command -v zsh)" scripts/synology/install-buildx.sh
