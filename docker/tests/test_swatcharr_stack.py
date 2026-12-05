@@ -226,6 +226,31 @@ class SwatcharrStackTests(unittest.TestCase):
             write_stack(self.catalog, themed, output)
             self.assertIn("  swatcharr:", (output / "docker-compose.yml").read_text())
 
+    def test_palette_initialization_can_retry_on_a_share_without_hard_links(self) -> None:
+        """An interrupted first generation must leave room for the palette on retry."""
+        plan = self.catalog.resolve("custom", selected={"swatcharr"})
+
+        with (
+            tempfile.TemporaryDirectory() as temporary,
+            patch("maraudarr.render.validate_compose"),
+            patch("os.link", side_effect=OSError("hard links unavailable")),
+        ):
+            project = Path(temporary)
+            selection = project / "config/swatcharr/state/selected.css"
+
+            #
+            # Reject the initial file permissions after exclusive creation, as a share can.
+            #
+            with (
+                patch("os.fchmod", side_effect=PermissionError("permission denied")),
+                self.assertRaisesRegex(PermissionError, "permission denied"),
+            ):
+                write_stack(self.catalog, plan, project)
+
+            self.assertFalse(selection.exists())
+            write_stack(self.catalog, plan, project)
+            self.assertEqual(selection.read_bytes(), b"/* default */\n")
+
     def test_selection_survives_regeneration_and_reselection(self) -> None:
         """Exercise the picker's real state format during generator upgrades and toggling."""
         themed = self.catalog.resolve("custom", selected={"radarr", "swatcharr"})
