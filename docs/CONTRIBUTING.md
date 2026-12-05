@@ -8,7 +8,7 @@ Read the [README](https://github.com/scottgigawatt/plundarr/blob/main/README.md)
 
 ## Set up a development checkout 🛠️
 
-Install Git, Make, Docker with Compose, pre-commit, and Node.js 24.15 or later in the 24.x series with npm. Host tests require Python supported by `docker/pyproject.toml`; documentation uses the exact interpreter in the [testing guide](development/maraudarr/testing.md#validate-documentation).
+Install Git, Make, Docker with Compose, and pre-commit. Use Node.js 26.x with npm to match the web checks in CI. The [package manifest](https://github.com/scottgigawatt/plundarr/blob/main/package.json) lists all supported Node.js versions. Host tests require Python supported by `docker/pyproject.toml`; documentation uses the exact interpreter in the [testing guide](development/maraudarr/testing.md#validate-documentation).
 
 ```sh
 git clone https://github.com/scottgigawatt/plundarr.git

@@ -52,7 +52,7 @@ Recovery respects `PIA_AUTOCONNECT`, `PIA_PREFERRED_REGION`, and `PIA_PF`. With 
 
 ### Recover a missing forwarded port
 
-Privateerr 2.5.0 can switch a healthy VPN to another shared PIA server in the same region when Gluetun loses its forwarded port. A switch briefly interrupts traffic for applications that share the tunnel. Dedicated IPs stay on their assigned server.
+When PIA rejects a cached port binding, the pinned Gluetun image [requests fresh port forwarding data](https://github.com/passteque/gluetun/pull/3574). If the port stays unavailable, Privateerr can switch a healthy VPN to another shared PIA server in the same region. A switch briefly interrupts traffic for applications that share the tunnel. Dedicated IPs stay on their assigned server.
 
 Fresh stacks that pair Privateerr and Gluetun enable this check and pin Gluetun to a build containing the [WireGuard shutdown fix](https://github.com/passteque/gluetun/pull/3510). Regeneration preserves your image and recovery settings. A stack with an existing environment and no forwarded-port recovery setting starts with the check off.
 
