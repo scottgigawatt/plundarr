@@ -95,6 +95,11 @@ services:
       HOMEPAGE_VAR_SEERR_KEY: ${HOMEPAGE_VAR_SEERR_KEY}
       HOMEPAGE_VAR_SEERR_CONTAINER: ${COMPOSE_PROJECT_NAME}-seerr-${SEERR_TAG}
 
+      #
+      # Homepage Swatcharr click target
+      #
+      HOMEPAGE_VAR_SWATCHARR_HREF: ${HOMEPAGE_VAR_SWATCHARR_HREF}
+
       # Homepage Themerr click target
       HOMEPAGE_VAR_THEMERR_HREF: ${HOMEPAGE_VAR_THEMERR_HREF}
 
@@ -161,10 +166,13 @@ services:
 
     # Mount host directories into the container
     volumes:
-      - ${HOMEPAGE_CONFIG_PATH}:/app/config:rw         # Local config files directory
-      - ${HOMEPAGE_IMAGES_PATH}:/app/public/images:rw  # Local public files directory
-      - ${HOMEPAGE_DATA_ROOT_PATH}:/data:rw            # Local directory to monitor disk space
-      - /var/run/docker.sock:/var/run/docker.sock:rw   # Allow container to talk to host Docker API
+      - ${HOMEPAGE_CONFIG_PATH}:/app/config:rw                                           # Local config files directory
+      - ${HOMEPAGE_IMAGES_PATH}:/app/public/images:rw                                    # Local public files directory
+      - ${HOMEPAGE_DATA_ROOT_PATH}:/data:rw                                              # Local directory to monitor disk space
+      - /var/run/docker.sock:/var/run/docker.sock:rw                                     # Allow container to talk to host Docker API
+      - ${SWATCHARR_CONFIG_PATH}/assets/homepage:/app/public/images/swatcharr/assets:ro  # Palette rules for this web interface
+      - ${SWATCHARR_CONFIG_PATH}/assets/shared:/app/public/images/swatcharr/shared:ro    # Bundled palette colors and shared styles
+      - ${SWATCHARR_CONFIG_PATH}/state:/app/public/images/swatcharr/state:ro             # Current stack palette selection
 
     # Define container healthcheck to verify Homepage connectivity
     healthcheck:

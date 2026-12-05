@@ -1,0 +1,11 @@
+/*
+ * Copyright (c) 2019 GilbN
+ *
+ * SPDX-License-Identifier: MIT
+ *
+ * base.css: Bundled theme.park layout for Whisparr.
+ */
+
+@import url("../shared/placeholders.css");
+@import url("../shared/transparent.css");
+@import url("../shared/radarr-base.css");

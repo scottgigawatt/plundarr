@@ -136,6 +136,18 @@ jobs:
           git add -- examples/presets
 
       #
+      # Install the locked development tools used by the web pre-commit hooks.
+      #
+      - name: Set up Node.js for web checks
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Install web validation tools
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      #
       # Finish with all repository formatting, secret, workflow, YAML, and
       # shell checks so generated artifacts cannot hide basic quality drift.
       #

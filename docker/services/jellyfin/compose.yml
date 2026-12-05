@@ -32,9 +32,12 @@ services:
 
     # Mount host directories into the container
     volumes:
-      - ${JELLYFIN_CONFIG_PATH}:/config:rw  # Persistent Jellyfin configuration
-      - ${JELLYFIN_CACHE_PATH}:/cache:rw    # Transcoding and image cache
-      - ${JELLYFIN_DATA_PATH}:/data:rw      # Media root containing library directories
+      - ${JELLYFIN_CONFIG_PATH}:/config:rw                                                   # Persistent Jellyfin configuration
+      - ${JELLYFIN_CACHE_PATH}:/cache:rw                                                     # Transcoding and image cache
+      - ${JELLYFIN_DATA_PATH}:/data:rw                                                       # Media root containing library directories
+      - ${SWATCHARR_CONFIG_PATH}/assets/jellyfin:/jellyfin/jellyfin-web/swatcharr/assets:ro  # Palette rules for this web interface
+      - ${SWATCHARR_CONFIG_PATH}/assets/shared:/jellyfin/jellyfin-web/swatcharr/shared:ro    # Bundled palette colors and shared styles
+      - ${SWATCHARR_CONFIG_PATH}/state:/jellyfin/jellyfin-web/swatcharr/state:ro             # Current stack palette selection
 
       # Mount the Jellyfin Web configuration JSON file for custom settings
       - type: bind                                  # Mount the Jellyfin Web configuration JSON file

@@ -119,6 +119,8 @@ docker compose ps
 
 Open Homepage at your Docker host's port `3000` and sign in with `HOMEPAGE_AUTH_PASSWORD` from `.env`. The [first-login steps](https://scottgigawatt.github.io/plundarr/setup/#open-your-applications) cover qBittorrent and the other primary interfaces. Change the port in the address if you customized it.
 
+The optional [Swatcharr picker](docker/services/swatcharr/README.md) lets you preview and apply a shared color palette to supported web apps, including Homepage, Jellyfin Web, Stash, and the *arr apps.
+
 The Privateerr container generates the PIA WireGuard configuration file; Gluetun runs the VPN connection; qBittorrent downloads through Gluetun. Applications still need their own setup after their containers start. Continue with [connecting your applications in Plundarrpedia](https://scottgigawatt.github.io/plundarrpedia/projects/plundarr/connect-applications/).
 
 <!-- markdownlint-disable-next-line MD033 -->

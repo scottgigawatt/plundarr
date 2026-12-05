@@ -87,6 +87,8 @@ Code comments use concise plain English rather than pirate language. Project-own
 
 Put a blank line before a standalone explanatory comment that introduces the next logical code block. Keep a short explanatory sentence on one comment line; split comments only when their structure or length genuinely requires it.
 
+Frame standalone comments that introduce a block in shell, Python, YAML, TOML, and similar formats with a bare comment marker above and below, at the same indentation. Preserve interpreter lines and tool directives. In CSS, give each file the standard copyright, SPDX, and purpose header, retaining upstream ownership and licensing for bundled styles. Use spaces inside single-line comments (`/* History */`) and sentence case for prose. Open multiline explanations with `/**`, indent each subsequent line one space, and prefix the text with an asterisk and a space. Close with `*/` on its own indented line. Separate paragraphs with a bare asterisk line.
+
 Inline Compose comments use two spaces before `#`. Align the `#` characters for logically grouped lines. Every TOML table needs a concise purpose comment; keep multi-line arrays indented two spaces.
 
 VS Code workspace JSON files use JSON with Comments so settings and extension choices can carry the same copyright, license, filename summary, and section comments as other project configuration.

@@ -1,0 +1,109 @@
+<!doctype html>
+<!--
+  Copyright 2025-2026 Scott Gigawatt
+
+  SPDX-License-Identifier: Apache-2.0
+
+  index.html: Choose a palette and app-specific visual options for one stack.
+  -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>Swatcharr</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/shared/swatcharr.svg" />
+    <link rel="stylesheet" href="swatcharr.css" />
+    <script src="catalog.js" defer></script>
+    <script src="swatcharr.js" defer></script>
+  </head>
+  <body>
+    <!--
+      Show the saved theme while another palette is being previewed.
+    -->
+    <header class="masthead">
+      <div class="width masthead-inner">
+        <span class="brand">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span id="preset-name">Theme gallery</span>
+        </span>
+        <span class="preview-mode" id="local-tag" hidden>Local preview</span>
+        <span class="active-status">
+          Active theme
+          <strong id="current">Loading…</strong>
+        </span>
+      </div>
+    </header>
+    <main class="width">
+      <h1><img src="../assets/shared/swatcharr.svg" alt="" width="80" height="44" />Swatcharr</h1>
+      <p class="intro" id="intro">Preview a palette, then apply it to the apps in this stack.</p>
+      <noscript>Enable JavaScript to preview and apply themes.</noscript>
+
+      <form id="picker">
+        <div class="layout">
+          <div class="gallery">
+            <fieldset id="themes" disabled>
+              <legend>Themes</legend>
+              <p class="hint">
+                Select a swatch to try its colors. Open a banner for app screenshots.
+              </p>
+              <div class="theme-grid" id="choices"></div>
+            </fieldset>
+          </div>
+
+          <aside class="summary" aria-label="Selected theme">
+            <div class="poster" aria-hidden="true">
+              <div class="contours"></div>
+              <div class="contours reflection"></div>
+            </div>
+            <button type="button" id="selected-preview" class="selected-preview" hidden>
+              <span>View screenshots</span>
+            </button>
+            <div class="summary-body">
+              <p class="section-label">Selected theme</p>
+              <h2 id="selected-name">Loading…</h2>
+              <div class="actions">
+                <button type="submit" id="apply" disabled>Apply theme</button>
+                <button type="button" id="revert" hidden>Discard changes</button>
+              </div>
+              <p id="status" role="status" aria-live="polite"></p>
+            </div>
+          </aside>
+
+          <!--
+            Show add-ons only when this stack includes compatible apps.
+          -->
+          <fieldset id="extras" class="extras" disabled hidden>
+            <legend>Add-ons</legend>
+            <p class="hint">Optional changes for individual apps.</p>
+            <div id="addon-choices"></div>
+          </fieldset>
+        </div>
+        <details class="coverage" id="coverage" hidden>
+          <summary>Apps in this stack</summary>
+          <ul id="apps"></ul>
+        </details>
+      </form>
+    </main>
+
+    <!--
+      The dialog returns focus to the control that opened it.
+    -->
+    <dialog id="viewer" aria-labelledby="viewer-title">
+      <div class="viewer-head">
+        <h2 id="viewer-title">Theme screenshots</h2>
+        <button type="button" id="viewer-close" autofocus>Close</button>
+      </div>
+      <figure class="viewer-frame">
+        <figcaption id="viewer-caption" aria-live="polite"></figcaption>
+      </figure>
+      <div class="viewer-foot">
+        <small>Official theme.park preview</small>
+        <div id="viewer-nav" role="group" aria-label="Screenshots">
+          <button type="button" id="viewer-prev">Previous</button>
+          <button type="button" id="viewer-next">Next</button>
+        </div>
+      </div>
+    </dialog>
+  </body>
+</html>

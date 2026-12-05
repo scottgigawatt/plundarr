@@ -8,11 +8,12 @@ Read the [README](https://github.com/scottgigawatt/plundarr/blob/main/README.md)
 
 ## Set up a development checkout 🛠️
 
-Install Git, Make, Docker with Compose, and pre-commit. Host tests require Python supported by `docker/pyproject.toml`; documentation uses the exact interpreter in the [testing guide](development/maraudarr/testing.md#validate-documentation).
+Install Git, Make, Docker with Compose, pre-commit, and Node.js 24.15 or later in the 24.x series with npm. Host tests require Python supported by `docker/pyproject.toml`; documentation uses the exact interpreter in the [testing guide](development/maraudarr/testing.md#validate-documentation).
 
 ```sh
 git clone https://github.com/scottgigawatt/plundarr.git
 cd plundarr
+npm ci --ignore-scripts
 ```
 
 For generator changes, [build and select this checkout's image](development/maraudarr/index.md#choose-the-generator-revision). A changed source file does not change an already-built image. Generate only into disposable test output; do not use operator deployments. Documentation/helper checks need no PIA credentials.
@@ -25,7 +26,7 @@ Apply [GitHub/ISO documentation requirements](documentation-style.md): identify 
 
 ### Configure editor tooling 🧰
 
-Use the recommended `.vscode/extensions.json` extensions. Format-on-save is disabled; Prettier is for explicit formatting of supported files. Keep specialized YAML, TOML, jq, and aligned JSONC spacing under their existing validators. Ruff handles Python lint/format; Pylance uses strict Pyright settings. Keep checker packages out of runtime images.
+Install the workspace recommendations in VS Code. Use **Format Document** for HTML, CSS, and JavaScript. ESLint checks scripts, Stylelint checks stylesheets, and HTML-Validate checks markup and accessibility. These extensions and `pre-commit run --all-files` use the checkout’s locked tools. MkDocs checks its two Jinja navigation partials during `make docs`. Format-on-save is disabled; Prettier is for explicit formatting of supported files. Keep specialized YAML, TOML, jq, and aligned JSONC spacing under their existing validators. Ruff handles Python lint/format; Pylance uses strict Pyright settings. Keep checker packages out of runtime images.
 
 ## Prepare a pull request 🪝
 

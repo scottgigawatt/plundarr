@@ -1,0 +1,989 @@
+/*
+ * Copyright (c) 2019 GilbN
+ *
+ * SPDX-License-Identifier: MIT
+ *
+ * base.css: Bundled theme.park layout for Bazarr.
+ */
+
+@import url("../shared/placeholders.css");
+@import url("../shared/transparent.css");
+
+body,
+#root,
+html {
+  background: var(--main-bg-color);
+  background-repeat: repeat, no-repeat;
+  background-attachment: fixed, fixed;
+  background-position:
+    center center,
+    center center;
+  background-size: auto, cover;
+  -webkit-background-size: auto, cover;
+  -moz-background-size: auto, cover;
+  -o-background-size: auto, cover;
+  color: var(--text);
+}
+
+/* Text */
+.bazarr-Text-root {
+  color: var(--text);
+}
+
+[class$="-label"]:not([class$="-Button-label"]),
+label {
+  color: var(--text-hover) !important;
+}
+
+a,
+.bazarr-Text-root.bazarr-Anchor-root[class*="bazarr-"] {
+  color: var(--link-color);
+}
+
+a:hover,
+.bazarr-Text-root.bazarr-Anchor-root[class*="bazarr-"]:hover {
+  color: var(--link-color-hover);
+}
+
+h1,
+h1 div,
+h2,
+h3,
+h4,
+h5,
+h6,
+.bazarr-Blockquote-icon {
+  color: var(--text-hover) !important;
+}
+
+/* Header */
+.bazarr-Header-root[class*="bazarr-"] {
+  background: var(--main-bg-color);
+  border-bottom: 1px solid var(--transparency-light-15);
+}
+
+/* Subheader */
+#root > div > div > main > div > div.bazarr-Group-root[class*="bazarr-"],
+#root > div > div > main > form > div.bazarr-Group-root[class*="bazarr-"] {
+  background: var(--transparency-dark-25);
+}
+
+/* Side menu */
+.bazarr-Navbar-root[class*="bazarr-"] {
+  background: var(--transparency-dark-25);
+  border-right: 1px solid var(--transparency-light-15);
+}
+
+.bazarr-Divider-root .bazarr-Divider-horizontal[class*="bazarr-"] {
+  border-top-color: var(--transparency-light-10);
+}
+
+.bazarr-Navbar-root[class*="bazarr-"] .bazarr-Stack-root[class*="bazarr-"] a[aria-current="page"] {
+  background: var(--transparency-dark-15) !important;
+  border-left: 2px solid rgb(var(--accent-color));
+}
+
+.bazarr-Navbar-root[class*="bazarr-"] .bazarr-Stack-root[class*="bazarr-"] a {
+  border-left: 2px solid var(--transparency-light-10);
+}
+
+.bazarr-Navbar-root[class*="bazarr-"]
+  .bazarr-Stack-root
+  a
+  [class*="bazarr-"]:hover:not(.bazarr-Badge-light):not(.bazarr-Badge-inner),
+.bazarr-Navbar-root[class*="bazarr-"]
+  .bazarr-Stack-root
+  [class*="bazarr-"]:hover:not(.bazarr-Badge-light):not(.bazarr-Badge-inner) {
+  color: rgb(var(--accent-color));
+  background: transparent;
+}
+
+.bazarr-Navbar-root[class*="bazarr-"] {
+  background: var(--main-bg-color);
+}
+
+/* Table */
+[class*="bazarr-"] tbody tr {
+  color: var(--text);
+}
+
+[class*="bazarr-"] tbody tr td {
+  border-bottom: 1px solid var(--transparency-light-10) !important;
+}
+
+[class*="bazarr-"] thead tr th {
+  border-bottom: 1px solid var(--transparency-light-20) !important;
+}
+
+[class*="bazarr-"].__bazarr-ref-striped tbody tr:nth-of-type(2n + 1),
+[class*="bazarr-"][data-striped] tbody tr:nth-of-type(2n + 1) {
+  background: var(--transparency-dark-15) !important;
+}
+
+.bazarr-Table-root .__bazarr-ref-striped .bazarr-Table-striped[class*="bazarr-"] {
+  color: var(--text);
+}
+
+[class*="bazarr-"] thead tr th,
+[class*="bazarr-"] tfoot tr th {
+  color: var(--text-hover) !important;
+}
+
+.bazarr-Skeleton-root.bazarr-Skeleton-visible[class*="bazarr-"]::after {
+  background: var(--transparency-light-10);
+}
+
+.bazarr-Skeleton-root.bazarr-Skeleton-visible[class*="bazarr-"]::before {
+  background: var(--transparency-dark-25);
+}
+
+/* Pagination */
+.bazarr-Group-child.bazarr-Pagination-item {
+  border: 1px solid var(--transparency-light-10);
+  background: var(--transparency-dark-15);
+  color: var(--text);
+}
+
+.bazarr-Group-child.bazarr-Pagination-item[class*="bazarr-"]:disabled {
+  background: var(--transparency-light-15);
+  color: var(--text-muted);
+}
+
+.bazarr-Group-child.bazarr-Pagination-item.bazarr-Pagination-active[class*="bazarr-"] {
+  background: rgb(var(--accent-color));
+  color: var(--label-text-color);
+}
+
+/* Buttons */
+.bazarr-UnstyledButton-root.bazarr-Button-root {
+  color: var(--button-text);
+  background: var(--button-color);
+}
+
+.bazarr-UnstyledButton-root.bazarr-Button-root:disabled,
+.bazarr-UnstyledButton-root.bazarr-Button-root[data-disabled] {
+  border-color: transparent;
+  background-color: var(--transparency-light-15);
+  color: var(--text-muted);
+}
+
+.bazarr-UnstyledButton-root.bazarr-Button-root:hover {
+  color: var(--button-text-hover);
+  background: var(--button-color-hover);
+  border: 1px solid var(--button-color-hover) !important;
+}
+
+.bazarr-Button-subtle.bazarr-Button-root.bazarr-Group-child[class*="bazarr-"]:hover {
+  background: var(--transparency-dark-15);
+}
+
+.bazarr-Button-subtle.bazarr-Button-root.bazarr-Group-child[class*="bazarr-"]:not(
+    .__bazarr-ref-loading
+  ):disabled {
+  background: transparent;
+  opacity: 0.5;
+}
+
+.bazarr-ActionIcon-hover.bazarr-ActionIcon-root[class*="bazarr-"]:hover {
+  background: var(--transparency-dark-15);
+}
+
+.bazarr-Button-filled.bazarr-Button-root[class*="bazarr-"] {
+  color: var(--button-text);
+  background: var(--button-color);
+}
+
+.bazarr-Button-filled.bazarr-Button-root[class*="bazarr-"]:hover {
+  color: var(--button-text-hover);
+  background: var(--button-color-hover);
+}
+
+[class*="bazarr-"].bazarr-Switch-input:checked {
+  background-color: rgb(var(--accent-color));
+  border-color: rgb(var(--accent-color));
+}
+
+input:checked + [class*="bazarr-"] {
+  background-color: rgb(var(--accent-color)) !important;
+  border-color: rgb(var(--accent-color)) !important;
+  color: rgb(255, 255, 255);
+  transition: color 150ms ease 0s;
+}
+
+[class*="bazarr-"].bazarr-Switch-input:checked::before {
+  border-color: var(--label-text-color);
+  background: var(--label-text-color);
+}
+
+[class*="bazarr-"].bazarr-Switch-input:checked::after {
+  color: var(--label-text-color);
+}
+
+[class*="bazarr-"].bazarr-Switch-label {
+  color: var(--text-hover);
+}
+
+[class*="bazarr-"].bazarr-Switch-input {
+  background: var(--transparency-dark-15);
+  border: 1px solid var(--transparency-light-10);
+}
+
+.bazarr-UnstyledButton-root.__bazarr-ref-control.bazarr-Accordion-control[class*="bazarr-"]:hover {
+  background: var(--transparency-dark-15);
+}
+
+.bazarr-Accordion-item[class*="bazarr-"] {
+  border-bottom: var(--transparency-light-10) 1px solid;
+}
+
+.__bazarr-ref-icon.bazarr-Accordion-icon[class*="bazarr-"] {
+  color: rgb(var(--accent-color));
+}
+
+.bazarr-ActionIcon-transparent.bazarr-ActionIcon-root[class*="bazarr-"] {
+  color: rgb(var(--accent-color));
+}
+
+.bazarr-UnstyledButton-root[class*="bazarr-"] {
+  color: var(--button-text);
+  border: 1px solid var(--transparency-light-10);
+}
+
+.bazarr-UnstyledButton-root[class*="bazarr-"]:hover {
+  box-shadow:
+    rgb(0 0 0 / 5%) 0px 1px 3px,
+    rgb(0 0 0 / 5%) 0px 20px 25px -5px,
+    rgb(0 0 0 / 4%) 0px 10px 10px -5px;
+  border: 1px solid rgb(var(--accent-color));
+}
+
+.bazarr-Slider-bar[class*="bazarr-"] {
+  background: rgb(var(--accent-color));
+}
+
+.bazarr-Slider-thumb[class*="bazarr-"] {
+  border: 4px solid rgb(var(--accent-color));
+  color: var(--label-text-color);
+  background: var(--label-text-color);
+}
+
+.bazarr-Slider-mark.bazarr-Slider-markFilled[class*="bazarr-"] {
+  border: 2px solid var(--label-text-color);
+  background: var(--label-text-color);
+}
+
+[class*="bazarr-"].bazarr-Slider-track::before {
+  background: var(--transparency-dark-15);
+}
+
+[class*="bazarr-"].bazarr-Slider-mark {
+  border: 2px solid rgb(var(--accent-color));
+  background-color: rgb(var(--accent-color));
+}
+
+/* Action button */
+.bazarr-ActionIcon-root[class*="bazarr-"] {
+  background: var(--button-color);
+  color: var(--button-text);
+  border: 1px solid var(--button-color);
+}
+
+.bazarr-ActionIcon-root[class*="bazarr-"]:disabled {
+  background: var(--transparency-light-15);
+  color: var(--text-muted);
+  border: 1px solid var(--transparency-light-15);
+}
+
+.bazarr-ActionIcon-root[class*="bazarr-"]:hover {
+  background: var(--button-color-hover);
+  color: var(--button-text-hover);
+  border: 1px solid var(--button-color-hover);
+}
+
+.bazarr-ActionIcon-hover.bazarr-ActionIcon-root.bazarr-Group-child[class*="bazarr-"] {
+  color: var(--text);
+}
+
+/* Badges and progress bars */
+.bazarr-Progress-root[class*="bazarr-"] {
+  background: var(--transparency-dark-15);
+}
+
+.bazarr-Badge-root[class*="bazarr-"]:not(
+    #root
+      > div
+      > div
+      > main
+      > div
+      > div
+      > div.bazarr-Stack-root[class*="bazarr-"]
+      > div[class*="bazarr-"]
+      > table
+      > tbody
+      > tr
+      > td
+      > div
+      > div
+      > div
+      > div
+  ) {
+  background-color: rgb(var(--accent-color));
+  color: var(--label-text-color);
+}
+
+[class*="bazarr-MultiSelect-"].bazarr-MultiSelect-value[class*="bazarr-"],
+.bazarr-ActionIcon-transparent.bazarr-ActionIcon-root.bazarr-MultiSelect-defaultValueRemove[class*="bazarr-"] {
+  background: rgb(var(--accent-color));
+  color: var(--label-text-color);
+}
+
+/* Input */
+[class*="bazarr-Autocomplete-"].bazarr-Autocomplete-input.bazarr-Autocomplete-withIcon[class*="bazarr-"],
+[class*="bazarr-TextInput-"].bazarr-TextInput-input[class*="bazarr-"],
+[class*="bazarr-NumberInput-"].bazarr-NumberInput-input[class*="bazarr-"],
+[class*="bazarr-PasswordInput-"].bazarr-PasswordInput-input.bazarr-PasswordInput-input[class*="bazarr-"] {
+  background: var(--transparency-dark-25);
+  border: 1px solid var(--transparency-light-10);
+  color: var(--text);
+}
+
+[class*="bazarr-Autocomplete-"].bazarr-Autocomplete-input.bazarr-Autocomplete-withIcon[class*="bazarr-"]:focus,
+[class*="bazarr-Autocomplete-"].bazarr-Autocomplete-input.bazarr-Autocomplete-withIcon[class*="bazarr-"]:focus-within,
+[class*="bazarr-TextInput-"].bazarr-TextInput-input[class*="bazarr-"]:focus,
+[class*="bazarr-TextInput-"].bazarr-TextInput-input[class*="bazarr-"]:focus-within,
+[class*="bazarr-NumberInput-"].bazarr-NumberInput-input[class*="bazarr-"]:focus,
+[class*="bazarr-NumberInput-"].bazarr-NumberInput-input[class*="bazarr-"]:focus-within,
+[class*="bazarr-PasswordInput-"].bazarr-PasswordInput-input.bazarr-PasswordInput-input[class*="bazarr-"]:focus,
+[class*="bazarr-PasswordInput-"].bazarr-PasswordInput-input.bazarr-PasswordInput-input[class*="bazarr-"]:focus-within {
+  outline: none;
+  border-color: rgb(var(--accent-color)) !important;
+  color: var(--text-hover);
+}
+
+.bazarr-NumberInput-control.bazarr-NumberInput-controlUp[class*="bazarr-"] {
+  border-bottom-color: var(--transparency-light-10);
+  border-left-color: var(--transparency-light-10);
+}
+
+.bazarr-NumberInput-control.bazarr-NumberInput-controlDown[class*="bazarr-"] {
+  border-left-color: var(--transparency-light-10);
+}
+
+.bazarr-NumberInput-control.bazarr-NumberInput-controlUp[class*="bazarr-"]::after {
+  border-color: transparent transparent var(--text);
+}
+
+.bazarr-NumberInput-control.bazarr-NumberInput-controlDown[class*="bazarr-"]::after {
+  border-color: var(--text) transparent transparent;
+}
+
+[class*="bazarr-"].bazarr-Checkbox-inner input {
+  background: var(--transparency-dark-15);
+  border: 1px solid var(--transparency-light-10);
+}
+
+[class*="bazarr-"].bazarr-Checkbox-input:checked {
+  background-color: rgb(var(--accent-color));
+  border-color: rgb(var(--accent-color));
+}
+
+.__bazarr-ref-icon[class*="bazarr-"].bazarr-Checkbox-icon {
+  color: var(--label-text-color);
+}
+
+[class*="bazarr-TextInput-"].bazarr-TextInput-input[class*="bazarr-"],
+[class*="bazarr-Autocomplete-"].bazarr-Autocomplete-input.bazarr-Autocomplete-withIcon[class*="bazarr-"] {
+  color: var(--text);
+}
+
+textarea,
+[class*="bazarr-Textarea-"].bazarr-Textarea-input[class*="bazarr-"] {
+  background: var(--transparency-dark-15);
+}
+
+textarea:focus,
+[class*="bazarr-Textarea-"].bazarr-Textarea-input[class*="bazarr-"]:focus,
+textarea:focus-within,
+[class*="bazarr-Textarea-"].bazarr-Textarea-input[class*="bazarr-"]:focus-within {
+  border-color: rgb(var(--accent-color)) !important;
+}
+
+/* Select */
+.bazarr-Select-wrapper[class*="bazarr-"] input,
+[class*="bazarr-MultiSelect-"].bazarr-MultiSelect-input[class*="bazarr-"] {
+  background-color: var(--transparency-dark-15);
+  color: var(--text);
+  border: 1px solid var(--transparency-light-10);
+}
+
+[class*="bazarr-MultiSelect-"].bazarr-MultiSelect-input[class*="bazarr-"]:focus,
+[class*="bazarr-MultiSelect-"].bazarr-MultiSelect-input[class*="bazarr-"]:focus-within {
+  border-color: rgb(var(--accent-color)) !important;
+}
+
+.bazarr-Select-wrapper[class*="bazarr-"] input:focus,
+.bazarr-Select-wrapper[class*="bazarr-"] input:focus-within {
+  outline: none;
+  border-color: rgb(var(--accent-color)) !important;
+}
+
+/* Dropdowns */
+.bazarr-Select-dropdown {
+  background: rgba(255, 0, 0, 0.283);
+}
+
+.bazarr-Paper-root.bazarr-Menu-body[class*="bazarr-"],
+.bazarr-Menu-dropdown[class*="bazarr-"] {
+  border: 1px solid var(--transparency-light-10);
+  background: var(--drop-down-menu-bg);
+}
+
+[class*="bazarr-"].bazarr-Menu-itemInner {
+  color: var(--text);
+}
+
+.bazarr-Menu-item[class*="bazarr-"]:disabled [class*="bazarr-"].bazarr-Menu-itemInner {
+  color: var(--text-muted) !important;
+}
+
+.bazarr-Menu-item.bazarr-Menu-itemHovered[class*="bazarr-"] {
+  background-color: var(--transparency-light-10);
+  color: var(--text-hover);
+}
+
+.bazarr-Menu-item[class*="bazarr-"]:hover {
+  color: var(--text-hover);
+  background-color: var(--transparency-light-10);
+}
+
+.bazarr-ScrollArea-root.bazarr-Paper-root.bazarr-Select-dropdown[class*="bazarr-"] {
+  background: var(--drop-down-menu-bg);
+  border: 1px solid var(--drop-down-menu-bg);
+}
+
+.bazarr-Select-item.bazarr-Select-selected[class*="bazarr-"] {
+  background: var(--transparency-light-10);
+}
+
+[class*="bazarr-"].bazarr-Select-item:hover {
+  background: var(--transparency-dark-15);
+}
+
+.bazarr-ScrollArea-root.bazarr-Paper-root.bazarr-Autocomplete-dropdown[class*="bazarr-"] {
+  background: var(--drop-down-menu-bg);
+  color: var(--text);
+  border: 1px solid var(--drop-down-menu-bg);
+}
+
+.bazarr-Autocomplete-item.bazarr-Autocomplete-hovered[class*="bazarr-"] {
+  background: var(--transparency-dark-15);
+}
+
+[class*="bazarr-"].bazarr-Autocomplete-item {
+  color: var(--text);
+}
+
+/* Modal */
+.bazarr-Paper-root.bazarr-Modal-modal[class*="bazarr-"] {
+  color: var(--text);
+  box-shadow:
+    rgb(0 0 0 / 5%) 0px 1px 3px,
+    rgb(0 0 0 / 5%) 0px 28px 23px -7px,
+    rgb(0 0 0 / 4%) 0px 12px 12px -7px;
+  background: var(--modal-bg-color);
+}
+
+.bazarr-Divider-root.bazarr-Divider-horizontal[class*="bazarr-"] {
+  border-top-color: var(--transparency-light-10);
+}
+
+.bazarr-ActionIcon-hover.bazarr-ActionIcon-root.bazarr-Modal-close[class*="bazarr-"]:hover {
+  background: var(--transparency-dark-15);
+}
+
+.bazarr-ActionIcon-hover.bazarr-ActionIcon-root.bazarr-Modal-close[class*="bazarr-"] {
+  color: var(--text);
+}
+
+.bazarr-ActionIcon-hover.bazarr-ActionIcon-root[class*="bazarr-"] {
+  color: var(--text);
+}
+
+/* Releases */
+.bazarr-Paper-root.bazarr-Card-root[class*="bazarr-"] {
+  background: var(--transparency-dark-15);
+}
+
+.bazarr-List-item[class*="bazarr-"] {
+  color: var(--text);
+}
+
+/* Alerts */
+.bazarr-Alert-root[class*="bazarr-"] {
+  background: var(--transparency-dark-15);
+}
+
+[class*="bazarr-"].bazarr-Alert-message {
+  color: var(--text);
+}
+
+[class*="bazarr-"].bazarr-Alert-label {
+  color: var(--text-hover);
+}
+
+/* Recharts */
+.recharts-default-tooltip {
+  background: var(--drop-down-menu-bg) !important;
+  border: transparent !important;
+}
+
+.recharts-rectangle.recharts-tooltip-cursor {
+  fill: var(--transparency-light-15) !important;
+}
+
+text {
+  stroke: none;
+  fill: var(--text-hover);
+  text-anchor: end;
+}
+
+line {
+  stroke: var(--text);
+  fill: none;
+}
+
+/* Notifications */
+.bazarr-Notification-root.bazarr-Notification-withIcon[class*="bazarr-"],
+.bazarr-Notification-root[class*="bazarr-"] {
+  background: var(--drop-down-menu-bg);
+  border: 1px solid var(--drop-down-menu-bg);
+}
+
+code,
+.bazarr-Code-root[class*="bazarr-"] {
+  background: rgb(var(--accent-color));
+  color: var(--label-text-color);
+}
+
+.bazarr-Code-root.bazarr-Code-block[class*="bazarr-"] {
+  background: var(--transparency-dark-15);
+  color: var(text);
+}
+
+/* Spinner */
+.bazarr-Notification-root.bazarr-Notification-withIcon[class*="bazarr-"] svg {
+  stroke: rgb(var(--accent-color));
+}
+
+/* Progress bar */
+[class*="bazarr-"].bazarr-Progress-bar[style="width: 100%;"] {
+  background: rgb(var(--accent-color));
+}
+
+[class*="bazarr-"].bazarr-Progress-bar[style="width: 100%;"]
+  .bazarr-Text-root.bazarr-Progress-label[class*="bazarr-"] {
+  color: var(--label-text-color);
+}
+
+/* Loader */
+.bazarr-LoadingOverlay-root[class*="bazarr-"] svg {
+  stroke: rgb(var(--accent-color));
+}
+
+/**
+ * Bazarr 1.4.4 and later expose Mantine component classes. The bazarr-* selectors above cover
+ * earlier versions.
+ */
+html[data-mantine-color-scheme] {
+  /* Resolve the palette's --button-color here before Mantine redefines it on individual buttons. */
+  --bazarr-button-background: var(--button-color);
+  --mantine-color-text: var(--text);
+  --mantine-color-dimmed: var(--text-muted);
+  --mantine-color-anchor: var(--link-color);
+  --mantine-color-placeholder: var(--text-muted);
+  --mantine-color-default: var(--transparency-dark-25);
+  --mantine-color-default-hover: var(--transparency-light-10);
+  --mantine-color-default-color: var(--text);
+  --mantine-color-default-border: var(--transparency-light-15);
+  --mantine-color-disabled: var(--transparency-light-10);
+  --mantine-color-disabled-color: var(--text-muted);
+  --mantine-color-disabled-border: var(--transparency-light-10);
+  --mantine-primary-color-filled: rgb(var(--accent-color));
+  --mantine-primary-color-filled-hover: var(--accent-color-hover);
+  --mantine-primary-color-light: rgba(var(--accent-color), 0.2);
+  --mantine-primary-color-light-hover: rgba(var(--accent-color), 0.3);
+  --mantine-primary-color-light-color: var(--text-hover);
+  --mantine-color-brand-filled: rgb(var(--accent-color));
+  --mantine-color-brand-filled-hover: var(--accent-color-hover);
+  --mantine-color-brand-light: rgba(var(--accent-color), 0.2);
+  --mantine-color-brand-light-hover: rgba(var(--accent-color), 0.3);
+  --mantine-color-brand-light-color: var(--text-hover);
+  --mantine-color-brand-text: var(--link-color);
+}
+
+/* The app marker outranks Bazarr’s native dark navigation for solid and gradient palettes. */
+html[data-swatcharr-app="bazarr"] .mantine-AppShell-header,
+html[data-swatcharr-app="bazarr"] .mantine-AppShell-navbar {
+  background: var(--main-bg-color);
+  border-color: var(--transparency-light-15);
+  color: var(--text);
+}
+
+.mantine-AppShell-main {
+  background: transparent;
+}
+
+.mantine-AppShell-navbar a[href] {
+  color: var(--text);
+  border-left: 2px solid transparent;
+}
+
+.mantine-AppShell-navbar a[href] > .mantine-Text-root {
+  color: inherit;
+}
+
+html[data-mantine-color-scheme] .mantine-AppShell-navbar a[href]:hover {
+  background: var(--transparency-light-10);
+  color: var(--text-hover);
+}
+
+html[data-mantine-color-scheme] .mantine-AppShell-navbar a[aria-current="page"] {
+  background: var(--transparency-dark-25);
+  border-left-color: rgb(var(--accent-color));
+  color: var(--text-hover);
+}
+
+/* Scope the Toolbox module selector to the main area because it has no public class. */
+.mantine-AppShell-main .mantine-Group-root[class*="_group_"] {
+  background: var(--transparency-dark-25);
+}
+
+.mantine-Divider-root {
+  --divider-color: var(--transparency-light-15);
+}
+
+.mantine-Input-input {
+  background: var(--transparency-dark-25);
+  color: var(--text);
+  border-color: var(--transparency-light-15);
+}
+
+.mantine-Input-input:focus,
+.mantine-Input-input:focus-within {
+  border-color: rgb(var(--accent-color));
+}
+
+.mantine-Input-input[data-error] {
+  border-color: var(--mantine-color-error);
+  color: var(--mantine-color-error);
+}
+
+.mantine-Input-input:disabled,
+.mantine-Input-input[data-disabled] {
+  background: var(--transparency-light-10);
+  color: var(--text-muted);
+}
+
+.mantine-Input-section,
+.mantine-ComboboxChevron-chevron {
+  color: var(--text-muted);
+}
+
+.mantine-NumberInput-control {
+  color: var(--text);
+  border-color: var(--transparency-light-15);
+}
+
+.mantine-NumberInput-control:hover,
+.mantine-CloseButton-root:hover {
+  background: var(--transparency-light-15);
+  color: var(--text-hover);
+}
+
+.mantine-Button-root:not(:disabled):not([data-disabled]):not([data-variant="danger"]):not(
+    [style*="--mantine-color-red-"]
+  ) {
+  background: var(--bazarr-button-background);
+  color: var(--button-text);
+  border-color: transparent;
+}
+
+.mantine-Button-root:not([data-variant="danger"]):not([style*="--mantine-color-red-"]):hover:not(
+    :disabled
+  ):not([data-disabled]) {
+  background: var(--button-color-hover);
+  color: var(--button-text-hover);
+}
+
+.mantine-Button-root:disabled,
+.mantine-Button-root[data-disabled] {
+  background: var(--transparency-light-10);
+  color: var(--text-muted);
+  border-color: transparent;
+}
+
+.mantine-Button-label,
+.mantine-Button-label .mantine-Text-root {
+  color: inherit !important;
+}
+
+/* Preserve inline status colors on action icons. */
+.mantine-ActionIcon-root {
+  background: transparent;
+  color: var(--text);
+}
+
+.mantine-ActionIcon-root:hover:not(:disabled):not([data-disabled]) {
+  background: var(--transparency-light-15);
+}
+
+.mantine-ActionIcon-root:disabled,
+.mantine-ActionIcon-root[data-disabled] {
+  color: var(--text-muted);
+  opacity: 0.5;
+}
+
+.mantine-Pagination-control {
+  background: var(--transparency-dark-25);
+  color: var(--text);
+  border-color: var(--transparency-light-15);
+}
+
+.mantine-Pagination-control:hover:not(:disabled):not([data-disabled]),
+.mantine-Pagination-control[data-active] {
+  background: var(--bazarr-button-background);
+  color: var(--button-text);
+}
+
+.mantine-Pagination-control:disabled,
+.mantine-Pagination-control[data-disabled] {
+  color: var(--text-muted);
+}
+
+.mantine-Checkbox-input,
+.mantine-Radio-radio,
+.mantine-Switch-track {
+  background: var(--transparency-dark-25);
+  border-color: var(--transparency-light-25);
+}
+
+.mantine-Checkbox-input:checked,
+.mantine-Radio-radio:checked,
+.mantine-Switch-input:checked + .mantine-Switch-track {
+  background: rgb(var(--accent-color));
+  border-color: rgb(var(--accent-color));
+}
+
+.mantine-Checkbox-icon,
+.mantine-Radio-icon {
+  color: var(--label-text-color);
+}
+
+.mantine-Switch-thumb {
+  background: var(--text-hover);
+  border-color: transparent;
+}
+
+.mantine-Checkbox-input:disabled,
+.mantine-Radio-radio:disabled,
+.mantine-Switch-input:disabled + .mantine-Switch-track {
+  opacity: 0.5;
+}
+
+.mantine-Popover-dropdown,
+.mantine-Menu-dropdown,
+.mantine-Tooltip-tooltip {
+  background: var(--drop-down-menu-bg);
+  border-color: var(--transparency-light-15);
+  color: var(--text);
+}
+
+.mantine-Menu-item {
+  color: var(--menu-item-color, var(--text));
+}
+
+.mantine-Combobox-option[data-combobox-selected],
+.mantine-Select-option[data-combobox-selected],
+.mantine-MultiSelect-option[data-combobox-selected],
+.mantine-Autocomplete-option[data-combobox-selected] {
+  background: var(--transparency-light-15);
+  color: var(--text-hover);
+}
+
+.mantine-Menu-divider {
+  border-color: var(--transparency-light-15);
+}
+
+.mantine-Modal-content,
+.mantine-Drawer-content {
+  background: var(--modal-bg-color);
+  color: var(--text);
+}
+
+.mantine-Modal-header,
+.mantine-Drawer-header {
+  background: var(--modal-header-color);
+  color: var(--text-hover);
+  border-bottom: 1px solid var(--transparency-light-10);
+}
+
+.mantine-Modal-title,
+.mantine-Drawer-title,
+.mantine-CloseButton-root {
+  color: var(--text-hover);
+}
+
+.mantine-Table-table {
+  --table-border-color: var(--transparency-light-10);
+  --table-striped-color: var(--transparency-dark-10);
+  --table-highlight-on-hover-color: var(--transparency-light-10);
+  color: var(--text);
+}
+
+.mantine-Table-th {
+  color: var(--text-hover);
+}
+
+.mantine-Paper-root:not(.mantine-Modal-content):not(.mantine-Drawer-content):not(
+    .mantine-Popover-dropdown
+  ):not(.mantine-Menu-dropdown) {
+  background: var(--transparency-dark-25);
+  color: var(--text);
+  border-color: var(--transparency-light-15);
+}
+
+.mantine-Card-root,
+.mantine-AppShell-main [class*="_card_"] {
+  background: var(--transparency-dark-25);
+  border-color: var(--transparency-light-15);
+}
+
+.mantine-AppShell-main [class*="_card_"]:hover {
+  border-color: rgb(var(--accent-color));
+}
+
+/* Keep warning, highlight and disabled subtitle badges distinguishable. */
+.mantine-Badge-root:not([data-variant]),
+.mantine-Badge-root[data-variant="brand"] {
+  background: rgba(var(--accent-color), 0.25);
+  color: var(--text-hover);
+}
+
+.mantine-Badge-label {
+  color: inherit !important;
+}
+
+.mantine-Pill-root,
+.mantine-Code-root {
+  background: var(--transparency-light-10);
+  color: var(--text);
+}
+
+.mantine-Notification-root {
+  background: var(--drop-down-menu-bg);
+  border-color: var(--transparency-light-15);
+}
+
+.mantine-Notification-title {
+  color: var(--text-hover);
+}
+
+.mantine-Notification-description {
+  color: var(--text);
+}
+
+.mantine-ScrollArea-thumb {
+  background: var(--transparency-light-25);
+}
+
+/* These dialogs place their action row at the end of the body stack. */
+.mantine-Modal-body > .mantine-Stack-root > .mantine-Group-root:last-child,
+.mantine-Modal-body > form > .mantine-Stack-root > .mantine-Group-root:last-child,
+.mantine-Modal-body > .mantine-Group-root:last-child {
+  background: var(--modal-footer-color);
+  padding: var(--mantine-spacing-md);
+  margin: 0 calc(-1 * var(--mantine-spacing-md)) calc(-1 * var(--mantine-spacing-md));
+}
+
+.mantine-Accordion-item {
+  border-color: var(--transparency-light-15);
+}
+
+.mantine-Accordion-control {
+  color: var(--text);
+}
+
+.mantine-Accordion-control:hover {
+  background: var(--transparency-light-10);
+}
+
+.mantine-Progress-root {
+  background: var(--transparency-light-15);
+}
+
+.mantine-Table-table a {
+  color: var(--text);
+}
+
+.mantine-Table-table a:hover {
+  color: var(--text-hover);
+  text-decoration: underline;
+}
+
+.mantine-Tabs-list::before {
+  border-color: var(--transparency-light-15);
+}
+
+.mantine-Tabs-tab {
+  color: var(--text);
+}
+
+.mantine-Tabs-tab:hover {
+  background: var(--transparency-light-10);
+}
+
+.mantine-Tabs-tab[data-active] {
+  border-color: rgb(var(--accent-color));
+  color: var(--text-hover);
+}
+
+.mantine-Slider-track::before {
+  background: var(--transparency-light-15);
+}
+
+.mantine-Slider-bar {
+  background: rgb(var(--accent-color));
+}
+
+.mantine-Slider-thumb {
+  border-color: rgb(var(--accent-color));
+}
+
+.mantine-Dropzone-root {
+  background: var(--transparency-dark-25);
+  color: var(--text);
+  border-color: var(--transparency-light-25);
+}
+
+.mantine-Dropzone-root:hover {
+  background: var(--transparency-light-10);
+}
+
+/* Mantine's display rules otherwise expose controls Bazarr marks hidden. */
+.mantine-UnstyledButton-root[hidden],
+.mantine-Badge-root[hidden] {
+  display: none;
+}
+
+.mantine-Menu-item:hover:not([data-disabled]) {
+  background: var(--transparency-light-15);
+  color: var(--menu-item-color, var(--text-hover));
+}
+
+/* Movie language badges use explicit Mantine colors rather than variants. */
+.mantine-Badge-root[style*="--badge-bg: var(--mantine-color-"]:not(
+    [style*="--mantine-color-brand-"]
+  ) {
+  background: var(--badge-bg);
+  color: var(--badge-color);
+}

@@ -12,6 +12,10 @@
     // Accept project names, dependencies, and intentional pirate vocabulary.
     //
     "cSpell.words": [
+        "dbaeumer",
+        "htmlvalidate",
+        "htmlvalidateignore",
+        "unspaced",
         "scrollfix",
         "Donath",
         "endmacro",
@@ -32,12 +36,27 @@
         "ensurepip",
         "metapackage",
         "tzdata",
+        "fchmod",
         "getuid",
         "getgid",
         "Themerr",
         "lizardbyte",
         "CREAT",
         "WRONLY",
+        "Baskervville",
+        "Swatcharr",
+        "haspopup",
+        "GilbN",
+        "Gilb",
+        "Servarr",
+        "Nord",
+        "Hotpink",
+        "Organizr",
+        "Overseerr",
+        "wordmark",
+        "wordmarks",
+        "EEXIST",
+        "ENOTEMPTY",
         "Finimalism",
         "Scyfin",
         "seafoam",
@@ -403,6 +422,13 @@
         "editor.insertSpaces": true,
         "editor.formatOnSave": false
     },
+    "[html]": {
+        "editor.defaultFormatter": "esbenp.prettier-vscode",
+        "editor.detectIndentation": false,
+        "editor.tabSize": 2,
+        "editor.insertSpaces": true,
+        "editor.formatOnSave": false
+    },
     "[javascript]": {
         "editor.defaultFormatter": "esbenp.prettier-vscode",
         "editor.detectIndentation": false,
@@ -488,6 +514,13 @@
     "prettier.requireConfig": true,
     "prettier.resolveGlobalModules": false,
     "prettier.useEditorConfig": true,
+
+    //
+    // Limit each web validator to the language covered by its repository rules.
+    //
+    "eslint.validate": ["javascript"],
+    "html-validate.validate": ["html"],
+    "stylelint.validate": ["css"],
 
     //
     // Keep TOML formatting at two spaces and validate Python package metadata

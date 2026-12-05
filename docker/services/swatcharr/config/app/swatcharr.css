@@ -1,0 +1,709 @@
+/*
+ * Copyright 2025-2026 Scott Gigawatt
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * swatcharr.css: Present the palette gallery using the selected theme.park colors.
+ */
+
+/* The default palette also covers the short interval before a saved theme loads. */
+:root {
+  color-scheme: dark;
+  font-family:
+    "Instrument Sans",
+    Inter,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  --chip-a: #1b2334;
+  --chip-b: #525e84;
+  --chip-c: #adc3ff;
+  --accent: rgb(var(--accent-color, 173, 195, 255));
+  --panel: color-mix(in srgb, var(--chip-a) 68%, #11151c);
+  --line: color-mix(in srgb, var(--chip-b) 36%, #4b535c);
+  --ink: color-mix(in srgb, var(--text, #e9edf6) 48%, white);
+  --muted: color-mix(in srgb, var(--chip-c) 24%, #b7bdc8);
+  color: var(--ink);
+  background: #141821;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--main-bg-color, #141821);
+  background-attachment: scroll;
+}
+
+/* Bright gradients need a little shade behind the lower headings on long galleries. */
+body::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  content: "";
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent, #0006);
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button,
+label,
+summary {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+summary {
+  cursor: pointer;
+}
+
+button:disabled,
+fieldset:disabled label {
+  cursor: default;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.width {
+  width: min(72rem, 100% - 4rem);
+  margin-inline: auto;
+}
+
+/* A translucent header retains the theme's background, including gradient palettes. */
+.masthead {
+  background: color-mix(in srgb, var(--panel) 86%, transparent);
+  border-bottom: 1px solid var(--line);
+}
+
+.masthead-inner,
+.brand,
+.active-status,
+.actions {
+  display: flex;
+  align-items: center;
+}
+
+.masthead-inner {
+  min-height: 4.2rem;
+  gap: 1rem;
+}
+
+.brand {
+  gap: 0.65rem;
+  font-size: 1.15rem;
+  letter-spacing: -0.035em;
+  font-weight: 750;
+}
+
+.brand-mark {
+  width: 1.25rem;
+  height: 1.35rem;
+  background: var(--accent);
+  clip-path: polygon(0 70%, 65% 0, 98% 0, 33% 70%, 100% 70%, 75% 100%, 0 100%);
+}
+
+/* Reserve a square in the header while preserving the proportions of each preset's artwork. */
+#preset-badge {
+  width: 3rem;
+  height: 3rem;
+  flex: none;
+  object-fit: contain;
+}
+
+.active-status {
+  margin-left: auto;
+  gap: 0.65rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.active-status strong,
+.preview-mode {
+  font-size: 0.78rem;
+  font-weight: 600;
+  border-radius: 2rem;
+  padding: 0.35rem 0.72rem;
+}
+
+.active-status strong {
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+
+/* Crop the wide gallery banner around its original lettering at header size. */
+#active-banner {
+  width: 9rem;
+  height: 2rem;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  border-radius: 0.45rem;
+}
+
+.preview-mode {
+  color: var(--muted);
+}
+
+main {
+  padding-block: clamp(2.1rem, 5vw, 4.15rem) 3.5rem;
+}
+
+/* Surface the page title and controls over a readable backing on brighter theme backgrounds. */
+h1,
+.intro {
+  width: fit-content;
+  text-shadow: 0 1px 4px #10131c99;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+h1 {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.6rem, 2vw, 1rem);
+  font-size: clamp(2.65rem, 5.2vw, 4rem);
+  line-height: 1;
+  font-weight: 650;
+  letter-spacing: -0.065em;
+}
+
+/* Scale the fan to the heading while preserving its proportions on small screens. */
+h1 img {
+  width: clamp(3.5rem, 7vw, 5rem);
+  height: auto;
+}
+
+.intro {
+  margin-block: 0.8rem clamp(1.8rem, 3.8vw, 3.05rem);
+  line-height: 1.55;
+  color: var(--ink);
+}
+
+/* Move the save controls ahead of optional add-ons in the narrow-screen reading order. */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(16rem, 1fr);
+  gap: 1.5rem clamp(1.2rem, 3.1vw, 2.7rem);
+  align-items: start;
+}
+
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+legend,
+.coverage summary {
+  font-size: 1.1rem;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+
+legend {
+  padding: 0;
+  margin-bottom: 0.85rem;
+}
+
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+/* Each radio keeps native keyboard behavior and draws focus around its entire swatch card. */
+.choice {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-width: 0;
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 0.8rem;
+}
+
+.select-theme {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.55rem 0.65rem 0.68rem;
+  cursor: pointer;
+}
+
+/* The official artwork opens a screenshot viewer. The swatch below selects the palette. */
+.theme-banner,
+.native-banner {
+  position: relative;
+  display: grid;
+  align-items: center;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.74rem 0.74rem 0 0;
+  overflow: hidden;
+}
+
+.theme-banner img {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  object-fit: cover;
+}
+
+.theme-banner::after {
+  content: "⤢";
+  position: absolute;
+  right: 0.3rem;
+  bottom: 0.2rem;
+  border-radius: 0.3rem;
+  padding: 0.03rem 0.24rem;
+  background: #10131ccf;
+  color: #fff;
+  font-size: 0.85rem;
+}
+
+.native-banner {
+  padding: 0 0.65rem;
+  color: var(--muted);
+  background: linear-gradient(100deg, var(--panel), var(--line));
+  font-size: 0.75rem;
+}
+
+.choice:hover,
+.extra:hover {
+  border-color: var(--muted);
+}
+
+.choice:has(:checked) {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.choice input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.choice:has(:focus-visible),
+button:focus-visible,
+summary:focus-visible,
+.extra:has(:focus-visible) {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.swatch {
+  display: flex;
+  height: 0.75rem;
+  border-radius: 0.4rem;
+  overflow: hidden;
+  outline: 1px solid #ffffff16;
+  outline-offset: -1px;
+}
+
+.swatch i {
+  flex: 1;
+}
+
+.swatch i:first-child {
+  flex: 1.7;
+}
+
+.choice-name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.3rem;
+  padding-inline: 0.1rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.choice:has(:checked) .choice-name::after {
+  content: "";
+  width: 0.42rem;
+  height: 0.22rem;
+  border: solid var(--accent);
+  border-width: 0 0 2px 2px;
+  transform: rotate(-45deg);
+}
+
+/* Derive the illustration and controls from the same palette the connected apps receive. */
+.summary {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  position: sticky;
+  top: 1rem;
+  overflow: hidden;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+}
+
+.poster {
+  position: relative;
+  isolation: isolate;
+  height: clamp(10rem, 16vw, 15rem);
+  overflow: hidden;
+  background: linear-gradient(128deg, var(--chip-a), var(--chip-b) 58%, var(--chip-c));
+  border-bottom: 1px solid var(--line);
+}
+
+/* Place a readable gallery action over the selected theme's actual Sonarr screenshot. */
+.selected-preview {
+  display: block;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: var(--panel);
+}
+
+.selected-preview img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+
+.selected-preview span {
+  position: absolute;
+  right: 0.6rem;
+  bottom: 0.6rem;
+  padding: 0.4rem 0.65rem;
+  border-radius: 0.5rem;
+  color: white;
+  background: #11151cee;
+  font-size: 0.77rem;
+  font-weight: 650;
+}
+
+.contours {
+  position: absolute;
+  inset: -70% -45% -110% -13%;
+  border-radius: 50%;
+  transform: rotate(-25deg);
+  background: repeating-radial-gradient(
+    ellipse at center,
+    transparent 0 6px,
+    color-mix(in srgb, var(--chip-c) 69%, transparent) 7px 8px,
+    transparent 9px 13px
+  );
+}
+
+.reflection {
+  inset: 8% -55% -170% 3%;
+  transform: rotate(25deg);
+  background: repeating-radial-gradient(
+    ellipse at center,
+    transparent 0 6px,
+    color-mix(in srgb, var(--chip-a) 72%, transparent) 7px 8px,
+    transparent 9px 13px
+  );
+}
+
+.summary-body {
+  padding: clamp(1rem, 2.2vw, 1.65rem);
+}
+
+.section-label,
+.hint,
+#status,
+#apps {
+  font-size: 0.87rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.summary h2 {
+  margin-top: 0.2rem;
+  font-size: clamp(1.65rem, 3vw, 2.85rem);
+  line-height: 1.1;
+  letter-spacing: -0.055em;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  flex-wrap: wrap;
+  gap: 0.6rem 0.8rem;
+  margin-top: 1.3rem;
+}
+
+.actions button {
+  min-height: 2.75rem;
+  border-radius: 0.55rem;
+  padding: 0.6rem 0.9rem;
+  font-size: 0.88rem;
+  font-weight: 650;
+}
+
+#apply {
+  background: color-mix(in srgb, var(--accent) 78%, white);
+  color: #12151a;
+  border: 1px solid transparent;
+}
+
+#apply:not(:disabled):hover {
+  background: color-mix(in srgb, var(--accent) 58%, white);
+}
+
+#apply:disabled {
+  color: var(--muted);
+  background: var(--panel);
+  border-color: var(--line);
+}
+
+#revert {
+  color: var(--ink);
+  border: 0;
+  background: transparent;
+}
+
+#revert:hover {
+  text-decoration: underline;
+}
+
+#status:not(:empty) {
+  margin-top: 0.9rem;
+}
+
+#status[data-error="true"] {
+  color: #ffd0bf;
+}
+
+/* Keep add-on controls subordinate to the primary theme choice. */
+.extras {
+  grid-column: 1;
+}
+
+.hint {
+  margin: -0.25rem 0 0.65rem;
+  color: var(--ink);
+}
+
+#addon-choices {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.extra {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 0.7rem;
+  align-items: start;
+  padding: 0.76rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 0.65rem;
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.extra input {
+  margin: 0.25rem 0 0;
+  accent-color: var(--accent);
+}
+
+.extra strong,
+.extra small {
+  display: block;
+}
+
+.extra strong {
+  font-size: 0.92rem;
+}
+
+.extra small {
+  margin-top: 0.18rem;
+  font-size: 0.81rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.coverage {
+  margin-top: 1.4rem;
+  width: fit-content;
+  max-width: 100%;
+  background: var(--panel);
+  border-radius: 0.65rem;
+  padding: 0.7rem 0.95rem;
+}
+
+.coverage summary {
+  font-size: 0.87rem;
+}
+
+#apps {
+  margin: 0.65rem 0 0;
+  padding-left: 1.3rem;
+  columns: 2;
+  column-gap: 2rem;
+}
+
+/* Keep the entire screenshot visible beside its controls in landscape and portrait browsers. */
+#viewer {
+  width: min(70rem, calc(100% - 2rem));
+  max-width: none;
+  max-height: calc(100% - 2rem);
+  overflow: auto;
+  padding: clamp(0.7rem, 2vw, 1.4rem);
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+  background: var(--panel);
+  color: var(--ink);
+}
+
+#viewer::backdrop {
+  background: #080a10d9;
+}
+
+.viewer-head,
+.viewer-foot,
+#viewer-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.viewer-head h2 {
+  font-size: clamp(1.1rem, 3vw, 1.65rem);
+}
+
+#viewer button {
+  min-height: 2.75rem;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--panel);
+  color: var(--ink);
+}
+
+.viewer-frame {
+  margin: 0.65rem 0;
+}
+
+#viewer-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 65vh;
+  object-fit: contain;
+  border-radius: 0.4rem;
+  background: #11151c;
+}
+
+#viewer-caption {
+  margin-top: 0.7rem;
+  font-weight: 600;
+}
+
+.viewer-foot small {
+  color: var(--muted);
+}
+
+@media (max-width: 800px) {
+  .width {
+    width: min(100% - 2rem, 42rem);
+  }
+
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .summary {
+    position: static;
+    grid-column: auto;
+    grid-row: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 0.65fr) minmax(0, 1fr);
+  }
+
+  /* Keep Apply available while browsing lower rows or changing add-ons on a phone. */
+  #picker[data-dirty="true"] {
+    padding-bottom: 4.5rem;
+  }
+
+  #picker[data-dirty="true"] .actions {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 1;
+    justify-content: center;
+    padding: 0.5rem 1rem max(0.5rem, env(safe-area-inset-bottom));
+    background: var(--panel);
+    border-top: 1px solid var(--line);
+  }
+
+  .poster {
+    height: 100%;
+    min-height: 8rem;
+    border: 0;
+  }
+
+  .selected-preview {
+    height: 100%;
+    aspect-ratio: auto;
+  }
+}
+
+@media (max-width: 460px) {
+  .width {
+    width: calc(100% - 1.6rem);
+  }
+
+  .masthead-inner {
+    gap: 0.35rem;
+  }
+
+  .preview-mode {
+    font-size: 0.68rem;
+    padding: 0.2rem;
+  }
+
+  .active-status {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.25rem;
+    font-size: 0.7rem;
+  }
+
+  #active-banner {
+    width: 6.9rem;
+    height: 1.6rem;
+  }
+
+  .active-status strong {
+    padding: 0.3rem 0.45rem;
+  }
+
+  .theme-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #apps {
+    columns: 1;
+  }
+}

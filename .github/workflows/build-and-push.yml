@@ -142,6 +142,18 @@ jobs:
         run: make test
 
       #
+      # Install the locked development tools used by the web pre-commit hooks.
+      #
+      - name: Set up Node.js for web checks
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Install web validation tools
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      #
       # Enforce the same Python lint, formatting, and repository checks after merges and before releases.
       #
       - name: "Scrub the Python Deck 🧽"

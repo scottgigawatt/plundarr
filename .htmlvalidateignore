@@ -1,0 +1,22 @@
+#
+# Copyright 2025-2026 Scott Gigawatt
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# .htmlvalidateignore: Exclude Jinja source and generated output from HTML validation.
+#
+
+#
+# MkDocs renders these two Jinja navigation partials in the strict documentation build.
+#
+/overrides/partials/nav-item.html
+/overrides/partials/tabs.html
+
+#
+# Generated deployments, documentation and local previews contain third-party markup.
+#
+/dist/
+/site/
+/.venv*/
+/generated_images/
+/node_modules/

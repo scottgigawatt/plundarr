@@ -1,0 +1,279 @@
+/*
+ * Copyright (c) 2019 GilbN
+ *
+ * SPDX-License-Identifier: MIT
+ *
+ * sonarr-base.css: Bundled theme.park layout for Sonarr v4.
+ */
+
+@import url("../shared/placeholders.css");
+@import url("../shared/transparent.css");
+@import url("../shared/servarr-base.css");
+
+:root {
+  --calendar-tv-unaired-premiere: 53 197 244;
+  --calendar-tv-downloading: 122 67 182;
+  --calendar-tv-unmonitored: 173 173 173;
+  --calendar-tv-unaired: 93 156 236;
+  --calendar-tv-missing: 240 80 80;
+  --calendar-tv-on-air: 255 165 0;
+  --calendar-tv-available: 39 194 76;
+}
+
+[class*="EpisodeTitleLink-link-"] {
+  color: var(--link-color) !important;
+}
+
+[class*="EpisodeTitleLink-link-"]:hover {
+  color: var(--link-color-hover) !important;
+}
+
+/* Calendar event details */
+[class*="EpisodeSummary-infoTitle-"],
+[class*="EpisodeDetailsModalContent-tab-"],
+[class*="DescriptionListItemTitle-title-"] {
+  color: var(--text-hover);
+}
+
+[class*="EpisodeDetailsModalContent-selectedTab-"] {
+  border-color: var(--accent-color-hover);
+  background: var(--transparency-dark-40);
+}
+
+[class*="SeriesSearchInput-sectionTitle-"] {
+  color: var(--text-hover);
+}
+
+[class*="SeriesSearchInput-containerOpen-"] [class*="SeriesSearchInput-seriesContainer-"] {
+  border: none !important;
+  background: var(--modal-bg-color);
+  background-repeat: repeat, no-repeat;
+  background-attachment: fixed, fixed;
+  background-position:
+    center center,
+    center center;
+  background-size: auto, cover;
+  -webkit-background-size: auto, cover;
+  -moz-background-size: auto, cover;
+  -o-background-size: auto, cover;
+  color: var(--text-hover) !important;
+  box-shadow: 0 0 10px 1px transparent !important;
+}
+
+[class*="SeriesSearchInput-highlighted-"] {
+  background: var(--transparency-dark-10);
+}
+
+/* Series page */
+[class*="SeriesIndexPoster-controls-"] {
+  background-color: rgb(var(--accent-color)) !important;
+}
+
+/* Series table view */
+[class*="SeriesIndexTable-row-"]:hover {
+  background-color: var(--transparency-light-10);
+}
+
+/* Overview page */
+[class*="SeriesIndexOverviews-container-"],
+[class*="SeriesIndexOverviews-container-"]:hover {
+  background-color: transparent !important;
+}
+
+[clas*="SeriesIndexOverview-container-"]:hover [class*="SeriesIndexOverview-content-"] {
+  background-color: transparent;
+}
+
+[class*="SeriesIndexOverview-content-"]:hover {
+  background: var(--transparency-dark-10) !important;
+}
+
+[class*="SeriesIndexOverview-link-"]:hover {
+  text-decoration: none;
+}
+
+/* Show page */
+[class*="SeriesDetailsSeason-season-"],
+[class*="SeriesDetailsSeason-collapseButtonContainer-"] {
+  border: none !important;
+  background: var(--transparency-dark-25) !important;
+}
+
+[class*="SeriesDetailsSeason-episodes-"] {
+  border-top: 1px solid rgb(255 255 255 / 50%);
+}
+
+[class*="SeriesDetailsSeason-actionButton-"],
+[class*="SeriesDetailsSeason-collapseButtonIcon-"] {
+  color: var(--text) !important;
+}
+
+[class*="SeriesDetailsSeason-actionButton-"]:hover,
+[class*="SeriesDetailsSeason-collapseButtonIcon-"]:hover {
+  color: var(--text-hover) !important;
+}
+
+[class*="SeriesDetailsSeason-sizeOnDisk-"] {
+  color: var(--text-muted);
+}
+
+[class*="SeriesDetails-contentContainer-"] {
+  color: var(--text);
+}
+
+[class*="SeriesDetailsSeason-seasonNumber-"] {
+  color: var(--text-hover);
+}
+
+[class*="SeriesDetailsSeason-collapseButtonContainer-"] {
+  border: none !important;
+  background: var(--transparency-dark-25) !important;
+}
+
+[class*="EpisodeTitleLink-link-"]:hover {
+  color: var(--link-color-hover);
+}
+
+[class*="SeriesIndexPoster-action-"] .fa-search:hover {
+  background-color: transparent;
+  color: var(--label-text-color) !important;
+}
+
+[class*="SeriesDetailsSeason-left-"] [class*="IconButton-button-"]:hover,
+[class*="SeriesDetails-seriesNavigationButton-"]:hover,
+[class*="SeriesDetails-monitorToggleButton-"]:hover {
+  color: var(--text-hover);
+}
+
+/* Posters */
+[class*="SeriesIndexPoster-title-"],
+[class*="SeriesIndexPoster-nextAiring-"],
+[class*="SeriesIndexPosterInfo-info-"] {
+  background: var(--transparency-light-10);
+  color: var(--text-hover);
+}
+
+/* Search bar */
+[class*="AddNewSeries-searchIconContainer-"] {
+  border: none;
+  background: var(--transparency-light-10);
+  color: var(--text-hover);
+}
+
+[class*="SeriesSearchInput-container-"] [class*="Input-input-"] {
+  background: transparent;
+  border-bottom: solid 1px var(--text);
+}
+
+[class*="SeriesSearchInput-container-"] [class*="Input-input-"]:focus {
+  border-bottom: none;
+  background: transparent;
+}
+
+[class*="SeriesSearchResult-alternateTitle-"] {
+  color: var(--text-hover);
+  font-size: 12px;
+}
+
+/* Search results */
+[class*="AddNewSeriesSearchResult-underlay-"] {
+  background-color: transparent !important;
+}
+
+[class*="AddNewSeriesSearchResult-underlay-"]:hover {
+  background: var(--transparency-dark-10) !important;
+}
+
+[class*="AddNewSeriesSearchResult-year-"] {
+  color: var(--text-hover);
+}
+
+[class*="RootFolderSelectInputSelectedValue-seriesFolder-"] {
+  color: var(--text-hover);
+}
+
+[class*="RootFolderSelectInputOption-seriesFolder-"] {
+  color: var(--text-muted);
+}
+
+/* Dropdown menus and buttons */
+[class*="ImportSeriesSelectSeries-button-"] {
+  border: none !important;
+  background: var(--transparency-dark-25) !important;
+}
+
+[class*="ImportSeriesSearchResult-series-"]:hover {
+  background: var(--transparency-light-10);
+}
+
+[class*="ImportSeriesSelectSeries-content-"],
+[class*="ImportSeriesSelectSeries-searchIconContainer-"] {
+  border: none;
+  background: var(--modal-bg-color);
+  background-repeat: repeat, no-repeat;
+  background-attachment: fixed, fixed;
+  background-position:
+    center center,
+    center center;
+  background-size: auto, cover;
+  -webkit-background-size: auto, cover;
+  -moz-background-size: auto, cover;
+  -o-background-size: auto, cover;
+  color: var(--text-hover);
+}
+
+[class*="ImportSeriesTitle-year-"] {
+  color: var(--text-muted);
+}
+
+/* Season pass */
+[class*="SeasonPassSeason-season-"] {
+  border: none;
+  background: var(--transparency-dark-25) !important;
+}
+
+[class*="SeasonPassSeason-allEpisodes-"] {
+  background-color: #5cb85c;
+}
+
+/* Calendar */
+[class*="CircularProgressBar-circularProgressBarContainer-"] svg circle {
+  stroke: #fff;
+}
+
+[class*="CalendarEvent-seriesTitle-"],
+[class*="CalendarEvent-episodeInfo-"],
+[class*="CalendarEvent-airTime-"] {
+  color: #fff !important;
+}
+
+[class*="CalendarEventGroup-seriesTitle-"] {
+  color: #fff !important;
+}
+
+[class*="CalendarEventGroup-airTime-"] {
+  color: #eee;
+}
+
+[class*="CalendarEventGroup-episodeInfo-"] {
+  color: #eee;
+}
+
+/* Queue page */
+
+/* Manual import */
+[class*="SelectEpisodeModalContent-path-"] {
+  color: var(--text);
+}
+
+/* Scene information */
+[class*="ReleaseSceneIndicator-levelNone-"] {
+  border-color: var(--text);
+  color: var(--text);
+  opacity: 1;
+}
+
+[class*="ReleaseSceneIndicator-levelMapped-"] {
+  border-color: var(--text);
+  color: var(--text);
+}

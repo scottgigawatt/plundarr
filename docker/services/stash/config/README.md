@@ -13,3 +13,9 @@ Create a database backup through Stash’s Backup task, then stop Stash before a
 `make backup PRESET=YOUR-PRESET` archives the selected project's `config/` tree, excluding `.env` and external bind sources. Stopping Stash does not make other applications' databases consistent. Verify the archive and retain an off-host copy before treating it as recoverable.
 
 `make down` and `make remove-stack` preserve these bind-mounted files. `make delete-config` is destructive and deletes Stash state stored beneath the selected config tree. Do not use it to remove the service. Follow the [Stash backup and recovery procedure](https://scottgigawatt.github.io/plundarr/project-guides/stash/#back-up-and-recover) for a complete recovery set and restore checks.
+
+## Follow the stack palette
+
+Selecting Stash with Swatcharr adds a local **Swatcharr** UI plugin to the standard `/config/plugins` directory. Recreate the Stash container to pick up the mounts. Apply a palette in Swatcharr and reload Stash. The plugin supplies its CSS alongside your existing plugins and Custom CSS.
+
+If the palette is missing, check **Settings → Plugins** for **Swatcharr** and reload plugins. If you moved the plugin directory, update the Swatcharr mount destinations in your deployment to use that directory. Choose **App default** to return to the colors supplied by Stash and your other customizations.

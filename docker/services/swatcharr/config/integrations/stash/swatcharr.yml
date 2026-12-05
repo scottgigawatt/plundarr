@@ -1,0 +1,21 @@
+#
+# Copyright 2025-2026 Scott Gigawatt
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# swatcharr.yml: Register the stack palette as a Stash UI plugin.
+#
+
+name: Swatcharr
+description: Apply the palette selected for this Plundarr stack.
+
+#
+# Expose the CSS directories used by the browser loader without publishing the Stash configuration.
+#
+ui:
+  javascript:
+    - assets/load-theme.js
+  assets:
+    /assets: assets
+    /shared: shared
+    /state: state

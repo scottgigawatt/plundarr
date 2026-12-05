@@ -1,0 +1,129 @@
+/*
+ * Copyright (c) 2019 GilbN
+ *
+ * SPDX-License-Identifier: MIT
+ *
+ * calendar.css: Apply theme.park calendar colors to Radarr, Lidarr, and Whisparr.
+ */
+
+@scope (html[data-swatcharr-app="radarr"]) {
+  [class*="CalendarEvent-event-"] {
+    background: rgb(var(--calendar-unmonitored) / 0.4);
+  }
+
+  [class*="CalendarEvent-downloaded-"] {
+    background: rgb(var(--calendar-available) / 0.4) !important;
+  }
+
+  [class*="CalendarEvent-missing-"],
+  [class*="CalendarEvent-missingMonitored"] {
+    background-color: rgb(var(--calendar-missing) / 0.4);
+  }
+
+  [class*="CalendarEvent-missingUnmonitored-"] {
+    background: rgb(var(--calendar-missing-unmonitored) / 0.4) !important;
+  }
+
+  [class*="CalendarEvent-unreleased-"],
+  [class*="CalendarEvent-continuing-"] {
+    background: rgb(var(--calendar-unaired) / 0.4) !important;
+  }
+
+  [class*="CalendarEvent-unmonitored-"] {
+    background: rgb(var(--calendar-unmonitored) / 0.4) !important;
+  }
+
+  [class*="CalendarEvent-downloading-"],
+  [class*="CalendarEvent-queue-"] {
+    background: rgb(var(--calendar-downloading) / 0.4) !important;
+  }
+}
+
+@scope (html[data-swatcharr-app="lidarr"]) {
+  [class*="CalendarEvent-downloaded-"] {
+    background: rgb(var(--calendar-downloaded) / 0.4) !important;
+  }
+
+  [class*="CalendarEvent-downloading-"] {
+    background: rgb(var(--calendar-downloading) / 0.4) !important;
+  }
+
+  [class*="CalendarEvent-unmonitored-"] {
+    background: rgb(var(--calendar-unmonitored) / 0.4) !important;
+  }
+
+  [class*="CalendarEvent-missing-"] {
+    background: rgb(var(--calendar-missing) / 0.4) !important;
+  }
+
+  [class*="CalendarEvent-unreleased-"] {
+    background: rgb(var(--calendar-unreleased) / 0.4) !important;
+  }
+}
+
+@scope (html[data-swatcharr-app="whisparr"]) {
+  /* Set the colors on the root of this scope so calendar events inherit them. */
+  :scope {
+    --calendar-in-cinemas: 53 197 244;
+    --calendar-downloading: 122 67 182;
+    --calendar-unmonitored: 173 173 173;
+    --calendar-unaired: 93 156 236;
+    --calendar-missing: 240 80 80;
+    --calendar-missing-unmonitored: 255 165 0;
+    --calendar-available: 39 194 76;
+  }
+
+  /* Apply the fallback first so monitored events can override it with their release status. */
+  [class*="CalendarEvent-event-"] {
+    background: rgb(var(--calendar-unmonitored) / 0.4);
+  }
+
+  [class*="CalendarEvent-downloaded-"] {
+    background: rgb(var(--calendar-available) / 0.4) !important;
+  }
+
+  [class*="CalendarEvent-missing-"],
+  [class*="CalendarEvent-missingMonitored"] {
+    background-color: rgb(var(--calendar-missing) / 0.4);
+  }
+
+  [class*="CalendarEvent-missingUnmonitored-"] {
+    background: rgb(var(--calendar-missing-unmonitored) / 0.4) !important;
+  }
+
+  [class*="CalendarEvent-unreleased-"],
+  [class*="CalendarEvent-continuing-"] {
+    background: rgb(var(--calendar-unaired) / 0.4) !important;
+  }
+
+  [class*="CalendarEvent-unmonitored-"] {
+    background: rgb(var(--calendar-unmonitored) / 0.4) !important;
+  }
+
+  [class*="CalendarEvent-downloading-"],
+  [class*="CalendarEvent-queue-"] {
+    background: rgb(var(--calendar-downloading) / 0.4) !important;
+  }
+
+  /* Preserve the stripe pattern for color-impaired mode. */
+  [class*="CalendarEvent-missing-"].colorImpaired,
+  [class*="CalendarEvent-missingMonitored-"].colorImpaired {
+    background: repeating-linear-gradient(
+      90deg,
+      rgb(var(--calendar-missing) / 0.2),
+      rgb(var(--calendar-missing) / 0.2) 5px,
+      rgb(var(--calendar-missing) / 0.4) 5px,
+      rgb(var(--calendar-missing) / 0.4) 10px
+    ) !important;
+  }
+
+  [class*="CalendarEvent-missingUnmonitored-"].colorImpaired {
+    background: repeating-linear-gradient(
+      90deg,
+      rgb(var(--calendar-missing-unmonitored) / 0.2),
+      rgb(var(--calendar-missing-unmonitored) / 0.2) 5px,
+      rgb(var(--calendar-missing-unmonitored) / 0.4) 5px,
+      rgb(var(--calendar-missing-unmonitored) / 0.4) 10px
+    ) !important;
+  }
+}

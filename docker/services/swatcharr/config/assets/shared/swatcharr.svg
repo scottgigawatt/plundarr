@@ -1,0 +1,108 @@
+<!--
+  Copyright 2025-2026 Scott Gigawatt
+
+  SPDX-License-Identifier: Apache-2.0
+
+  swatcharr.svg: Fan out the eleven gallery palettes around a shared pivot.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="8 5 208 114" role="img" aria-label="Swatcharr palette fan">
+  <title>Swatcharr palette fan</title>
+  <defs>
+    <path id="edge" d="M105 9 H119 Q124 9 124 14 L120 106 Q120 115 112 115 Q104 115 104 106 L100 14 Q100 9 105 9 Z"/>
+    <clipPath id="card"><use href="#edge"/></clipPath>
+  </defs>
+
+  <!--
+    Colors run from the base at the hinge to the accent at each tip.
+  -->
+  <g id="aquamarine" transform="rotate(-75 112 107)">
+    <g clip-path="url(#card)">
+      <rect x="100" y="9" width="24" height="107" fill="#0b3161"/>
+      <rect x="100" y="9" width="24" height="58" fill="#47918a"/>
+      <rect x="100" y="9" width="24" height="27" fill="#12afa0"/>
+    </g>
+    <use href="#edge" fill="none" stroke="#161922" stroke-width="1.4"/>
+  </g>
+  <g id="dark" transform="rotate(-60 112 107)">
+    <g clip-path="url(#card)">
+      <rect x="100" y="9" width="24" height="107" fill="#141414"/>
+      <rect x="100" y="9" width="24" height="58" fill="#3a3a3a"/>
+      <rect x="100" y="9" width="24" height="27" fill="#dddddd"/>
+    </g>
+    <use href="#edge" fill="none" stroke="#161922" stroke-width="1.4"/>
+  </g>
+  <g id="dracula" transform="rotate(-45 112 107)">
+    <g clip-path="url(#card)">
+      <rect x="100" y="9" width="24" height="107" fill="#282a36"/>
+      <rect x="100" y="9" width="24" height="58" fill="#44475a"/>
+      <rect x="100" y="9" width="24" height="27" fill="#50fa7b"/>
+    </g>
+    <use href="#edge" fill="none" stroke="#161922" stroke-width="1.4"/>
+  </g>
+  <g id="hotline" transform="rotate(-30 112 107)">
+    <g clip-path="url(#card)">
+      <rect x="100" y="9" width="24" height="107" fill="#155fa5"/>
+      <rect x="100" y="9" width="24" height="58" fill="#ad5eaa"/>
+      <rect x="100" y="9" width="24" height="27" fill="#f765b8"/>
+    </g>
+    <use href="#edge" fill="none" stroke="#161922" stroke-width="1.4"/>
+  </g>
+  <g id="hotpink" transform="rotate(-15 112 107)">
+    <g clip-path="url(#card)">
+      <rect x="100" y="9" width="24" height="107" fill="#004249"/>
+      <rect x="100" y="9" width="24" height="58" fill="#204c80"/>
+      <rect x="100" y="9" width="24" height="27" fill="#fb3f62"/>
+    </g>
+    <use href="#edge" fill="none" stroke="#161922" stroke-width="1.4"/>
+  </g>
+  <g id="maroon" transform="rotate(0 112 107)">
+    <g clip-path="url(#card)">
+      <rect x="100" y="9" width="24" height="107" fill="#220a25"/>
+      <rect x="100" y="9" width="24" height="58" fill="#4c1533"/>
+      <rect x="100" y="9" width="24" height="27" fill="#d28c99"/>
+    </g>
+    <use href="#edge" fill="none" stroke="#161922" stroke-width="1.4"/>
+  </g>
+  <g id="nord" transform="rotate(15 112 107)">
+    <g clip-path="url(#card)">
+      <rect x="100" y="9" width="24" height="107" fill="#2e3440"/>
+      <rect x="100" y="9" width="24" height="58" fill="#434c5e"/>
+      <rect x="100" y="9" width="24" height="27" fill="#79b8ca"/>
+    </g>
+    <use href="#edge" fill="none" stroke="#161922" stroke-width="1.4"/>
+  </g>
+  <g id="organizr" transform="rotate(30 112 107)">
+    <g clip-path="url(#card)">
+      <rect x="100" y="9" width="24" height="107" fill="#1f1f1f"/>
+      <rect x="100" y="9" width="24" height="58" fill="#333333"/>
+      <rect x="100" y="9" width="24" height="27" fill="#2cabe3"/>
+    </g>
+    <use href="#edge" fill="none" stroke="#161922" stroke-width="1.4"/>
+  </g>
+  <g id="overseerr" transform="rotate(45 112 107)">
+    <g clip-path="url(#card)">
+      <rect x="100" y="9" width="24" height="107" fill="#111827"/>
+      <rect x="100" y="9" width="24" height="58" fill="#1f2937"/>
+      <rect x="100" y="9" width="24" height="27" fill="#a78bfa"/>
+    </g>
+    <use href="#edge" fill="none" stroke="#161922" stroke-width="1.4"/>
+  </g>
+  <g id="plex" transform="rotate(60 112 107)">
+    <g clip-path="url(#card)">
+      <rect x="100" y="9" width="24" height="107" fill="#25272b"/>
+      <rect x="100" y="9" width="24" height="58" fill="#424353"/>
+      <rect x="100" y="9" width="24" height="27" fill="#e5a00d"/>
+    </g>
+    <use href="#edge" fill="none" stroke="#161922" stroke-width="1.4"/>
+  </g>
+  <g id="space-gray" transform="rotate(75 112 107)">
+    <g clip-path="url(#card)">
+      <rect x="100" y="9" width="24" height="107" fill="#253237"/>
+      <rect x="100" y="9" width="24" height="58" fill="#576c75"/>
+      <rect x="100" y="9" width="24" height="27" fill="#9cb4bf"/>
+    </g>
+    <use href="#edge" fill="none" stroke="#161922" stroke-width="1.4"/>
+  </g>
+
+  <circle cx="112" cy="107" r="3" fill="#b6bfca" stroke="#343946" stroke-width="1.4"/>
+</svg>

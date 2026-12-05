@@ -1,0 +1,4 @@
+    - Swatcharr:
+        icon: /images/swatcharr/shared/swatcharr.svg
+        href: {{HOMEPAGE_VAR_SWATCHARR_HREF}}
+        description: Web app themes and add-ons

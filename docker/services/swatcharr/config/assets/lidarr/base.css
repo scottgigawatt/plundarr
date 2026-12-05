@@ -1,0 +1,298 @@
+/*
+ * Copyright (c) 2019 GilbN
+ *
+ * SPDX-License-Identifier: MIT
+ *
+ * base.css: Bundled theme.park layout for Lidarr.
+ */
+
+@import url("../shared/placeholders.css");
+@import url("../shared/transparent.css");
+@import url("../shared/servarr-base.css");
+
+:root {
+  --calendar-downloaded: 39 194 76;
+  --calendar-downloading: 122 67 182;
+  --calendar-unmonitored: 173 173 173;
+  --calendar-missing: 240 80 80;
+  --calendar-unreleased: 93 156 236;
+}
+
+/* Lidarr controls */
+[class*="ArtistSearchInput-sectionTitle-"] {
+  color: var(--text-hover);
+}
+
+[class*="ArtistSearchInput-containerOpen-"] [class*="ArtistSearchInput-artistContainer-"] {
+  border: none !important;
+  background: var(--modal-bg-color);
+  background-repeat: repeat, no-repeat;
+  background-attachment: fixed, fixed;
+  background-position:
+    center center,
+    center center;
+  background-size: auto, cover;
+  -webkit-background-size: auto, cover;
+  -moz-background-size: auto, cover;
+  -o-background-size: auto, cover;
+  color: var(--text-hover) !important;
+  box-shadow: 0 0 10px 1px transparent !important;
+}
+
+[class*="ArtistSearchInput-highlighted-"] {
+  background: var(--transparency-dark-10);
+}
+
+/* Library page */
+[class*="ArtistIndexPoster-controls-"] {
+  background-color: rgb(var(--accent-color)) !important;
+}
+
+[class*="ArtistIndexPoster-title-"],
+[class*="ArtistIndexBanner-title-"] {
+  background: var(--transparency-light-10);
+  color: var(--text-hover);
+}
+
+/* Overview page */
+[class*="ArtistIndexOverview-container-"],
+[class*="ArtistIndexOverview-container-"]:hover {
+  background-color: transparent !important;
+}
+
+[class*="ArtistIndexOverview-container-"]:hover [class*="ArtistIndexOverview-content-"] {
+  background-color: transparent;
+}
+
+[class*="ArtistIndexOverview-content-"]:hover {
+  background: var(--transparency-dark-10) !important;
+}
+
+[class*="ArtistIndexOverview-link-"]:hover {
+  text-decoration: none;
+}
+
+/* Artist page */
+[class*="ArtistDetailsSeason-albumType-"],
+[class*="ArtistDetailsSeason-collapseButtonContainer-"] {
+  border: none !important;
+  background: var(--transparency-dark-25) !important;
+}
+
+[class*="ArtistDetailsSeason-header-"],
+[class*="ArtistDetailsSeason-albumCount-"],
+[class*="ArtistDetails-metadataMessage-"],
+[class*="ArtistDetailsSeason-albumCount-"] {
+  color: var(--text-hover);
+}
+
+[class*="ArtistDetailsSeason-albums-"] {
+  border-top: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+/* Artist album page */
+[class*="AlbumDetailsMedium-mediumNumber-"] {
+  color: var(--text-hover);
+}
+
+[class*="AlbumDetailsMedium-medium-"] {
+  border: none;
+  background: var(--transparency-dark-25);
+}
+
+[class*="ExtraFileTable-container-"] {
+  border: 1px solid transparent;
+  background: var(--transparency-dark-25);
+}
+
+[class*="AlbumDetails-selectedTab-"] {
+  border-bottom: 4px solid rgb(var(--accent-color));
+}
+
+[class*="AlbumDetailsMedium-collapseButtonContainer-"] {
+  border: none;
+  background: var(--transparency-dark-25);
+}
+
+[class*="ArtistIndexProgressBar-progress-"] {
+  background: var(--transparency-dark-10);
+}
+
+[class*="ArtistIndexBanner-title-"],
+[class*="ArtistIndexBannerInfo-info-"] {
+  background: var(--transparency-dark-25);
+  color: var(--text-hover);
+}
+
+/* Posters */
+[class*="ArtistIndexPoster-title-"],
+[class*="ArtistIndexPosterInfo-info-"] {
+  background: var(--transparency-light-10);
+  color: var(--text-hover);
+}
+
+/* Search bar */
+[class*="AddNewArtist-searchIconContainer-"],
+[class*="AddNewItem-searchIconContainer-"] {
+  border: none;
+  background: var(--transparency-light-10);
+  color: var(--text-hover);
+}
+
+[class*="ArtistSearchInput-container-"] [class*="Input-input-"] {
+  background: transparent;
+  border-bottom: solid 1px var(--text);
+}
+
+[class*="ArtistSearchInput-container-"] [class*="Input-input-"]:focus {
+  border-bottom: none;
+  background: transparent;
+}
+
+[class*="ArtistSearchResult-alternateTitle-"] {
+  color: var(--text-hover);
+  font-size: 12px;
+}
+
+/* Search results */
+[class*="AddNewArtistSearchResult-year-"] {
+  color: var(--text-hover);
+}
+
+[class*="AddNewArtistSearchResult-searchResult-"],
+[class*="AddNewArtistSearchResult-underlay-"],
+[class*="AddNewAlbumSearchResult-underlay-"] {
+  background-color: transparent;
+}
+
+[class*="AddNewArtistSearchResult-searchResult-"]:hover,
+[class*="AddNewArtistSearchResult-underlay-"]:hover,
+[class*="AddNewAlbumSearchResult-underlay-"]:hover {
+  background: var(--transparency-dark-10);
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Import artist */
+[class*="ImportArtistSelectArtist-content-"],
+[class*="ImportArtistSelectArtist-searchIconContainer-"] {
+  background: var(--modal-bg-color);
+  background-repeat: repeat, no-repeat;
+  background-attachment: fixed, fixed;
+  background-position:
+    center center,
+    center center;
+  background-size: auto, cover;
+  -webkit-background-size: auto, cover;
+  -moz-background-size: auto, cover;
+  -o-background-size: auto, cover;
+  color: var(--text-hover);
+  border: 1px solid transparent;
+}
+
+[class*="ImportArtistName-disambiguation-"] {
+  color: var(--text-muted);
+}
+
+[class*="ImportArtistSearchResult-artist-"]:hover {
+  background: var(--transparency-light-10);
+}
+
+/* Import */
+
+/* Text color */
+[class*="ImportArtistSelectFolder-header-"] {
+  color: var(--text-hover);
+}
+
+[class*="ExpandingFileDetails-fileDetails-"] {
+  border: 1px solid rgb(255 255 255 / 0.1);
+  background: var(--transparency-light-10);
+}
+
+/* Import new artist */
+
+/* Dropdown menus and buttons */
+[class*="ImportArtistSelectArtist-button-"] {
+  border: none;
+  background: var(--transparency-dark-25) !important;
+  color: var(--text-hover);
+}
+
+/* Calendar */
+[class*="CalendarEvent-event-"] > div > div > a {
+  color: var(--transparency-light-95) !important;
+}
+
+/* Color-impaired mode */
+[class*="CalendarEvent-unmonitored-"].colorImpaired {
+  background: repeating-linear-gradient(
+    90deg,
+    rgb(var(--calendar-unmonitored) / 0.2),
+    rgb(var(--calendar-unmonitored) / 0.2) 5px,
+    rgb(var(--calendar-unmonitored) / 0.4) 5px,
+    rgb(var(--calendar-unmonitored) / 0.4) 10px
+  ) !important;
+}
+
+[class*="CalendarEvent-missing-"].colorImpaired {
+  background: repeating-linear-gradient(
+    90deg,
+    rgb(var(--calendar-missing) / 0.2),
+    rgb(var(--calendar-missing) / 0.2) 5px,
+    rgb(var(--calendar-missing) / 0.4) 5px,
+    rgb(var(--calendar-missing) / 0.4) 10px
+  ) !important;
+}
+
+[class*="CalendarEvent-unreleased-"].colorImpaired {
+  background: repeating-linear-gradient(
+    90deg,
+    rgb(var(--calendar-unreleased) / 0.2),
+    rgb(var(--calendar-unreleased) / 0.2) 5px,
+    rgb(var(--calendar-unreleased) / 0.4) 5px,
+    rgb(var(--calendar-unreleased) / 0.4) 10px
+  ) !important;
+}
+
+[class*="ArtistIndexHeader-sortName-"]:hover,
+[class*="ArtistIndexHeader-artistType-"]:hover,
+[class*="ArtistIndexHeader-trackCount-"]:hover,
+[class*="ArtistIndexHeader-qualityProfileId-"]:hover,
+[class*="ArtistIndexHeader-languageProfileId-"]:hover,
+[class*="ArtistIndexHeader-metadataProfileId-"]:hover,
+[class*="ArtistIndexHeader-nextAlbum-"]:hover,
+[class*="ArtistIndexHeader-lastAlbum-"]:hover,
+[class*="ArtistIndexHeader-added-"]:hover,
+[class*="ArtistIndexHeader-genres-"]:hover,
+[class*="ArtistIndexHeader-albumCount-"]:hover,
+[class*="ArtistIndexHeader-trackProgress-"]:hover,
+[class*="ArtistIndexHeader-latestAlbum-"]:hover,
+[class*="ArtistIndexHeader-actions-"]:hover {
+  background: var(--transparency-dark-25);
+  color: var(--text-hover);
+}
+
+/* Rating border */
+[class*="ArtistIndexRow-ratings-"] {
+  border-top: 1px solid var(--text) !important;
+}
+
+/* Album studio */
+[class*="AlbumStudioAlbum-albumType-"],
+[class*="AlbumStudioAlbum-album-"],
+[class*="AlbumStudioAlbum-tracks-"] {
+  border: none;
+  background: var(--transparency-dark-25);
+  color: var(--text-hover);
+}
+
+[class*="AlbumStudioAlbum-missingWanted-"] {
+  background-color: #f05050;
+  color: #fff;
+}
+
+[class*="AlbumStudioAlbum-allTracks-"] {
+  background-color: #0b8750;
+  color: #fff;
+}

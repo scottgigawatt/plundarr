@@ -30,7 +30,8 @@ html[data-theme="dark"] {
 
 /* Glass has an opaque fallback; blur only affects browsing navigation. */
 .backgroundContainer {
-  background-image: radial-gradient(ellipse at top left, #302847, transparent 65%),
+  background-image:
+    radial-gradient(ellipse at top left, #302847, transparent 65%),
     radial-gradient(ellipse at bottom right, #183d3d, #111426 75%);
 }
 
