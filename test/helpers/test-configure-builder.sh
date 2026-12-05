@@ -32,7 +32,7 @@ for sample in '4 8589934592 1' '8 17179869184 4' '2 34359738368 1'; do
     # shellcheck disable=SC2086
     set -- $sample
     env HOME="$fixture" DOCKER_BIN="$fixture/docker" CAPACITY="$1 $2" BUILDKIT_PARALLELISM=recommend \
-        sh scripts/synology/configure-builder.sh | grep -F "steps: $3." >/dev/null
+        sh scripts/synology/buildx.sh configure-builder | grep -F "steps: $3." >/dev/null
 done
 test ! -e "$fixture/.config"
 
@@ -55,3 +55,16 @@ test "$(awk -v limit=read -f "$editor" "$fixture/default")" = default
 awk -v limit=3 -f "$editor" "$fixture/default" > "$fixture/three"
 test "$(awk -v limit=read -f "$editor" "$fixture/three")" = 3
 grep -Fx '  mirrors = ["mirror.example.com"]' "$fixture/three" >/dev/null
+
+#
+# Only the named builder's local node can be replaced. Reject a remote endpoint
+# even when the driver and node names otherwise look like Make's defaults.
+#
+node_check=scripts/awk/buildx-local-node.awk
+printf '%s\n' 'Name: local-test' 'Driver: docker-container' 'Nodes:' \
+    'Name: local-test0' 'Endpoint: default' > "$fixture/inspect"
+awk -v name=local-test -v ctx=default -v host=unix:///var/run/docker.sock -f "$node_check" "$fixture/inspect"
+if awk -v name=local-test -v ctx=other -v host=unix:///other.sock -f "$node_check" "$fixture/inspect"; then
+    echo 'Accepted a builder from another Docker context.' >&2
+    exit 1
+fi

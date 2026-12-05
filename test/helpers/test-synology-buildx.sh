@@ -16,8 +16,9 @@ set -eu
 fixture=$(mktemp -d "${TMPDIR:-/tmp}/plundarr-buildx-test.XXXXXXXX")
 trap 'rm -rf "$fixture"' EXIT
 trap 'exit 1' HUP INT TERM
-mkdir -p "$fixture/bin" "$fixture/account" "$fixture/installer"
-cp scripts/synology/install-buildx.sh "$fixture/installer/"
+mkdir -p "$fixture/bin" "$fixture/account" "$fixture/installer" "$fixture/awk"
+cp scripts/awk/buildx-api-range.awk "$fixture/awk/"
+cp scripts/synology/buildx.sh "$fixture/installer/"
 cp scripts/synology/install-buildx.env "$fixture/installer/install-buildx.env"
 
 #
@@ -70,16 +71,16 @@ chmod 0700 "$fixture/bin/"*
 run_installer() {
     env HOME="$fixture/account" SHELL=/bin/sh DOCKER_CONFIG="$fixture/account/.docker" \
         DOCKER_API_VERSION=1.24 DOCKER_CONTEXT=remote PATH="$fixture/bin:$PATH" \
-        FIXTURE_SERVER="$server" sh "$fixture/installer/install-buildx.sh" "$@"
+        FIXTURE_SERVER="$server" sh "$fixture/installer/buildx.sh" "$@"
 }
 
 #
 # Checking the API has no installation side effects. Reject invalid and unsupported ranges.
 #
 server='24.0.2 1.12 1.43'
-run_installer --check | grep -F 'Docker Engine 24.0.2 | server API 1.43 | minimum API 1.12' >/dev/null
+run_installer check | grep -F 'Docker Engine 24.0.2 | server API 1.43 | minimum API 1.12' >/dev/null
 for server in '24.0.2 1.12 1.42' '30.0.0 1.44 1.58' 'missing'; do
-    if run_installer > "$fixture/output" 2>&1; then
+    if run_installer install-plugin > "$fixture/output" 2>&1; then
         echo "Accepted an incompatible or missing API range." >&2
         exit 1
     fi
@@ -95,7 +96,7 @@ plugins=$fixture/account/.docker/cli-plugins
 mkdir -p "$plugins"
 printf 'existing plugin\n' > "$plugins/docker-buildx"
 printf 'existing profile\n' > "$fixture/account/.profile"
-if run_installer > "$fixture/output" 2>&1; then
+if run_installer install-plugin > "$fixture/output" 2>&1; then
     echo "Installed a plugin with an invalid digest." >&2
     exit 1
 fi
@@ -111,7 +112,7 @@ test -z "$(find "$plugins" -name '.plundarr-buildx.*' -print)"
 #
 digest=$(printf 'truncated binary\n' | sha256sum | awk '{print $1}')
 printf 'BUILDX_SHA256_AMD64=%s\n' "$digest" >> "$fixture/installer/install-buildx.env"
-run_installer
+run_installer install-plugin
 printf '%s\n' 'export DOCKER_BUILDKIT=0' 'export COMPOSE_DOCKER_CLI_BUILD=0' \
     'export DOCKER_API_VERSION=1.43' > "$fixture/expected.env"
 cmp "$fixture/expected.env" "$fixture/account/.config/plundarr/buildx.env"

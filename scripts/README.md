@@ -20,7 +20,7 @@ Run Make examples from the repository root and replace `YOUR-PRESET` with the se
 | 🐳 Compose | [`compose/restart.sh`](https://github.com/scottgigawatt/plundarr/blob/main/scripts/compose/restart.sh)                                         | Wait for Docker, stop a project safely, and start it again         |
 | 📚 Docs    | [`docs/prepare-python.sh`](https://github.com/scottgigawatt/plundarr/blob/main/scripts/docs/prepare-python.sh)                                 | Prepare the exact Python environment used to build documentation   |
 | 🐧 Linux   | [`linux/set-inotify-limits.sh`](https://github.com/scottgigawatt/plundarr/blob/main/scripts/linux/set-inotify-limits.sh)                       | Raise inotify limits for large Plex libraries                      |
-| ⚓ Synology | [`synology/install-buildx.sh`](https://github.com/scottgigawatt/plundarr/blob/main/scripts/synology/install-buildx.sh)                         | Install the pinned Buildx plugin and configure the build account    |
+| ⚓ Synology | [`synology/buildx.sh`](https://github.com/scottgigawatt/plundarr/blob/main/scripts/synology/buildx.sh)                                         | Install the Buildx plugin and configure the local builder          |
 | ⚓ Synology | [`synology/docker-socket.sh`](https://github.com/scottgigawatt/plundarr/blob/main/scripts/synology/docker-socket.sh)                           | Restore trusted `docker` group access to the Docker socket         |
 | ⚓ Synology | [`synology/entware.sh`](https://github.com/scottgigawatt/plundarr/blob/main/scripts/synology/entware.sh)                                       | Mount Entware, start its services, and upgrade its packages        |
 | ⚓ Synology | [`synology/tun.sh`](https://github.com/scottgigawatt/plundarr/blob/main/scripts/synology/tun.sh)                                               | Ensure `/dev/net/tun` exists for VPN containers                    |
@@ -108,11 +108,13 @@ Check **View Result** for the final watch, instance, and queue limits. A failed 
 
 Use this helper on each NAS where you want to build Maraudarr from source. You need Container Manager running, a Plundarr checkout on a native NAS volume, Make, Compose, curl, sha256sum, and a persistent home directory. Use the same account for installation and builds. The installer invokes the Docker CLI directly and needs access to the local Docker socket. If your usual `docker` command is an alias for `sudo docker`, use a trusted account with socket access or perform the entire procedure in a root login shell.
 
+Use `make install-buildx` and `make configure-builder` from the checkout. Both call `scripts/synology/buildx.sh`. For direct use, run `scripts/synology/buildx.sh install-plugin` or `scripts/synology/buildx.sh configure-builder MODE`. Run the helper with `--help` to list all commands.
+
 1. The installer detects the NAS architecture and checks the local daemon’s API range automatically. To see them before installation, optionally run:
 
    ```sh
    uname -m
-   scripts/synology/install-buildx.sh --check
+   scripts/synology/buildx.sh check
    ```
 
    The check ignores any API pin already exported by your SSH session. Docker Engine 24.0.2 on DSM can report server API `1.43` and minimum `1.12`. The installer checks that the local daemon accepts the configured API version before changing files.

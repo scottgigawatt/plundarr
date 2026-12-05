@@ -349,6 +349,7 @@ DOCKER_BUILDX         ?= $(DOCKER_BIN) buildx
 BUILDX_BUILDER_NAME   ?= plundarr-local
 BUILDX_BUILDER_DRIVER ?= docker-container
 BUILDKIT_PARALLELISM  ?= recommend
+BUILDX_HELPER          := scripts/synology/buildx.sh
 BUILDX_LOGIN_SHELL    ?=
 
 #
@@ -565,19 +566,7 @@ $(CHECK_PIA): $(BUILD_DEPENDS) $(CHECK_ENV) $(CHECK_RENDERED)
 #   $(BUILD_DEPENDS) - Ensure Docker and Docker Compose are installed.
 #
 $(ENSURE_BUILDX_BUILDER): $(BUILD_DEPENDS)
-	@if ! $(DOCKER_BUILDX) inspect "$(BUILDX_BUILDER_NAME)" >/dev/null 2>&1; then \
-		config="$$HOME/.config/plundarr/buildkitd.toml"; \
-		set --; \
-		if [ -e "$$config" ] || [ -L "$$config" ]; then \
-			if [ ! -f "$$config" ] || [ ! -r "$$config" ]; then \
-				printf 'Expected a readable BuildKit configuration file at %s.\n' "$$config" >&2; exit 1; \
-			fi; \
-			set -- --buildkitd-config "$$config"; \
-		fi; \
-		$(DOCKER_BUILDX) create \
-			--name "$(BUILDX_BUILDER_NAME)" \
-			--driver "$(BUILDX_BUILDER_DRIVER)" "$$@" >/dev/null; \
-	fi
+	@$(BUILDX_HELPER) ensure-builder -- $(DOCKER_BUILDX)
 
 #
 # $(ALL): Default makefile target. Starts the service stack.
@@ -792,7 +781,7 @@ $(BUILD_PLATFORMS): $(BUILD_DEPENDS) $(ENSURE_BUILDX_BUILDER)
 #   $(BUILD_DEPENDS) - Require Docker and Compose before inspecting or changing the builder.
 #
 $(CONFIGURE_BUILDER): $(BUILD_DEPENDS)
-	@scripts/synology/configure-builder.sh "$(MAKE)"
+	@$(BUILDX_HELPER) configure-builder -- $(DOCKER_BUILDX)
 
 #
 # $(INSTALL_BUILDX): Install the pinned NAS plugin and persist the build account's shell settings.
@@ -801,7 +790,7 @@ $(CONFIGURE_BUILDER): $(BUILD_DEPENDS)
 #   $(BUILD_DEPENDS) - Require the Docker tooling used by the build account.
 #
 $(INSTALL_BUILDX): $(BUILD_DEPENDS)
-	@SHELL="$${BUILDX_LOGIN_SHELL:-$$SHELL}" scripts/synology/install-buildx.sh
+	@SHELL="$${BUILDX_LOGIN_SHELL:-$$SHELL}" $(BUILDX_HELPER) install-plugin
 
 #
 # $(TEST): Runs unit tests, automation helpers, and the Compose matrix.
