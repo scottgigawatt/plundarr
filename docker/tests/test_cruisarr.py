@@ -347,7 +347,7 @@ class CruisarrTests(unittest.TestCase):
 
         self.assertIn("Recommended integrations (optional): velvarr", output.getvalue())
         output = io.StringIO()
-        plan = self.catalog.resolve("boudoirr", add={"cruisarr"}, remove={"jellyfin"})
+        plan = self.catalog.resolve("boudoirr", add={"cruisarr"}, remove={"velvarr", "jellyfin"})
 
         with redirect_stdout(output):
             ui = UI(plain=True)
@@ -358,7 +358,7 @@ class CruisarrTests(unittest.TestCase):
         self.assertIn("Recommended integrations (optional): jellyfin", listing)
         self.assertIn("Authenticate the deployment host to ghcr.io", listing)
         self.assertIn("read CRUISARR_SETUP_SECRET locally", listing)
-        self.assertIn("Complete Cruisarr setup with Jellyfin", listing)
+        self.assertIn("Choose Stash only with a local owner or sign in with Jellyfin", listing)
 
     @unittest.skipUnless(RICH_AVAILABLE, "Questionary and Rich are not installed")
     def test_interactive_companion_checkboxes_start_checked_and_accept_deselection(self) -> None:
