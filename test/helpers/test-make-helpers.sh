@@ -805,5 +805,6 @@ done
 #
 # Keep workstation ownership out of the public terminal recording.
 sh test/helpers/test-demo-ls.sh
+sh test/helpers/test-synology-buildx.sh
 
 echo "Make helper tests passed."

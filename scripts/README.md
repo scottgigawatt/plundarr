@@ -20,6 +20,7 @@ Run Make examples from the repository root and replace `YOUR-PRESET` with the se
 | 🐳 Compose | [`compose/restart.sh`](https://github.com/scottgigawatt/plundarr/blob/main/scripts/compose/restart.sh)                                         | Wait for Docker, stop a project safely, and start it again         |
 | 📚 Docs    | [`docs/prepare-python.sh`](https://github.com/scottgigawatt/plundarr/blob/main/scripts/docs/prepare-python.sh)                                 | Prepare the exact Python environment used to build documentation   |
 | 🐧 Linux   | [`linux/set-inotify-limits.sh`](https://github.com/scottgigawatt/plundarr/blob/main/scripts/linux/set-inotify-limits.sh)                       | Raise inotify limits for large Plex libraries                      |
+| ⚓ Synology | [`synology/install-buildx.sh`](https://github.com/scottgigawatt/plundarr/blob/main/scripts/synology/install-buildx.sh)                         | Install the pinned Buildx plugin and configure the build account    |
 | ⚓ Synology | [`synology/docker-socket.sh`](https://github.com/scottgigawatt/plundarr/blob/main/scripts/synology/docker-socket.sh)                           | Restore trusted `docker` group access to the Docker socket         |
 | ⚓ Synology | [`synology/entware.sh`](https://github.com/scottgigawatt/plundarr/blob/main/scripts/synology/entware.sh)                                       | Mount Entware, start its services, and upgrade its packages        |
 | ⚓ Synology | [`synology/tun.sh`](https://github.com/scottgigawatt/plundarr/blob/main/scripts/synology/tun.sh)                                               | Ensure `/dev/net/tun` exists for VPN containers                    |
@@ -102,6 +103,49 @@ sh /volume1/docker/plundarr/scripts/linux/set-inotify-limits.sh
 Check **View Result** for the final watch, instance, and queue limits. A failed value check stops the script with an error.
 
 ## Synology helpers ⚓
+
+### Install Buildx on a Synology NAS
+
+Use this helper on each NAS where you want to build Maraudarr from source. You need Container Manager running, a Plundarr checkout on a native NAS volume, Make, Compose, curl, sha256sum, and a persistent home directory. Use the same account for installation and builds. The installer invokes the Docker CLI directly and needs access to the local Docker socket. If your usual `docker` command is an alias for `sudo docker`, use a trusted account with socket access or perform the entire procedure in a root login shell.
+
+1. From the checkout, check the NAS architecture and the daemon’s API range:
+
+   ```sh
+   uname -m
+   scripts/synology/install-buildx.sh --check
+   ```
+
+   The check ignores any API pin already exported by your SSH session. Docker Engine 24.0.2 on DSM can report server API `1.43` and minimum `1.12`. The installer checks that the local daemon accepts `1.43` before changing files.
+
+2. Install the plugin, load the settings in your current shell, and check the version:
+
+   ```sh
+   scripts/synology/install-buildx.sh
+   . "$HOME/.config/plundarr/buildx.env"
+   docker buildx version
+   ```
+
+   Expect `v0.39.1`. The helper chooses the Linux AMD64, ARM64, or ARMv7 binary for the local CPU and verifies its pinned SHA-256 before replacing the current account’s `docker-buildx` plugin. It uses the Docker CLI plugin directory under `DOCKER_CONFIG`, which defaults to `~/.docker`. Re-running the helper reuses an intact verified installation.
+
+3. Open a new SSH login as the same user and verify the build environment:
+
+   ```sh
+   printf '%s\n' "$DOCKER_BUILDKIT" "$COMPOSE_DOCKER_CLI_BUILD" "$DOCKER_API_VERSION"
+   ```
+
+   Expect `1`, `1`, and `1.43`, in that order. For the DSM default `/bin/sh`, the helper adds one line to `~/.profile`. It also supports Bash and Zsh. For DSM Task Scheduler or another non-login script, source `$HOME/.config/plundarr/buildx.env` explicitly. The first two settings enable BuildKit for older Docker tooling. Compose v2 already uses BuildKit and ignores `COMPOSE_DOCKER_CLI_BUILD`. The API pin disables automatic negotiation for this account. Run the check again after a Container Manager upgrade, and unset `DOCKER_API_VERSION` when using a different engine that needs negotiation. [Docker CLI settings](https://docs.docker.com/reference/cli/docker/#environment-variables) · [Compose environment settings](https://docs.docker.com/compose/how-tos/environment-variables/envvars/#unsupported-in-compose-v2)
+
+4. Build for the NAS architecture and confirm the generator is loaded into the local image store:
+
+   ```sh
+   make build MARAUDARR_IMAGE=maraudarr:nas-test
+   docker image inspect maraudarr:nas-test --format '{{.Os}}/{{.Architecture}} {{.Id}}'
+   docker run --rm --network none maraudarr:nas-test --plain presets
+   ```
+
+   Make creates the `plundarr-local` builder when needed. A successful test prints the local image ID and the preset list. If builder startup fails, run `docker buildx inspect plundarr-local --bootstrap` under the same account to see the daemon error.
+
+To undo the installer settings, remove the line sourcing `buildx.env` from the shell startup files and open a new session. Restore your previous plugin if you used one. The installer operates independently of generated stacks and needs no boot task.
 
 ### `synology/tun.sh`
 

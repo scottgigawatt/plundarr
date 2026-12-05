@@ -25,6 +25,8 @@ Maraudarr does **not** start the generated stack, manage long-running service st
 
 `make generate`, `make configure`, `make presets`, and `make services` run the configured `MARAUDARR_IMAGE`, which defaults to `ghcr.io/scottgigawatt/maraudarr:latest`. Make first reuses that exact local reference. If it is absent, Make pulls the configured reference; a failed pull triggers a local build from this checkout. The mounted repository is the output destination, not a live source-code mount into the generator.
 
+On Synology, [install Buildx and test a local build](https://scottgigawatt.github.io/plundarr/project-guides/scripts/#install-buildx-on-a-synology-nas) before building Maraudarr from source.
+
 Published images contain their own catalog and configuration seeds. Use a local build when developing changes to those sources.
 
 Use `maraudarr:local` to keep checkout builds separate from published images. Export it, build the checkout, and use it for all generation commands in that shell:
