@@ -13,41 +13,31 @@ name: ${COMPOSE_PROJECT_NAME}
 
 services:
   #
-  # Save one stylesheet selection for the participating web interfaces.
+  # Define the 'swatcharr' service to run the Swatcharr picker.
   #
   swatcharr:
     <<:                      # Merge shared container and security settings
       - *rootless-container  # Run as the configured host user and group
       - *security-hardening  # Drop capabilities and prevent privilege escalation
 
-    #
     # Docker image and container information
-    #
     image: ${SWATCHARR_IMAGE}:${SWATCHARR_TAG}                          # Run the published Swatcharr picker
     container_name: ${COMPOSE_PROJECT_NAME}-swatcharr-${SWATCHARR_TAG}  # Namespace the container name by project and tag
     hostname: swatcharr                                                 # Set the container hostname
 
-    #
     # Run Swatcharr with a read-only root filesystem.
-    #
     read_only: true  # Prevent writes to the container filesystem
 
-    #
-    # Show the installed apps and permit an optional private reverse proxy hostname.
-    #
+    # Define the container environment
     environment:
       SWATCHARR_PRESET: ""                               # Display the generated preset name in the picker
       SWATCHARR_SERVICES: ""                             # Maraudarr fills this with the selected service IDs
       SWATCHARR_ALLOWED_HOST: ${SWATCHARR_ALLOWED_HOST}  # Additional trusted hostname for palette changes
 
-    #
-    # Publish the picker to clients on the trusted local network.
-    #
+    # Publish the browser interface
     ports:
-      - ${SWATCHARR_WEBUI_PORT}:8080  # Browser access to the shared Swatcharr setting
+      - ${SWATCHARR_WEBUI_PORT}:8080  # Swatcharr web UI port
 
-    #
-    # Persist the shared selection independently of the published image.
-    #
+    # Mount host directories into the container
     volumes:
-      - ${SWATCHARR_CONFIG_PATH}/state:/state:rw  # Persist the choice across container replacements
+      - ${SWATCHARR_CONFIG_PATH}/state:/state:rw  # Persist the theme selection across container replacements
