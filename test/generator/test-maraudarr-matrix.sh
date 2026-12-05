@@ -399,6 +399,7 @@ homepage_fixture="${TEST_ROOT}/optional-media-tools"
 sed \
     -e 's/^HOMEPAGE_LAN_HOST=.*/HOMEPAGE_LAN_HOST="nas.lan"/' \
     -e 's/^AUDIOBOOKSHELF_WEBUI_PORT=.*/AUDIOBOOKSHELF_WEBUI_PORT="41234"/' \
+    -e 's/^AUDIOBOOKSHELF_INTERNAL_PORT=.*/AUDIOBOOKSHELF_INTERNAL_PORT="8181"/' \
     -e 's|^HOMEPAGE_VAR_WIKI_HREF=.*|HOMEPAGE_VAR_WIKI_HREF="https://wiki.example.org"|' \
     "${homepage_fixture}/.env" > "${homepage_fixture}/.env.tmp"
 mv "${homepage_fixture}/.env.tmp" "${homepage_fixture}/.env"
@@ -410,8 +411,12 @@ import sys
 
 services = json.load(sys.stdin)["services"]
 homepage = services["homepage"]["environment"]
+audiobookshelf = services["audiobookshelf"]
 assert homepage["HOMEPAGE_VAR_AUDIOBOOKSHELF_HREF"] == "http://nas.lan:41234"
-assert services["audiobookshelf"]["ports"][0]["published"] == "41234"
+assert audiobookshelf["ports"][0]["published"] == "41234"
+assert audiobookshelf["ports"][0]["target"] == 8181
+assert audiobookshelf["environment"]["PORT"] == "8181"
+assert audiobookshelf["healthcheck"]["test"][-1] == "http://127.0.0.1:8181/ping"
 assert homepage["HOMEPAGE_VAR_UNPACKERR_HREF"] == "http://nas.lan:35656"
 assert services["unpackerr"]["ports"][0]["published"] == "35656"
 assert homepage["HOMEPAGE_EXTERNAL_URL"] == "http://nas.lan:33000"

@@ -1327,6 +1327,10 @@ class MaraudarrTests(unittest.TestCase):
                 'AUDIOBOOKSHELF_BOOKS_PATH="${AUDIOBOOKSHELF_BOOKS_PATH:-/volume1/audiobooks}"',
                 env.read_text(),
             )
+            self.assertIn(
+                'AUDIOBOOKSHELF_INTERNAL_PORT="${AUDIOBOOKSHELF_INTERNAL_PORT:-8080}"',
+                env.read_text(),
+            )
             self.assertNotIn("/podcasts", compose.read_text())
 
             for path, enabled in (
@@ -1760,6 +1764,34 @@ class MaraudarrTests(unittest.TestCase):
                 (config_path / "qbittorrent" / "qBittorrent" / "qBittorrent.conf").is_file()
             )
             self.assertFalse((config_path / "plex").exists())
+            self.assertFalse((config_path / "audiobookshelf").exists())
+
+    def test_audiobookshelf_seeds_writable_bind_directories(self) -> None:
+        """Prepare Audiobookshelf bind sources and preserve existing state on regeneration."""
+
+        plan = self.catalog.resolve("plundarr", add={"audiobookshelf"})
+
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            output_path = Path(temporary_directory)
+            _, _, config_path = write_stack(self.catalog, plan, output_path)
+            audiobookshelf = config_path / "audiobookshelf"
+            settings = audiobookshelf / "config"
+            metadata = audiobookshelf / "metadata"
+
+            self.assertTrue(settings.is_dir())
+            self.assertTrue(metadata.is_dir())
+
+            # Simulate an existing deployment whose metadata bind source is missing.
+            existing_output = output_path / "existing"
+            existing_config = existing_output / "config" / "audiobookshelf"
+            database = existing_config / "config" / "library.sqlite"
+            database.parent.mkdir(parents=True)
+            database.write_bytes(b"existing library database")
+
+            write_stack(self.catalog, plan, existing_output)
+
+            self.assertTrue((existing_config / "metadata").is_dir())
+            self.assertEqual(database.read_bytes(), b"existing library database")
 
     def test_recyclarr_seed_survives_stack_regeneration(self) -> None:
         """Preserve operator-managed Recyclarr rules after their first seed."""
