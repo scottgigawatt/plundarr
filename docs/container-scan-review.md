@@ -45,11 +45,17 @@ The candidate requires Alpine 3.24’s fixed [BusyBox packages](https://pkgs.alp
 
 <a id="november-29-2026-temporary-compose-exception"></a>
 
-## December 3, 2026 temporary Compose exception
+<a id="december-3-2026-temporary-compose-exception"></a>
 
-This section is for maintainers reviewing the exact-path exception for `CVE-2026-78661`. A fresh package and symbol assessment of Compose 5.8.1 finds no affected `golang.org/x/net/html` package or nested package on any supported architecture. The exception rests on absent affected code in these binaries; it does not declare the module fixed.
+## December 5, 2026 temporary Compose exception
 
-The [exception](https://github.com/scottgigawatt/plundarr/blob/main/.trivyignore.yaml) excludes only `CVE-2026-78661` at `usr/local/bin/docker-compose`, with owner `scottgigawatt`. It expires on **December 14, 2026 at 00:00 UTC**. All other findings remain visible. Pull-request and publication scans enable `TRIVY_SHOW_SUPPRESSED`; raw audits use `--ignorefile /dev/null`.
+Docker still publishes [Compose 5.8.1](https://github.com/docker/compose/releases/tag/v5.8.1) as its latest stable release. On December 5, all three binaries exported from the pinned donor matched the SHA-256 hashes in the table below. The December 3 package and symbol results therefore apply to these exact binaries.
+
+Trivy 0.77.0 scanned all three runtime manifests in each of two Maraudarr indexes with comprehensive detection, all severities, unfixed findings included, and an empty ignore file. The database was updated at `2026-12-05 01:01 UTC`. Stable `3.3.0` (index `sha256:867727bb93d00242f21e80fa78e4f973b50e153aafdbe24236fd14054a705987`) and edge at `f32ce8d` (index `sha256:f5779995af1c559abbdde7b40c28042bc29d06f4e4b549051acec254aaf48739`) each reported one HIGH, three MEDIUM, and one UNKNOWN finding per platform. All five entries come from Compose. The [Go advisory](https://pkg.go.dev/vuln/GO-2026-6860) lists the fix in x/net 0.62.0. The donor contains x/net 0.60.0.
+
+This section is for maintainers reviewing the exact-path exception for `CVE-2026-78661`. The December 3 package and symbol assessment of Compose 5.8.1 finds no affected `golang.org/x/net/html` package or nested package on any supported architecture. The exception rests on absent affected code in these binaries; it does not declare the module fixed.
+
+The [exception](https://github.com/scottgigawatt/plundarr/blob/main/.trivyignore.yaml) excludes only `CVE-2026-78661` at `usr/local/bin/docker-compose`, with owner `scottgigawatt`. It expires on **December 21, 2026 at 00:00 UTC**. All other findings remain visible. Pull-request and publication scans enable `TRIVY_SHOW_SUPPRESSED`; raw audits use `--ignorefile /dev/null`.
 
 ### Verify the reviewed binary
 
@@ -85,7 +91,7 @@ The final command must succeed. Retain module-level findings even when affected 
 
 An unfiltered candidate scan retains one HIGH, three MEDIUM, and one UNKNOWN finding. The ordinary gate considers fixed HIGH/CRITICAL findings and applies the single exact-path exception; passing that gate does not mean an unfiltered scan is clean. The policy and [rejection fixtures](https://github.com/scottgigawatt/plundarr/blob/main/test/helpers/test-compose-exception-policy.sh) reject changes to the reviewed donor, advisory, path, expiry, or entry count. Trivy enforces the UTC expiry.
 
-1. Before December 14, check whether an official donor contains x/net 0.62.0 or later. Inspect its actual binaries and scan every supported platform.
+1. Before December 21, check whether an official donor contains x/net 0.62.0 or later. Inspect its actual binaries and scan every supported platform.
 2. Remove or reassess the exception if the donor changes, affected HTML code appears, or a compatible official fix becomes available. Do not extend it solely to pass CI.
 3. When removing the exception, remove `.trivyignore.yaml`, its workflow settings and path filter, the dedicated guard, rejection fixtures, their workflow-helper calls, and the pre-commit hook together.
 4. Run `make test-workflows`, `pre-commit run --all-files`, `make docs`, and the unfiltered image gate before accepting removal.
