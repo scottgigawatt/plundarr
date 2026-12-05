@@ -6,7 +6,7 @@
 # test_swatcharr_server.py: Exercise the picker HTTP contract and shared stylesheet.
 #
 
-"""Test the local swatcharr picker with disposable files and an ephemeral loopback port."""
+"""Test the local Swatcharr picker with disposable files and an ephemeral loopback port."""
 
 import json
 import tempfile

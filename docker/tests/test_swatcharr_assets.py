@@ -3,7 +3,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 #
-# test_swatcharr_assets.py: Verify that each swatcharr preset loads local dependencies.
+# test_swatcharr_assets.py: Verify that each Swatcharr palette loads local dependencies.
 #
 
 """Follow the stylesheet URLs the browser receives for each app and UI layout."""

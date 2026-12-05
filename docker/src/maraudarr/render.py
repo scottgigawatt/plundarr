@@ -298,6 +298,7 @@ def _swatcharr_chart(block: str, bundle: str, plan: StackPlan) -> str:
 
     # Keep the generated mount and environment groups readable after expanding their values.
     def align_group(match: re.Match[str]) -> str:
+        """Keep the generated group aligned after expanding its mount paths."""
         entries: list[tuple[str, str]] = []
 
         for line in match[0].splitlines():
@@ -507,6 +508,7 @@ def _rename_swatcharr_settings(existing: dict[str, str]) -> None:
     value_content = re.compile(r'\s*"(?:\\.|[^"\\])*"|.*?(?=\s+#|$)')
 
     def rename_reference(match: re.Match[str]) -> str:
+        """Replace only a known, interpolated name while preserving its dollar syntax."""
         name = match[2]
         return match[1] + names[name] if name in names else match[0]
 
@@ -627,10 +629,10 @@ def _fragment_body(source: str) -> str:
     """Keep a fragment's service comments under the generated file's own license header."""
     header, separator, body = source.partition("\n\n")
 
-    if (
-        separator
-        and header.startswith("#\n# Copyright ")
-        and "# SPDX-License-Identifier:" in header
+    # Strip only our standard Apache header; additional attribution stays with its source.
+    if separator and re.fullmatch(
+        r"#\n# Copyright [0-9-]+ Scott Gigawatt\n#\n# SPDX-License-Identifier: Apache-2\.0\n#\n# [^\n]+\n#",
+        header,
     ):
         return body
 
@@ -1074,6 +1076,7 @@ def _write_swatcharr(catalog: Catalog, config_path: Path, environment: str) -> N
         staged = Path(temporary) / "selected.css"
         staged.write_bytes(seed)
         staged.chmod(0o644)
+
         try:
             os.link(staged, selection)
         except FileExistsError:

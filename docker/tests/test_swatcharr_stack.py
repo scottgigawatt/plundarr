@@ -3,7 +3,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 #
-# test_swatcharr_stack.py: Check optional swatcharr integration in generated stacks.
+# test_swatcharr_stack.py: Check optional Swatcharr integration in generated stacks.
 #
 
 """Protect existing deployments and exercise native theme selection across generation."""
