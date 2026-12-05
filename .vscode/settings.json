@@ -12,6 +12,7 @@
     // Accept project names, dependencies, and intentional pirate vocabulary.
     //
     "cSpell.words": [
+        "beaglefoot",
         "dbaeumer",
         "htmlvalidate",
         "htmlvalidateignore",
@@ -87,7 +88,11 @@
         "Boudoirr",
         "buildin",
         "BUILDPLATFORM",
+        "armv",
+        "BuildKit",
+        "NCPU",
         "buildx",
+        "redir",
         "bypassin",
         "calibreweb",
         "caronc",
@@ -406,6 +411,8 @@
     // Mirror EditorConfig indentation while disabling VS Code auto-detection.
     //
     "[awk]": {
+        "editor.semanticHighlighting.enabled": true,
+        "editor.formatOnSave": false,
         "editor.detectIndentation": false,
         "editor.tabSize": 2,
         "editor.insertSpaces": true
@@ -499,12 +506,9 @@
     },
 
     //
-    // Validate project AWK programs against the portable POSIX language mode.
-    // Disable compatibility diagnostics because version 0.1.0 misclassifies
-    // POSIX newline statement separators and output redirection as errors.
+    // TGV's AWK client can remain enabled after workspace recommendations change.
+    // It treats its string default "false" as true. A boolean keeps newline-terminated statements quiet.
     //
-    "awk.mode": "awk",
-    "awk.stylisticWarnings.compatibility": false,
     "awk.stylisticWarnings.missingSemicolon": false,
 
     //

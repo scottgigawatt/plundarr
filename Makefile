@@ -29,6 +29,8 @@ PRINT_CONFIG=print-config
 PRINT_ENV=print-env
 BUILD=build
 BUILD_PLATFORMS=build-platforms
+CONFIGURE_BUILDER=configure-builder
+INSTALL_BUILDX=install-buildx
 TEST=test
 TEST_MAKE_HELPERS=test-make-helpers
 TEST_WORKFLOWS=test-workflows
@@ -91,6 +93,8 @@ COMMON_TARGETS= \
 	$(PRINT_ENV) \
 	$(BUILD) \
 	$(BUILD_PLATFORMS) \
+	$(CONFIGURE_BUILDER) \
+	$(INSTALL_BUILDX) \
 	$(TEST) \
 	$(TEST_MAKE_HELPERS) \
 	$(TEST_WORKFLOWS) \
@@ -344,6 +348,14 @@ DOCKER_BIN            ?= docker
 DOCKER_BUILDX         ?= $(DOCKER_BIN) buildx
 BUILDX_BUILDER_NAME   ?= plundarr-local
 BUILDX_BUILDER_DRIVER ?= docker-container
+BUILDKIT_PARALLELISM  ?= recommend
+BUILDX_HELPER         := scripts/synology/buildx.sh
+BUILDX_LOGIN_SHELL    ?=
+
+#
+# Pass values as environment data to the host helpers, including per-invocation overrides.
+#
+export BUILDKIT_PARALLELISM BUILDX_BUILDER_NAME BUILDX_BUILDER_DRIVER DOCKER_BIN BUILDX_LOGIN_SHELL
 
 #
 # Docker Compose command compatible with 'docker compose' (v2) and 'docker-compose' (v1).
@@ -548,16 +560,13 @@ $(CHECK_PIA): $(BUILD_DEPENDS) $(CHECK_ENV) $(CHECK_RENDERED)
 
 #
 # $(ENSURE_BUILDX_BUILDER): Create the repository-owned Buildx builder when missing.
+# Load the build account's optional BuildKit settings only when creating a builder.
 #
 # Dependencies:
 #   $(BUILD_DEPENDS) - Ensure Docker and Docker Compose are installed.
 #
 $(ENSURE_BUILDX_BUILDER): $(BUILD_DEPENDS)
-	@if ! $(DOCKER_BUILDX) inspect "$(BUILDX_BUILDER_NAME)" >/dev/null 2>&1; then \
-		$(DOCKER_BUILDX) create \
-			--name "$(BUILDX_BUILDER_NAME)" \
-			--driver "$(BUILDX_BUILDER_DRIVER)" >/dev/null; \
-	fi
+	@$(BUILDX_HELPER) ensure-builder -- $(DOCKER_BUILDX)
 
 #
 # $(ALL): Default makefile target. Starts the service stack.
@@ -766,6 +775,24 @@ $(BUILD_PLATFORMS): $(BUILD_DEPENDS) $(ENSURE_BUILDX_BUILDER)
 	$(MARAUDARR_PLATFORM_BUILD)
 
 #
+# $(CONFIGURE_BUILDER): Recommend or apply a per-host worker limit and verify the running builder.
+#
+# Dependencies:
+#   $(BUILD_DEPENDS) - Require Docker and Compose before inspecting or changing the builder.
+#
+$(CONFIGURE_BUILDER): $(BUILD_DEPENDS)
+	@$(BUILDX_HELPER) configure-builder -- $(DOCKER_BUILDX)
+
+#
+# $(INSTALL_BUILDX): Install the pinned NAS plugin and persist the build account's shell settings.
+#
+# Dependencies:
+#   $(BUILD_DEPENDS) - Require the Docker tooling used by the build account.
+#
+$(INSTALL_BUILDX): $(BUILD_DEPENDS)
+	@SHELL="$${BUILDX_LOGIN_SHELL:-$$SHELL}" $(BUILDX_HELPER) install-plugin
+
+#
 # $(TEST): Runs unit tests, automation helpers, and the Compose matrix.
 #
 # Dependencies:
@@ -952,6 +979,8 @@ $(HELP):
 	$(call help_heading,🧪 Build and test)
 	$(call help_line,$(BUILD),Build Maraudarr from this checkout.)
 	$(call help_line,$(BUILD_PLATFORMS),Check every published image architecture.)
+	$(call help_line,$(INSTALL_BUILDX),Install the pinned Synology Buildx plugin.)
+	$(call help_line,$(CONFIGURE_BUILDER),Suggest a limit or apply BUILDKIT_PARALLELISM=auto|default|NUMBER.)
 	$(call help_line,$(TEST),Run all generator and automation-helper tests.)
 	$(call help_line,$(TEST_MAKE_HELPERS),Test reusable Make and Compose helpers.)
 	$(call help_line,$(TEST_WORKFLOWS),Test workflow helpers and shared publishing policies.)

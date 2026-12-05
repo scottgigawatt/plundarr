@@ -8,7 +8,7 @@ Read the [README](https://github.com/scottgigawatt/plundarr/blob/main/README.md)
 
 ## Set up a development checkout 🛠️
 
-Install Git, Make, Docker with Compose, and pre-commit. Use Node.js 26.x with npm to match the web checks in CI. The [package manifest](https://github.com/scottgigawatt/plundarr/blob/main/package.json) lists all supported Node.js versions. Host tests require Python supported by `docker/pyproject.toml`; documentation uses the exact interpreter in the [testing guide](development/maraudarr/testing.md#validate-documentation).
+Install Git, Make, Docker with Compose, pre-commit, and GNU awk 5 or later (`brew install gawk` on macOS or `sudo apt-get install gawk` on Ubuntu). Use Node.js 26.x with npm to match the web checks in CI. The [package manifest](https://github.com/scottgigawatt/plundarr/blob/main/package.json) lists all supported Node.js versions. Host tests require Python supported by `docker/pyproject.toml`; documentation uses the exact interpreter in the [testing guide](development/maraudarr/testing.md#validate-documentation).
 
 ```sh
 git clone https://github.com/scottgigawatt/plundarr.git
@@ -27,6 +27,10 @@ Apply [GitHub/ISO documentation requirements](documentation-style.md): identify 
 ### Configure editor tooling 🧰
 
 Install the workspace recommendations in VS Code. Use **Format Document** for HTML, CSS, and JavaScript. ESLint checks scripts, Stylelint checks stylesheets, and HTML-Validate checks markup and accessibility. These extensions and `pre-commit run --all-files` use the checkout’s locked tools. MkDocs checks its two Jinja navigation partials during `make docs`. Format-on-save is disabled; Prettier is for explicit formatting of supported files. Keep specialized YAML, TOML, jq, and aligned JSONC spacing under their existing validators. Ruff handles Python lint/format; Pylance uses strict Pyright settings. Keep checker packages out of runtime images.
+
+For AWK, install the recommended **AWK IDE** extension. If **AWK** (`luggage66.awk`) or **awk-language-client** (`TGV.awk-language-client`) is already enabled, choose **Disable (Workspace)** for it and reload the window. AWK IDE uses the syntax tree to color regular expressions, strings, and comments and reports parser diagnostics while you edit.
+
+Run `pre-commit run awk-lint --all-files` to catch syntax errors and GNU awk portability warnings. Run `pre-commit run editorconfig-checker --all-files` to check AWK indentation and whitespace. Keep the two-space indentation and framed comments when editing. The AWK Prettier plugin can change where a `printf` diagnostic is written, so use the formatting check for these files.
 
 ## Prepare a pull request 🪝
 

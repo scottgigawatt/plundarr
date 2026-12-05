@@ -94,13 +94,22 @@ report_invalid_credential() {
 # Returns: 0 when invalid; otherwise returns 1.
 #
 credential_is_invalid() {
+    #
+    # Keep the supplied credential separate from the example values used for comparison.
+    #
     checked_credential=$1
     shift
 
+    #
+    # Treat an empty value as a missing credential.
+    #
     if [ -z "${checked_credential}" ]; then
         return 0
     fi
 
+    #
+    # Reject an unchanged example value before starting the live check.
+    #
     for known_example_value in "$@"; do
         if [ "${checked_credential}" = "${known_example_value}" ]; then
             return 0

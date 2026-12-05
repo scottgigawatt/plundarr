@@ -148,6 +148,12 @@ jobs:
         run: npm ci --ignore-scripts --no-audit --no-fund
 
       #
+      # The AWK lint hook uses GNU awk's compile-only pretty-print mode.
+      #
+      - name: Ensure GNU awk is available
+        run: sudo apt-get install --yes gawk
+
+      #
       # Finish with all repository formatting, secret, workflow, YAML, and
       # shell checks so generated artifacts cannot hide basic quality drift.
       #

@@ -24,6 +24,9 @@ if [ "$#" -ne 3 ]; then
     exit 2
 fi
 
+#
+# Use the preset name to identify its configuration archive in the backup directory.
+#
 config_path="$1"
 backup_path="$2"
 preset="$3"
@@ -48,6 +51,9 @@ timestamp=$(date +%Y%m%d-%H%M%S)
 archive="${backup_path}/${preset}-config-${timestamp}.tar.gz"
 suffix=0
 
+#
+# Keep earlier backups when the same preset is archived twice within one second.
+#
 while [ -e "${archive}" ]; do
     suffix=$((suffix + 1))
     archive="${backup_path}/${preset}-config-${timestamp}-${suffix}.tar.gz"
