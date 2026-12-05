@@ -6,7 +6,7 @@ Adds the private [Cruisarr discovery and request application](https://github.com
 
 Select Cruisarr in `make configure` or pass `ADD_SERVICES=cruisarr`. To use it as Boudoirr's only request app, also pass `REMOVE_SERVICES=velvarr`.
 
-Whisparr and Jellyfin are recommended integrations rather than required local containers. Jellyfin provides owner setup and user authentication; Whisparr fulfills approved requests. Either server can run in another project or on another host.
+Whisparr and Jellyfin are recommended integrations rather than required local containers. Choose **Stash only** with a local Cruisarr owner or use Jellyfin for sign-in. Whisparr fulfills approved requests. These servers can run in another project or on another host.
 
 ## Image access and updates
 

@@ -432,7 +432,10 @@ class UI:
             steps.append(
                 "Keep CRUISARR_SECRET_KEY with backups; read CRUISARR_SETUP_SECRET locally."
             )
-            steps.append("Complete Cruisarr setup with Jellyfin, then connect Whisparr.")
+            steps.append(
+                "Choose Stash only with a local owner or sign in with Jellyfin, "
+                "then connect Whisparr."
+            )
 
         if "stash" in selected:
             steps.append("Review Stash's media paths and permissions in .env before launch.")

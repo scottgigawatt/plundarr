@@ -205,10 +205,10 @@ url = "https://github.com/Skare69/velvarr"
 order = 404
 recommended = ["whisparr", "jellyfin"]
 
-# Cruisarr accepts adult-media requests with local or external Jellyfin and Whisparr.
+# Cruisarr connects to local or external Stash, Jellyfin, and Whisparr servers.
 [services.cruisarr]
 title = "Cruisarr"
-description = "Accepts adult-media requests with Jellyfin and Whisparr. Requires private image access."
+description = "Accepts adult-media requests with Stash or Jellyfin and sends approved requests to Whisparr. Requires private image access."
 category = "Media experience"
 url = "https://github.com/scottgigawatt/cruisarr"
 order = 405
