@@ -28,11 +28,11 @@ services:
 
     # Mount host directories into the container
     volumes:
+      - ${PROWLARR_CONFIG_PATH}:/config:rw                                                         # Database and Prowlarr configs
       - ${SWATCHARR_CONFIG_PATH}/hooks/90-swatcharr.sh:/custom-cont-init.d/90-swatcharr.sh:ro      # Attach the local stylesheet on startup
       - ${SWATCHARR_CONFIG_PATH}/assets/prowlarr:/app/prowlarr/bin/UI/Content/swatcharr/assets:ro  # Serve the app stylesheet
       - ${SWATCHARR_CONFIG_PATH}/assets/shared:/app/prowlarr/bin/UI/Content/swatcharr/shared:ro    # Serve shared palettes and the browser helper
       - ${SWATCHARR_CONFIG_PATH}/state:/app/prowlarr/bin/UI/Content/swatcharr/state:ro             # Read the stack selection on page reload
-      - ${PROWLARR_CONFIG_PATH}:/config:rw  # Database and Prowlarr configs
 
     # Define container healthcheck to verify Prowlarr connectivity
     healthcheck:
