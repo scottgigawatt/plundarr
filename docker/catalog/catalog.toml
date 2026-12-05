@@ -30,6 +30,7 @@
 #
 # VPN foundation services.
 #
+
 # Privateerr produces the PIA WireGuard material consumed by Gluetun.
 [services.privateerr]
 title = "Privateerr"
@@ -50,6 +51,7 @@ requires = ["privateerr"]
 #
 # Indexing and download services.
 #
+
 # FlareSolverr is an optional Prowlarr dependency for supported anti-bot sites.
 [services.flaresolverr]
 title = "FlareSolverr"
@@ -106,6 +108,7 @@ recommended = ["qbittorrent"]
 #
 # Media automation services.
 #
+
 # Radarr manages movie discovery, downloads, and library organization.
 [services.radarr]
 title = "Radarr"
@@ -184,6 +187,7 @@ requires = ["radarr", "sonarr"]
 #
 # Media request, playback, and dashboard services.
 #
+
 # Seerr provides a request interface without requiring a particular media server.
 [services.seerr]
 title = "Seerr"
@@ -300,19 +304,14 @@ category = "Plex utilities"
 url = "https://tautulli.com"
 order = 460
 
-#
 # Swatcharr shares a local palette across the supported web clients in one deployment.
-#
 [services.swatcharr]
 title = "Swatcharr"
 description = "Switches shared palettes and optional visual add-ons for supported web apps."
 category = "Media experience"
 url = "https://github.com/scottgigawatt/plundarr"
 order = 790
-
-#
 # Homepage provides a dashboard link to the picker when both services are selected.
-#
 recommended = ["homepage"]
 
 # Homepage is the optional dashboard for the generated fleet.
@@ -326,6 +325,7 @@ order = 800
 #
 # Cleanup, monitoring, notification, backup, and update services.
 #
+
 # Cleanuparr is the default cleanup companion for qBittorrent-based presets.
 [services.cleanuparr]
 title = "Cleanuparr"
@@ -413,6 +413,7 @@ requires = ["kometa"]
 #
 # Plundarr is the default general-purpose media automation voyage.
 #
+
 # This preset combines automation, requests, ebooks, monitoring, backup, and qBittorrent.
 [presets.plundarr]
 title = "Plundarr"
@@ -453,6 +454,7 @@ defaults = ["qbittorrent", "calibre-web-automated", "cleanuparr", "watchtower", 
 #
 # Boudoirr reuses the same catalog for an adult-media-focused stack.
 #
+
 # This preset pairs Whisparr with removable Velvarr requests, Jellyfin playback, and Stash cataloging.
 [presets.boudoirr]
 title = "Boudoirr"
@@ -480,6 +482,7 @@ defaults = ["qbittorrent", "velvarr", "jellyfin", "stash", "cleanuparr", "watcht
 #
 # Jellyfin keeps the standalone deployment deliberately small.
 #
+
 # This preset renders only Jellyfin with movies and television libraries.
 [presets.jellyfin]
 title = "Jellyfin"
@@ -504,6 +507,7 @@ defaults = []
 #
 # Plex mirrors the focused standalone Jellyfin preset.
 #
+
 # This preset renders only Plex with movies and television libraries.
 [presets.plex]
 title = "Plex"
@@ -528,6 +532,7 @@ defaults = []
 #
 # Calibre-Web Automated keeps the standalone ebook deployment focused.
 #
+
 # This preset renders CWA with separate config, ingest, and library mounts.
 [presets.calibre-web-automated]
 title = "Calibre-Web Automated"
@@ -553,6 +558,7 @@ defaults = []
 #
 # Duplex collects Plex maintenance, notifications, and recovery.
 #
+
 # PATTRMM and the operational companions remain removable preset defaults.
 [presets.duplex]
 title = "Duplex"
@@ -578,6 +584,7 @@ defaults = ["pattrmm", "notifiarr"]
 #
 # Watchtower provides a focused host-wide container update project.
 #
+
 # This preset runs one persistent updater and also supports one-shot execution.
 [presets.watchtower]
 title = "Watchtower"
@@ -602,6 +609,7 @@ defaults = []
 #
 # Portainer provides a standalone Docker management project.
 #
+
 # This preset runs only the Community Edition server.
 [presets.portainer]
 title = "Portainer"
@@ -625,6 +633,7 @@ defaults = []
 #
 # Custom starts empty so every service choice is explicit.
 #
+
 # This preset has no services until the operator chooses them.
 [presets.custom]
 title = "Custom"
