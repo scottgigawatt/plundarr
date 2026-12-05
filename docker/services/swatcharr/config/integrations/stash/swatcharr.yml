@@ -9,7 +9,9 @@
 name: Swatcharr
 description: Apply the palette selected for this Plundarr stack.
 
+#
 # Expose the CSS directories used by the browser loader without publishing the Stash configuration.
+#
 ui:
   javascript:
     - assets/load-theme.js

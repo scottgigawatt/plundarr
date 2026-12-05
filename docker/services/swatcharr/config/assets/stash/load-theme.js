@@ -7,10 +7,14 @@
  */
 
 (() => {
-  // Stash sets the document base to its configured path, including behind a reverse proxy.
+  //
+  // Respect the Stash base path when served through a reverse proxy.
+  //
   const selection = new URL("plugin/swatcharr/assets/state/selected.css", document.baseURI);
 
-  // Stash serves plugin assets as cacheable files. Recheck the selection on each page load.
+  //
+  // Refresh the cached plugin stylesheet when the page loads.
+  //
   selection.searchParams.set("v", String(Date.now()));
   const stylesheet = document.createElement("link");
   stylesheet.rel = "stylesheet";

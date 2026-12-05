@@ -37,7 +37,9 @@ class SwatcharrAssetsTests(unittest.TestCase):
             for subject in ("banner", *theme["screenshots"]):
                 expected.add(f"{theme['id']}-{subject}.webp")
 
+        #
         # Both gallery artwork and preset badges must be real local images.
+        #
         self.assertEqual({path.name for path in previews.glob("*.webp")}, expected)
 
         for name in sorted(expected):
@@ -53,6 +55,9 @@ class SwatcharrAssetsTests(unittest.TestCase):
         palettes = [theme for theme in CATALOG["themes"] if theme["id"] != "default"]
         self.assertEqual([blade.get("id") for blade in blades], [theme["id"] for theme in palettes])
 
+        #
+        # Color order matters because the visible tip remains on top when the deck is folded.
+        #
         for blade, theme in zip(blades, palettes, strict=True):
             with self.subTest(theme=theme["id"]):
                 bands = blade.findall("svg:g/svg:rect", ns)
@@ -63,13 +68,18 @@ class SwatcharrAssetsTests(unittest.TestCase):
         loader = (ASSETS / "shared/load-theme.js").read_text()
         hook = (ASSETS.parent / "hooks/90-swatcharr.sh").read_text()
 
+        #
         # The body exists when the deferred loader runs, and its link follows later head styles.
+        #
         self.assertIn("<script defer ", hook)
         self.assertIn("document.body.append(stylesheet)", loader)
 
     def test_palette_dependencies(self) -> None:
         """Every palette must resolve its app layout and color definitions through local mounts."""
+
+        #
         # Both Sonarr layouts use the same public URL and select their layout at startup.
+        #
         layouts = {
             "radarr": ("../shared/radarr-base.css",),
             "sonarr": ("sonarr-base.css", "sonarr-v5-base.css"),
@@ -109,7 +119,9 @@ class SwatcharrAssetsTests(unittest.TestCase):
             self.assertIn(directory, ("assets", "shared"))
             source = ASSETS / (app if directory == "assets" else "shared") / filename
 
+            #
             # Wordmark images must be genuine bundled PNGs rather than HTML error pages.
+            #
             if source.suffix == ".png":
                 self.assertEqual(source.read_bytes()[:8], b"\x89PNG\r\n\x1a\n")
                 continue
@@ -117,7 +129,9 @@ class SwatcharrAssetsTests(unittest.TestCase):
             self.assertEqual(source.suffix, ".css")
             css = re.sub(r"/\*.*?\*/", "", source.read_text(encoding="utf-8"), flags=re.DOTALL)
 
+            #
             # Nested imports must resolve below the same app URL, including behind a URL base.
+            #
             for match in RESOURCE.finditer(css):
                 reference = match[1].strip()
                 self.assertFalse(urlsplit(reference).scheme or reference.startswith("/"), reference)

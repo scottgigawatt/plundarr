@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: MIT
  *
- * wordmark.css: Scope theme.park add-ons to their matching app.
+ * wordmark.css: Apply the theme.park header wordmarks to Sonarr and Prowlarr.
  */
 
 @scope (html[data-swatcharr-app="sonarr"]) {
@@ -31,8 +31,10 @@
     width: auto;
   }
 
-  /* Sonarr v5 shows the name beside the logo, so hide it where the text logo
-  replaces the icon. v5 hides the name in the header at 768 pixels or less. */
+  /**
+   * Hide the adjacent app name when the wordmark replaces the Sonarr v5 icon. Sonarr already hides
+   * the name at widths of 768px or less.
+   */
   @media (width > 768px) {
     [class*="PageHeader-module_logo_"] {
       content: url("./sonarr-text.png");

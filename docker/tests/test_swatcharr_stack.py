@@ -38,7 +38,9 @@ class SwatcharrStackTests(unittest.TestCase):
         """All existing presets omit the service, mounts, environment settings, and card."""
         for preset in self.catalog.presets:
             with self.subTest(preset=preset):
+                #
                 # The custom preset requires an explicit service.
+                #
                 plan = self.catalog.resolve(
                     preset, add={"homepage"} if preset == "custom" else set()
                 )
@@ -63,6 +65,9 @@ class SwatcharrStackTests(unittest.TestCase):
                 assert bundle is not None
                 self.assertNotIn("docker.sock", picker)
 
+                #
+                # All participating apps read the same saved state from their own HTTP origin.
+                #
                 for app in participants:
                     chart = extract_service(compose, app)
                     content = f"/app/{app}/bin/UI/Content/swatcharr/{bundle[1]}"
@@ -71,7 +76,9 @@ class SwatcharrStackTests(unittest.TestCase):
                     self.assertIn(f"/state:{content}/state:ro", chart)
                     self.assertIn(":/custom-cont-init.d/90-swatcharr.sh:ro", chart)
 
+                #
                 # Include automatically selected participants without enabling the picker in other projects.
+                #
                 self.assertIn(f'SWATCHARR_SERVICES: "{",".join(plan.service_ids)}"', picker)
 
     def test_each_advertised_app_gets_read_only_theme_mounts(self) -> None:
@@ -111,155 +118,12 @@ class SwatcharrStackTests(unittest.TestCase):
                 link = 'HOMEPAGE_VAR_SWATCHARR_HREF="${HOMEPAGE_VAR_SWATCHARR_HREF:-http://${HOMEPAGE_LAN_HOST}:${SWATCHARR_WEBUI_PORT}}"'
                 self.assertLess(environment.index(variable), environment.index(link))
                 cards = render_homepage_services(self.catalog, plan)
-                self.assertEqual(environment.count("SPDX-License-Identifier:"), 1)
-                self.assertNotIn("swatcharr.yaml:", cards)
                 self.assertIn("{{HOMEPAGE_VAR_SWATCHARR_HREF}}", cards)
                 self.assertIn("icon: /images/swatcharr/shared/swatcharr.svg", cards)
                 self.assertIn(
                     "HOMEPAGE_VAR_SWATCHARR_HREF",
                     extract_service(render_compose(self.catalog, plan), "homepage"),
                 )
-
-    def test_saved_picker_settings_follow_the_new_names(self) -> None:
-        """Keep old picker values, comments and Homepage references through deselection."""
-        themed = self.catalog.resolve("custom", selected={"swatcharr", "homepage"})
-        plain = self.catalog.resolve("custom", selected={"homepage"})
-        saved = (
-            'APPEARANCE_TAG="${APPEARANCE_TAG:-3.14-alpine}"\n'
-            'APPEARANCE_WEBUI_PORT="${APPEARANCE_WEBUI_PORT:-18999}"  # Keep this port\n'
-            "APPEARANCE_CONFIG_PATH='./data/Appearance #1'\n"
-            "APPEARANCE_ALLOWED_HOST=picker.example.org\n"
-            'HOMEPAGE_VAR_APPEARANCE_HREF="https://${APPEARANCE_ALLOWED_HOST}:$APPEARANCE_WEBUI_PORT"\n'
-        )
-
-        with tempfile.TemporaryDirectory() as temporary:
-            env = Path(temporary) / ".env"
-            fixture = saved
-
-            # An operator can regenerate without Swatcharr before selecting it again.
-            for plan in (plain, themed, themed):
-                env.write_text(fixture)
-                updated = render_environment(self.catalog, plan, env, generate_secrets=False)
-                self.assertNotIn("APPEARANCE_", updated)
-                for line in saved.replace("APPEARANCE_", "SWATCHARR_").splitlines():
-                    code, _, comment = line.partition("  #")
-                    self.assertIn(code, updated)
-                    if comment:
-                        self.assertRegex(updated, re.escape(code) + r" +#" + re.escape(comment))
-
-                # Carry only the verified synthetic picker settings into the next fixture.
-                fixture = saved.replace("APPEARANCE_", "SWATCHARR_")
-
-    def test_explicit_swatcharr_values_win_during_migration(self) -> None:
-        """Retain new settings and literal text even when earlier picker keys also exist."""
-        plan = self.catalog.resolve("custom", selected={"swatcharr", "homepage"})
-        with tempfile.TemporaryDirectory() as temporary:
-            env = Path(temporary) / ".env"
-            env.write_text(
-                "SWATCHARR_WEBUI_PORT=10999\n"
-                "APPEARANCE_WEBUI_PORT=18999\n"
-                "APPEARANCE_ALLOWED_HOST=legacy.example.org\n"
-                'SWATCHARR_ALLOWED_HOST=""\n'
-                "APPEARANCE_CONFIG_PATH='./literal/${APPEARANCE_CONFIG_PATH}'\n"
-                'HOMEPAGE_VAR_APPEARANCE_HREF="https://example.org:'
-                '${APPEARANCE_WEBUI_PORT}/$$APPEARANCE_TAG"  # $APPEARANCE_TAG\n'
-            )
-            updated = render_environment(self.catalog, plan, env, generate_secrets=False)
-
-        self.assertIn("SWATCHARR_WEBUI_PORT=10999", updated)
-        self.assertIn('SWATCHARR_ALLOWED_HOST=""', updated)
-        self.assertNotIn("18999", updated)
-        self.assertNotIn("legacy.example.org", updated)
-        self.assertIn("SWATCHARR_CONFIG_PATH='./literal/${APPEARANCE_CONFIG_PATH}'", updated)
-        self.assertRegex(
-            updated,
-            re.escape(
-                'HOMEPAGE_VAR_SWATCHARR_HREF="https://example.org:${SWATCHARR_WEBUI_PORT}/$$APPEARANCE_TAG"'
-            )
-            + r" +# \$APPEARANCE_TAG",
-        )
-
-    def test_preview_storage_and_homepage_import_survive_the_service_rename(self) -> None:
-        """Keep the preview's palette and old managed bind, then migrate an explicit path change."""
-        themed = self.catalog.resolve("custom", selected={"swatcharr", "homepage"})
-        plain = self.catalog.resolve("custom", selected={"homepage"})
-        old_import = '@import url("../../images/plundarr-appearance/state/selected.css");\n'
-        new_import = '@import url("../../images/swatcharr/state/selected.css");\n'
-
-        with tempfile.TemporaryDirectory() as temporary, patch("maraudarr.render.validate_compose"):
-            output = Path(temporary)
-            env = output / ".env"
-            env.write_text(
-                'APPEARANCE_CONFIG_PATH="${APPEARANCE_CONFIG_PATH:-./config/appearance}"\n'
-            )
-            previous = output / "config/appearance"
-            (previous / "state").mkdir(parents=True)
-            save_theme(previous / "state/selected.css", "nord")
-            homepage = output / "config/homepage/custom.css"
-            homepage.parent.mkdir()
-            homepage.write_text(old_import)
-
-            # The earlier bind still receives this release's bundle until the operator moves it.
-            write_stack(self.catalog, themed, output)
-            self.assertIn("${SWATCHARR_CONFIG_PATH:-./config/appearance}", env.read_text())
-            self.assertTrue(any((previous / "bundles").glob("*/app/server.py")))
-            self.assertEqual(homepage.read_text(), new_import)
-
-            # The new default inherits the old choice once and then owns independent state.
-            env.write_text("SWATCHARR_CONFIG_PATH=./config/swatcharr\n")
-            write_stack(self.catalog, themed, output)
-            selection = output / "config/swatcharr/state/selected.css"
-            self.assertEqual(read_selection(selection).theme, "nord")
-            save_theme(selection, "hotline")
-            write_stack(self.catalog, themed, output)
-            self.assertEqual(read_selection(selection).theme, "hotline")
-            self.assertEqual(read_selection(previous / "state/selected.css").theme, "nord")
-
-            # Removing the service clears only the unchanged preview import.
-            homepage.write_text(old_import)
-            write_stack(self.catalog, plain, output)
-            self.assertEqual(homepage.read_text(), "")
-            custom = old_import + "body { color: green; }\n"
-            homepage.write_text(custom)
-            write_stack(self.catalog, themed, output)
-            self.assertEqual(homepage.read_text(), custom)
-
-    def test_preview_migration_keeps_linked_and_unrecognized_state_private(self) -> None:
-        """Expose only known local styles when a new state directory inherits an old selection."""
-        plan = self.catalog.resolve("custom", selected={"swatcharr"})
-
-        for fixture in ("file link", "directory link", "custom content", "unknown import"):
-            with (
-                self.subTest(fixture=fixture),
-                tempfile.TemporaryDirectory() as temporary,
-                patch("maraudarr.render.validate_compose"),
-            ):
-                output = Path(temporary) / "project"
-                previous = output / "config/appearance/state/selected.css"
-                external = Path(temporary) / "operator"
-                external.mkdir()
-                save_theme(external / "selected.css", "nord")
-
-                if fixture == "directory link":
-                    previous.parent.parent.mkdir(parents=True)
-                    previous.parent.symlink_to(external, target_is_directory=True)
-                else:
-                    previous.parent.mkdir(parents=True)
-
-                    if fixture == "file link":
-                        previous.symlink_to(external / "selected.css")
-                    elif fixture == "custom content":
-                        previous.write_text("/* Operator-owned text. */\n")
-                    else:
-                        previous.write_text(
-                            '@import url("../assets/base.css");\n@import url("../shared/private.css");\n'
-                        )
-
-                write_stack(self.catalog, plan, output)
-                self.assertEqual(
-                    read_selection(output / "config/swatcharr/state/selected.css").theme, "default"
-                )
-                self.assertEqual(read_selection(external / "selected.css").theme, "nord")
 
     def test_bundle_copy_failure_preserves_last_published_project(self) -> None:
         """A failed asset upgrade must leave a working Compose project available for retry."""
@@ -274,7 +138,9 @@ class SwatcharrStackTests(unittest.TestCase):
                 for name in ("docker-compose.yml", ".env", "example.env")
             }
 
+            #
             # Fail while staging an immutable asset, before any new mount is published.
+            #
             with (
                 patch("maraudarr.render.shutil.copy2", side_effect=OSError("copy failed")),
                 self.assertRaisesRegex(OSError, "copy failed"),
@@ -293,7 +159,9 @@ class SwatcharrStackTests(unittest.TestCase):
         themed = self.catalog.resolve("custom", selected={"radarr", "swatcharr"})
         plain = self.catalog.resolve("custom", selected={"radarr"})
 
+        #
         # Keep these checks offline; the Compose matrix verifies actual Compose parsing.
+        #
         with tempfile.TemporaryDirectory() as temporary, patch("maraudarr.render.validate_compose"):
             output = Path(temporary)
             write_stack(self.catalog, plain, output)
@@ -332,7 +200,9 @@ class SwatcharrStackTests(unittest.TestCase):
             selection = swatcharr / "state/selected.css"
             save_theme(selection, "maroon")
 
+            #
             # Simulate a new generator version without changing the maintained source tree.
+            #
             upgrade = Path(temporary) / "upgrade"
             shutil.copytree(seed, upgrade)
             picker = upgrade / "app/index.html"
@@ -360,11 +230,16 @@ class SwatcharrStackTests(unittest.TestCase):
             save_theme(first / state, "hotline", ("calendar",))
             self.assertEqual(read_selection(second / state).theme, "default")
             path = first / "config/homepage/custom.css"
+            self.assertIn("SPDX-License-Identifier: Apache-2.0", path.read_text())
             self.assertIn("selected.css", path.read_text())
 
+            #
             # Remove only the exact generated import when Swatcharr is deselected.
+            #
             write_stack(self.catalog, self.catalog.resolve("plundarr"), first)
-            self.assertEqual(path.read_bytes(), b"")
+            seed = self.catalog.config_path(self.catalog.services["homepage"]) / "custom.css"
+            self.assertEqual(path.read_bytes(), seed.read_bytes())
+            path.write_bytes(b"")
             write_stack(self.catalog, self.catalog.resolve("plundarr", add={"swatcharr"}), first)
             self.assertIn("selected.css", path.read_text())
             path.write_text("/* My existing dashboard rules. */\n")

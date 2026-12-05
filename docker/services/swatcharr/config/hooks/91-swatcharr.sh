@@ -12,7 +12,9 @@
 
 set -eu
 
+#
 # Match each image's own static route and keep its configured URL prefix.
+#
 if [ -f /app/bazarr/bin/frontend/build/index.html ]; then
     app=bazarr
     page=/app/bazarr/bin/frontend/build/index.html
@@ -28,7 +30,9 @@ else
     exit 0
 fi
 
+#
 # Keep serving the native interface if an image update changes its layout.
+#
 if [ ! -r "$assets/shared/load-theme.js" ] || ! grep -Fq '</body>' "$page"; then
     echo "Swatcharr: $app web files unavailable. Starting with native styles." >&2
     exit 0
@@ -36,7 +40,9 @@ fi
 
 loader="<script defer data-swatcharr-app='$app' src='$public/shared/load-theme.js'></script>"
 
+#
 # Repeated starts of the same container should install the script exactly once.
+#
 if ! grep -Fq "$loader" "$page"; then
     sed -i "s|</body>|$loader</body>|" "$page"
 fi

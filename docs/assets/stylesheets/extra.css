@@ -57,7 +57,7 @@
   --plundarr-surface: rgb(9 35 44 / 76%);
 }
 
-/*
+/**
  * Pin the decorative chart-room glow to the viewport so long documentation
  * pages scroll over one continuous, non-repeating background.
  */
@@ -331,11 +331,9 @@ body::before {
   }
 }
 
-/*
- *
+/**
  * Center sidebar headings in theme-colored highlights without a shadow offset.
  * Keep desktop heading styles separate from mobile drawer controls.
- *
  */
 .md-sidebar--secondary .md-nav__title {
   background: var(--plundarr-nav-heading-background);
@@ -376,10 +374,8 @@ body::before {
   }
 }
 
-/*
- *
+/**
  * Keep the mobile section title aligned with its matching tab and sidebar icon.
- *
  */
 .md-nav__title .md-nav__section-title {
   display: flex;

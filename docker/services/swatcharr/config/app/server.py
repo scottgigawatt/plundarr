@@ -53,7 +53,9 @@ class Selection(NamedTuple):
     addons: tuple[str, ...] = ()
 
 
-# The browser loads this same JSON assignment directly when previewing a local file.
+#
+# The offline picker reads the same catalog as a browser script.
+#
 catalog_source = Path(__file__).with_name("catalog.js").read_text(encoding="utf-8")
 CATALOG = cast(
     Catalog,
@@ -61,11 +63,24 @@ CATALOG = cast(
         catalog_source.split("globalThis.swatcharrCatalog = ", 1)[1].strip().removesuffix(";")
     ),
 )
+
+#
+# A fresh state volume needs the same header as the generated selected.css seed.
+#
+DEFAULT_SHEET = """/*
+ * Copyright 2025-2026 Scott Gigawatt
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * selected.css: Apply the stack's theme and optional add-ons.
+ */
+"""
 STYLESHEETS = {
-    item["id"]: (
-        "/* Use the application's own styles. */\n"
+    item["id"]: DEFAULT_SHEET
+    + (
+        ""
         if item["id"] == "default"
-        else f'@import url("../assets/base.css");\n@import url("../shared/{item["id"]}.css");\n'
+        else f'\n@import url("../assets/base.css");\n@import url("../shared/{item["id"]}.css");\n'
     )
     for item in CATALOG["themes"]
 }
@@ -73,13 +88,14 @@ ADDON_RULES = {
     item["id"]: f'@import url("../shared/{item["id"]}.css");\n' for item in CATALOG["addons"]
 }
 
-# Only presets with their own artwork receive a badge beside their name.
 PRESET_BADGES = {
     "Plundarr": "previews/plundarr-badge.webp",
     "Boudoirr": "previews/boudoirr-badge.webp",
 }
 
-# Serve only the public picker files. The script and state directory share no public route.
+#
+# Expose only the picker assets used by the browser.
+#
 PUBLIC_FILES = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/index.html": ("index.html", "text/html; charset=utf-8"),
@@ -88,11 +104,12 @@ PUBLIC_FILES = {
     "/swatcharr.js": ("swatcharr.js", "text/javascript; charset=utf-8"),
 }
 
-# Badge routes come from the fixed list of bundled images, independently of the host's settings.
 for badge in PRESET_BADGES.values():
     PUBLIC_FILES[f"/{badge}"] = (badge, "image/webp")
 
-# Only published banners and screenshots can be served from the preview directory.
+#
+# Limit gallery routes to the images named in the catalog.
+#
 for theme in CATALOG["themes"]:
     if theme["id"] == "default":
         continue
@@ -118,11 +135,6 @@ def read_selection(selection: Path) -> Selection:
         ):
             return Selection(theme, addons)
 
-    # Recognize the earlier preview's three exact imports when upgrading that project.
-    for theme in ("nord", "dracula", "hotline"):
-        if content == f'@import url("../assets/{theme}.css");\n':
-            return Selection(theme)
-
     raise ValueError("The saved theme is unrecognized. Choose a theme to replace it.")
 
 
@@ -137,11 +149,15 @@ def save_theme(
         with temporary:
             temporary.write(stylesheet)
 
-            # Web servers in the other containers may run under different user IDs.
+            #
+            # Other app containers need read access under their own user IDs.
+            #
             os.fchmod(temporary.fileno(), 0o644)
 
         if only_if_missing:
-            # Publish a complete initial sheet without overwriting a concurrent selection.
+            #
+            # Keep a selection published by another process during startup.
+            #
             try:
                 os.link(temporary.name, selection)
             except FileExistsError:
@@ -161,7 +177,9 @@ def trusted_host(authority: str, allowed_host: str) -> bool:
         parsed = urlsplit(f"//{authority}")
         hostname = (parsed.hostname or "").removesuffix(".")
 
-        # Reading the parsed port rejects malformed and out-of-range values.
+        #
+        # Accessing the parsed port validates its range and syntax.
+        #
         if parsed.port == 0 or not hostname:
             return False
     except ValueError:
@@ -265,7 +283,9 @@ class PickerHandler(BaseHTTPRequestHandler):
                 )
                 return
 
-            # A regenerated stack may no longer contain an app that used a saved add-on.
+            #
+            # Hide saved add-ons whose apps are absent from this stack.
+            #
             available = {item["id"] for item in self.available_addons()}
             self.json_response(
                 200, theme=choice.theme, addons=[key for key in choice.addons if key in available]
@@ -275,7 +295,9 @@ class PickerHandler(BaseHTTPRequestHandler):
         asset = PUBLIC_FILES.get(path)
         directory = self.app_dir
 
-        # Share the picker logo and palette definitions with the same relative paths used offline.
+        #
+        # Resolve shared assets at the paths used by the offline picker.
+        #
         if path.startswith("/assets/shared/"):
             name = path.removeprefix("/assets/shared/")
             directory = self.shared_dir
@@ -310,7 +332,9 @@ class PickerHandler(BaseHTTPRequestHandler):
             self.json_response(404, error="Unknown path.")
             return
 
-        # A reverse proxy can terminate HTTPS; browsers still send its public host and origin.
+        #
+        # After TLS termination, the proxy must forward the browser's original host.
+        #
         host = self.headers.get("Host")
         origin = self.headers.get("Origin")
 
@@ -332,7 +356,9 @@ class PickerHandler(BaseHTTPRequestHandler):
             self.json_response(415, error="Send the theme as JSON.")
             return
 
-        # Bound reads before decoding and refuse ambiguous request framing.
+        #
+        # Require one bounded body length before reading the selection.
+        #
         lengths = self.headers.get_all("Content-Length", [])
 
         if (
@@ -351,7 +377,9 @@ class PickerHandler(BaseHTTPRequestHandler):
             self.json_response(413, error="The theme selection exceeds the size limit.")
             return
 
-        # A connection can close early. Publish only after receiving the entire declared body.
+        #
+        # Discard partial requests if the connection closes early.
+        #
         body = self.rfile.read(length)
         if len(body) != length:
             self.json_response(400, error="The theme selection was incomplete. Try again.")
@@ -388,7 +416,9 @@ class PickerHandler(BaseHTTPRequestHandler):
             self.json_response(400, error="Choose add-ons available for this theme and stack.")
             return
 
-        # Catalog order makes the same choices produce the same stylesheet on either NAS.
+        #
+        # Write add-ons in catalog order for a reproducible stylesheet.
+        #
         addons = tuple(key for key in ADDON_RULES if key in items)
 
         try:
@@ -417,11 +447,6 @@ def main() -> None:
 
     if not selection.exists():
         save_theme(selection, "default", only_if_missing=True)
-    elif selection.read_bytes() in {
-        f'@import url("../assets/{theme}.css");\n'.encode()
-        for theme in ("nord", "dracula", "hotline")
-    }:
-        save_theme(selection, read_selection(selection).theme)
 
     PickerHandler.selection = selection
 

@@ -1,3 +1,11 @@
+/*
+ * Copyright (c) 2019 GilbN
+ *
+ * SPDX-License-Identifier: MIT
+ *
+ * hotpink.css: Define the theme.park Hotpink palette.
+ */
+
 :root {
   --main-bg-color: linear-gradient(45deg, #fb3f62 0%, #204c80 37%, #004249 97%) center center/cover no-repeat fixed;
 
@@ -12,13 +20,13 @@
   --button-text: #eee;
   --button-text-hover: #FFF;
 
-  --accent-color:  251, 63, 98;
+  --accent-color: 251, 63, 98;
   --accent-color-hover: rgba(var(--accent-color), .8);
   --link-color: rgb(0, 255, 157);
   --link-color-hover: rgba(0, 255, 157, 0.8);
   --label-text-color: #282a36;
 
-  --text:#eee;
+  --text: #eee;
   --text-hover: #fff;
   --text-muted: #999;
 
@@ -27,4 +35,4 @@
   --petio-spinner: invert(29%) sepia(87%) saturate(2199%) hue-rotate(331deg) brightness(115%) contrast(97%); /* Made with https://codepen.io/jsm91/embed/ZEEawyZ */
   --gitea-color-primary-dark-4: 251, 63, 98;
   --overseerr-gradient: linear-gradient(45deg, rgb(251, 63, 98,1) 0%, rgb(32, 76, 128,.95) 37%, rgb(0, 66, 73,.9) 97%) center center/cover no-repeat fixed;
-  }
+}

@@ -172,14 +172,6 @@ def _prepare_service(
             if not any(variable in line for variable in excluded_variables)
         )
 
-    # The standard charts keep their original mounts until the operator selects Swatcharr.
-    if "swatcharr" not in selected and "${SWATCHARR_CONFIG_PATH}" in block:
-        block = "".join(
-            line
-            for line in block.splitlines(keepends=True)
-            if "${SWATCHARR_CONFIG_PATH}" not in line
-        )
-
     if service_id == "homepage":
         homepage_groups = {
             "Homepage Plex click target and widget": include_native_plex,
@@ -259,15 +251,21 @@ def _swatcharr_bundle(catalog: Catalog) -> tuple[str, list[Path]]:
     digest = hashlib.sha256()
     files: list[Path] = []
 
+    #
+    # Ignore local caches and writable state when identifying immutable program files.
+    #
     for path in sorted(root.rglob("*")):
         relative = path.relative_to(root)
 
         if relative.parts[0] == "state" or not path.is_file():
             continue
+
         if "__pycache__" in relative.parts or any(part.startswith(".") for part in relative.parts):
             continue
 
+        #
         # Include filenames and executable permissions so changes to startup hooks get a new mount.
+        #
         digest.update(relative.as_posix().encode() + b"\0")
         digest.update(b"x" if path.stat().st_mode & 0o111 else b"-")
         digest.update(hashlib.sha256(path.read_bytes()).digest())
@@ -278,25 +276,41 @@ def _swatcharr_bundle(catalog: Catalog) -> tuple[str, list[Path]]:
 
 def _swatcharr_chart(block: str, bundle: str, plan: StackPlan) -> str:
     """Point each app at this generator's bundle and align the resulting Compose comments."""
-    block = re.sub(
-        r"(\$\{SWATCHARR_CONFIG_PATH\}/)(?!state(?:/|:))",
-        rf"\g<1>{bundle}/",
-        block,
-    )
+    mount_source = "${SWATCHARR_CONFIG_PATH}/"
 
-    # Servarr caches assets for a year. Change their public URLs when Maraudarr ships new styles.
-    public_root = "/UI/Content/swatcharr/"
-    block = block.replace(public_root, f"{public_root}{Path(bundle).name}/")
+    #
+    # Standard stacks keep only the original app mounts.
+    #
+    if not bundle:
+        block = "".join(
+            line for line in block.splitlines(keepends=True) if mount_source not in line
+        )
+    else:
+        block = re.sub(
+            r"(\$\{SWATCHARR_CONFIG_PATH\}/)(?!state(?:/|:))",
+            rf"\g<1>{bundle}/",
+            block,
+        )
 
-    # Identify this preset even when it runs without Homepage or uses a custom Compose project name.
-    block = block.replace(
-        'SWATCHARR_PRESET: ""', f"SWATCHARR_PRESET: {json.dumps(plan.preset.title)}"
-    )
-    block = block.replace(
-        'SWATCHARR_SERVICES: ""', f'SWATCHARR_SERVICES: "{",".join(plan.service_ids)}"'
-    )
+        #
+        # Servarr caches assets for a year. Change their public URLs when Maraudarr ships new styles.
+        #
+        public_root = "/UI/Content/swatcharr/"
+        block = block.replace(public_root, f"{public_root}{Path(bundle).name}/")
 
+        #
+        # Identify this preset even without Homepage or with a custom Compose project name.
+        #
+        block = block.replace(
+            'SWATCHARR_PRESET: ""', f"SWATCHARR_PRESET: {json.dumps(plan.preset.title)}"
+        )
+        block = block.replace(
+            'SWATCHARR_SERVICES: ""', f'SWATCHARR_SERVICES: "{",".join(plan.service_ids)}"'
+        )
+
+    #
     # Keep the generated mount and environment groups readable after expanding their values.
+    #
     def align_group(match: re.Match[str]) -> str:
         """Keep the generated group aligned after expanding its mount paths."""
         entries: list[tuple[str, str]] = []
@@ -307,8 +321,13 @@ def _swatcharr_chart(block: str, bundle: str, plan: StackPlan) -> str:
 
         return aligned_yaml_lines(entries, indent=6)
 
-    group = r"^      (?:- \$\{SWATCHARR_CONFIG_PATH\}|SWATCHARR_(?:PRESET|SERVICES|ALLOWED_HOST):)[^\n]+"
-    return re.sub(rf"{group}(?:\n{group})*", align_group, block, flags=re.MULTILINE)
+    #
+    # Measure the complete mount group again after optional paths are expanded or removed.
+    #
+    mount = r"      - (?:\$\{|/)[^\n#]+#[^\n]+"
+    setting = r"      SWATCHARR_(?:PRESET|SERVICES|ALLOWED_HOST):[^\n#]+#[^\n]+"
+    groups = rf"(?<=    volumes:\n){mount}(?:\n{mount})*|^{setting}(?:\n{setting})*"
+    return re.sub(groups, align_group, block, flags=re.MULTILINE)
 
 
 def render_compose(catalog: Catalog, plan: StackPlan, *, include_podcasts: bool = False) -> str:
@@ -338,7 +357,7 @@ def render_compose(catalog: Catalog, plan: StackPlan, *, include_podcasts: bool 
         for name in service.compose_services:
             block = extract_service(source, name)
 
-            if bundle:
+            if "${SWATCHARR_CONFIG_PATH}/" in block:
                 block = _swatcharr_chart(block, bundle, plan)
 
             if name == "audiobookshelf" and not include_podcasts:
@@ -426,15 +445,7 @@ def _filter_homepage_env(
     for heading, keep in groups.items():
         if keep:
             continue
-        # Homepage environment groups use stable project-owned headings. Work
-        # between headings so comments and assignment order remain untouched.
-        marker = f"# {heading}\n"
-        start = section.find(marker)
-        if start < 0:
-            continue
-        next_group = section.find("\n# Homepage ", start + len(marker))
-        end = len(section) if next_group < 0 else next_group + 1
-        section = section[:start].rstrip() + "\n\n" + section[end:].lstrip("\n")
+        section = remove_comment_group(section, heading, indent=0)
     return section.rstrip("\n") + "\n"
 
 
@@ -487,46 +498,6 @@ def _upgrade_homepage_links(rendered: str, existing: dict[str, str]) -> None:
 
         if saved and saved[1] in previous_defaults:
             existing[key] = link[0] + (saved[2] or "")
-
-
-def _rename_swatcharr_settings(existing: dict[str, str]) -> None:
-    """Move saved picker settings and their Compose references to the Swatcharr names."""
-    names = {
-        f"APPEARANCE_{field}": f"SWATCHARR_{field}"
-        for field in ("TAG", "WEBUI_PORT", "CONFIG_PATH", "ALLOWED_HOST")
-    }
-    names["HOMEPAGE_VAR_APPEARANCE_HREF"] = "HOMEPAGE_VAR_SWATCHARR_HREF"
-
-    # An explicit new assignment wins even if the old assignment appears later in the file.
-    for old, new in names.items():
-        if old in existing:
-            line = existing.pop(old)
-            existing.setdefault(new, new + line[len(old) :])
-
-    # Only unquoted and double-quoted values interpolate variables. Keep literal dollars and comments intact.
-    reference = re.compile(r"\\.|\$\$|(\$\{?)([A-Za-z_][A-Za-z0-9_]*)")
-    value_content = re.compile(r'\s*"(?:\\.|[^"\\])*"|.*?(?=\s+#|$)')
-
-    def rename_reference(match: re.Match[str]) -> str:
-        """Replace only a known, interpolated name while preserving its dollar syntax."""
-        name = match[2]
-        return match[1] + names[name] if name in names else match[0]
-
-    for key, line in existing.items():
-        if "APPEARANCE_" not in line:
-            continue
-
-        value = line.partition("=")[2]
-        if value.lstrip().startswith("'"):
-            continue
-
-        existing[key] = (
-            key
-            + "="
-            + value_content.sub(
-                lambda match: reference.sub(rename_reference, match[0]), value, count=1
-            )
-        )
 
 
 def _preserve_whisparr_image_settings(existing: dict[str, str]) -> None:
@@ -625,20 +596,6 @@ def _generate_first_run_secrets(rendered: str, existing: dict[str, str]) -> str:
     return rendered
 
 
-def _fragment_body(source: str) -> str:
-    """Keep a fragment's service comments under the generated file's own license header."""
-    header, separator, body = source.partition("\n\n")
-
-    # Strip only our standard Apache header; additional attribution stays with its source.
-    if separator and re.fullmatch(
-        r"#\n# Copyright [0-9-]+ Scott Gigawatt\n#\n# SPDX-License-Identifier: Apache-2\.0\n#\n# [^\n]+\n#",
-        header,
-    ):
-        return body
-
-    return source
-
-
 def render_environment(
     catalog: Catalog,
     plan: StackPlan,
@@ -667,7 +624,7 @@ def render_environment(
     existing_project = existing_path is not None and existing_path.is_file()
     rendered_sections = [base_source]
     for service in plan.services:
-        section = _fragment_body(catalog.source_path(service.environment).read_text())
+        section = catalog.source_path(service.environment).read_text()
 
         # A standalone configuration generator has no Gluetun tunnel to monitor.
         if service.id == "privateerr" and "gluetun" not in selected:
@@ -789,7 +746,6 @@ def render_environment(
                 f"host.or.ip:{offset_port}",
             )
     existing = _existing_values(existing_path) if existing_path else {}
-    _rename_swatcharr_settings(existing)
     _upgrade_homepage_links(rendered, existing)
     _preserve_whisparr_image_settings(existing)
     if generate_secrets:
@@ -891,7 +847,7 @@ def render_homepage_services(catalog: Catalog, plan: StackPlan) -> str:
             "whisparr-alt",
         }:
             fragment = homepage_root / "fragments" / f"{service_id}.yaml"
-            media_cards.append(_fragment_body(fragment.read_text()).strip("\n"))
+            media_cards.append(fragment.read_text().strip("\n"))
         else:
             media_cards.append(_homepage_card(source, label))
 
@@ -914,7 +870,7 @@ def render_homepage_services(catalog: Catalog, plan: StackPlan) -> str:
     ):
         if service_id in selected:
             fragment = homepage_root / "fragments" / f"{service_id}.yaml"
-            download_cards.append(_fragment_body(fragment.read_text()).strip("\n"))
+            download_cards.append(fragment.read_text().strip("\n"))
     if "speedtest-tracker" in selected:
         download_cards.append(_homepage_card(source, "Speedtest Tracker"))
 
@@ -988,64 +944,15 @@ def _seed_config_tree(source_root: Path, destination_root: Path) -> None:
         destination_path.chmod(source_path.stat().st_mode & 0o777)
 
 
-def _swatcharr_initial_style(source: Path, config_path: Path) -> bytes:
-    """Carry over only local palette imports from a physical preview state file."""
-    default = (source / "state/selected.css").read_bytes()
-    previous = config_path / "appearance/state/selected.css"
-
-    # A linked selection or parent directory may point at private files outside this project.
-    directories = (config_path, previous.parent.parent, previous.parent)
-    if any(path.is_symlink() for path in (*directories, previous)) or not previous.is_file():
-        return default
-
-    # A picker selection contains only a few short imports; leave other operator content in place.
-    with previous.open("rb") as stylesheet:
-        candidate = stylesheet.read(513)
-
-    if len(candidate) > 512:
-        return default
-
-    # The earliest preview used a single app-local palette wrapper.
-    wrapper = re.fullmatch(
-        rb'@import url\("\.\./assets/(nord|dracula|hotline)\.css"\);\n', candidate
-    )
-    if wrapper:
-        return (
-            b'@import url("../assets/base.css");\n@import url("../shared/'
-            + wrapper[1]
-            + b'.css");\n'
-        )
-
-    base = b'@import url("../assets/base.css");\n'
-    rule = rb'@import url\("\.\./shared/([a-z0-9-]+)\.css"\);\n'
-    if not candidate.startswith(base) or not re.fullmatch(
-        b"(?:" + rule + b")+", candidate[len(base) :]
-    ):
-        return default
-
-    # Accept only imports whose target actually ships inside the read-only bundled styles.
-    for name in re.findall(rule, candidate[len(base) :]):
-        if not (source / "assets/shared" / (name.decode("ascii") + ".css")).is_file():
-            return default
-
-    return candidate
-
-
-def _write_swatcharr(catalog: Catalog, config_path: Path, environment: str) -> None:
+def _write_swatcharr(catalog: Catalog, destination: Path) -> None:
     """Publish a complete, versioned bundle and preserve the deployment's writable state."""
     source = catalog.config_path(catalog.services["swatcharr"])
-    legacy = config_path / "appearance"
-
-    # Regenerated preview projects keep their managed bind path, including an explicit old default.
-    old_path = re.search(
-        r"""^SWATCHARR_CONFIG_PATH=[ \t]*(["']?)(?:\./config/appearance|\$\{SWATCHARR_CONFIG_PATH:-\./config/appearance\})\1[ \t]*(?:#.*)?$""",
-        environment,
-        re.MULTILINE,
-    )
-    destination = legacy if old_path else config_path / "swatcharr"
     revision, files = _swatcharr_bundle(catalog)
     bundle = destination / revision
 
+    #
+    # Complete each revision in a sibling directory before making it available for mounting.
+    #
     if not bundle.exists():
         bundle.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=bundle.parent) as temporary:
@@ -1056,7 +963,9 @@ def _write_swatcharr(catalog: Catalog, config_path: Path, environment: str) -> N
                 path.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(source / relative, path)
 
+            #
             # Two generators may finish the same immutable bundle at the same time.
+            #
             try:
                 staged.rename(bundle)
             except OSError as error:
@@ -1064,17 +973,21 @@ def _write_swatcharr(catalog: Catalog, config_path: Path, environment: str) -> N
                     raise
 
     selection = destination / "state/selected.css"
+
+    #
+    # Operator-owned selections survive regeneration even when packaged styles change.
+    #
     if selection.exists() or selection.is_symlink():
         return
 
-    # A fresh or explicitly moved config directory receives only a recognized preview selection.
-    seed = _swatcharr_initial_style(source, config_path)
     selection.parent.mkdir(parents=True, exist_ok=True)
 
+    #
     # Publish a complete initial file without replacing a palette saved by another writer.
+    #
     with tempfile.TemporaryDirectory(dir=selection.parent) as temporary:
         staged = Path(temporary) / "selected.css"
-        staged.write_bytes(seed)
+        shutil.copyfile(source / "state/selected.css", staged)
         staged.chmod(0o644)
 
         try:
@@ -1083,24 +996,27 @@ def _write_swatcharr(catalog: Catalog, config_path: Path, environment: str) -> N
             pass
 
 
-def _homepage_swatcharr(stylesheet: Path, enabled: bool) -> None:
-    """Change only the empty seed or the exact import owned by Swatcharr."""
+def _homepage_swatcharr(stylesheet: Path, seed: Path, enabled: bool) -> None:
+    """Manage the shared import only while the dashboard uses its untouched stylesheet."""
     if stylesheet.is_symlink() or not stylesheet.is_file():
         return
 
-    owned = '@import url("../../images/swatcharr/state/selected.css");\n'
-    legacy = '@import url("../../images/plundarr-appearance/state/selected.css");\n'
+    #
+    # The checked-in Homepage seed supplies the same header in both generated stylesheets.
+    #
+    native = seed.read_text()
+    themed = native.rstrip("\n") + '\n\n@import url("../../images/swatcharr/state/selected.css");\n'
     current = stylesheet.read_bytes()
-    desired = owned if enabled else ""
+    desired = themed if enabled else native
 
-    # Migrate only Maraudarr's exact seed, leaving any operator additions intact.
-    if current in (b"", owned.encode(), legacy.encode()) and current != desired.encode():
+    #
+    # Preserve every operator edit while allowing an empty dashboard stylesheet to opt in.
+    #
+    if current in (b"", native.encode(), themed.encode()) and current != desired.encode():
         _atomic_write(stylesheet, desired, stylesheet.stat().st_mode & 0o777)
 
 
-def write_config(
-    catalog: Catalog, plan: StackPlan, output_dir: Path, *, environment: str | None = None
-) -> Path:
+def write_config(catalog: Catalog, plan: StackPlan, output_dir: Path) -> Path:
     """Seed selected config directories and refresh generated Homepage cards.
 
     Existing application files are preserved; README seeds may be refreshed.
@@ -1110,7 +1026,6 @@ def write_config(
         catalog: Validated catalog containing shared and service config seeds.
         plan: Resolved service selection controlling generated directories.
         output_dir: Plundarr project directory that owns ``config/``.
-        environment: Rendered settings used to locate the managed Swatcharr directory.
 
     Returns:
         Path to the generated or updated config root.
@@ -1125,11 +1040,7 @@ def write_config(
 
     for service in plan.services:
         if service.id == "swatcharr":
-            if environment is None:
-                environment = render_environment(
-                    catalog, plan, output_dir / ".env", generate_secrets=False
-                )
-            _write_swatcharr(catalog, config_path, environment)
+            _write_swatcharr(catalog, config_path / service.service)
             continue
 
         _seed_config_tree(
@@ -1138,7 +1049,11 @@ def write_config(
         )
 
     if "homepage" in plan.service_ids:
-        _homepage_swatcharr(config_path / "homepage/custom.css", "swatcharr" in plan.service_ids)
+        _homepage_swatcharr(
+            config_path / "homepage/custom.css",
+            catalog.config_path(catalog.services["homepage"]) / "custom.css",
+            "swatcharr" in plan.service_ids,
+        )
         _atomic_write(
             config_path / "homepage" / "services.yaml",
             render_homepage_services(catalog, plan),
@@ -1301,8 +1216,10 @@ def write_stack(
         validate_compose(staging_dir)
         _ensure_themerr_key(plan, output_dir, environment)
 
+        #
         # Install the complete bundle before publishing Compose mounts that depend on it.
-        config_path = write_config(catalog, plan, output_dir, environment=environment)
+        #
+        config_path = write_config(catalog, plan, output_dir)
         os.replace(staged_compose, compose_path)
         os.replace(staged_env, env_path)
         os.replace(staged_example_env, example_env_path)

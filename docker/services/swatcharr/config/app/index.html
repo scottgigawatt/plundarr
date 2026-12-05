@@ -4,7 +4,7 @@
 
   SPDX-License-Identifier: Apache-2.0
 
-  index.html: Choose a palette and app-specific appearance options for one stack.
+  index.html: Choose a palette and app-specific visual options for one stack.
   -->
 <html lang="en">
   <head>
@@ -18,7 +18,9 @@
     <script src="swatcharr.js" defer></script>
   </head>
   <body>
-    <!-- Identify the saved palette even while the operator is previewing a different one. -->
+    <!--
+      Show the saved theme while another palette is being previewed.
+    -->
     <header class="masthead">
       <div class="width masthead-inner">
         <span class="brand">
@@ -39,7 +41,6 @@
       <p class="intro" id="intro">Preview a palette, then apply it to the apps in this stack.</p>
       <noscript>Enable JavaScript to preview and apply themes.</noscript>
 
-      <!-- The complete page previews the palette. Only the Apply action writes a stack preference. -->
       <form id="picker">
         <div class="layout">
           <div class="gallery">
@@ -52,7 +53,6 @@
             </fieldset>
           </div>
 
-          <!-- This summary stays in reach while browsing palettes on larger screens. -->
           <aside class="summary" aria-label="Selected theme">
             <div class="poster" aria-hidden="true">
               <div class="contours"></div>
@@ -73,7 +73,9 @@
             </div>
           </aside>
 
-          <!-- Hide optional controls when the generated project has no compatible apps. -->
+          <!--
+            Show add-ons only when this stack includes compatible apps.
+          -->
           <fieldset id="extras" class="extras" disabled hidden>
             <legend>Add-ons</legend>
             <p class="hint">Optional changes for individual apps.</p>
@@ -87,7 +89,9 @@
       </form>
     </main>
 
-    <!-- The native dialog contains keyboard focus and returns it to the banner that opened it. -->
+    <!--
+      The dialog returns focus to the control that opened it.
+    -->
     <dialog id="viewer" aria-labelledby="viewer-title">
       <div class="viewer-head">
         <h2 id="viewer-title">Theme screenshots</h2>

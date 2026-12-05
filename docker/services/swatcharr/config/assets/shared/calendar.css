@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: MIT
  *
- * calendar.css: Scope theme.park add-ons to their matching app.
+ * calendar.css: Apply theme.park calendar colors to Radarr, Lidarr, and Whisparr.
  */
 
 @scope (html[data-swatcharr-app="radarr"]) {

@@ -23,15 +23,8 @@ from maraudarr.ui import UI, UserCancelled
 
 
 def _comma_set(value: str | None) -> set[str]:
-    """Normalize service selections and accept the earlier picker name."""
-    names = {item.strip() for item in (value or "").split(",") if item.strip()}
-
-    # Keep existing build commands working when they name the earlier preview service.
-    if "appearance" in names:
-        names.remove("appearance")
-        names.add("swatcharr")
-
-    return names
+    """Normalize a comma-separated CLI value and discard empty entries."""
+    return {item.strip() for item in (value or "").split(",") if item.strip()}
 
 
 def _add_output_arguments(parser: argparse.ArgumentParser) -> None:

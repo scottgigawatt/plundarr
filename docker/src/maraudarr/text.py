@@ -296,26 +296,26 @@ def strip_yaml_key(block: str, key: str) -> str:
     return "".join(lines[:start] + lines[end:]).rstrip("\n") + "\n"
 
 
-def remove_comment_group(block: str, heading: str) -> str:
-    """Remove one Homepage environment group identified by its heading.
+def remove_comment_group(block: str, heading: str, *, indent: int = 6) -> str:
+    """Remove one blank-line-delimited Homepage setting group and its comment frame.
 
     Args:
-        block: Homepage Compose service block.
+        block: Homepage Compose service or environment fragment.
         heading: Exact project-owned comment text introducing the group.
+        indent: Number of spaces preceding a heading in this fragment.
 
     Returns:
-        The normalized block, unchanged when the heading is absent.
+        The original text with the matching group removed.
     """
-    marker = f"      # {heading}\n"
-    start = block.find(marker)
-    if start < 0:
-        return block
-    next_heading = block.find("\n      # Homepage ", start + len(marker))
-    if next_heading < 0:
-        next_heading = block.find("\n    # ", start + len(marker))
-    if next_heading < 0:
-        next_heading = len(block)
-    return block[:start].rstrip() + "\n\n" + block[next_heading + 1 :].lstrip("\n")
+    marker = " " * indent + "# " + heading
+    paragraphs = block.split("\n\n")
+
+    #
+    # Match the complete heading line so neighboring groups retain their own comments.
+    #
+    return "\n\n".join(
+        paragraph for paragraph in paragraphs if marker not in paragraph.splitlines()
+    )
 
 
 def aligned_yaml_lines(entries: list[tuple[str, str]], indent: int) -> str:

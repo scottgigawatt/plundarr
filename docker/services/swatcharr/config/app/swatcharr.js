@@ -28,10 +28,11 @@ let stylesheet = null;
 let viewedTheme;
 let screenshotIndex = 0;
 
-// A confirmed server rejection can explain how to retry. An interrupted save needs a fresh read.
+//
+// Show recovery advice when the server confirms why a request failed.
+//
 class PreferenceError extends Error {}
 
-// Keep changes in memory until the operator applies them, including in the offline demo.
 function copyPreference(preference) {
   return { theme: preference.theme, addons: [...preference.addons] };
 }
@@ -49,12 +50,16 @@ function difference() {
   return !saved || saved.theme !== draft.theme || saved.addons.join() !== draft.addons.join();
 }
 
-// Relative asset paths work from both the generated web service and the local HTML preview.
+//
+// Use the same relative image paths in hosted and offline previews.
+//
 function previewImage(theme, kind) {
   return `previews/${theme.id}-${kind}.webp`;
 }
 
-// The header follows the saved preference while the rest of the page previews the draft.
+//
+// Keep the saved theme in the header while previewing another palette.
+//
 function showActiveTheme() {
   const banner = document.querySelector("#active-banner");
   const name = document.querySelector("#current");
@@ -70,7 +75,9 @@ function showActiveTheme() {
   name.hidden = false;
   name.textContent = theme?.name || "Unknown";
 
-  // Keep the accessible text until the exact saved banner loads, including on a slow connection.
+  //
+  // Keep the text label visible until the saved banner loads.
+  //
   if (theme?.screenshots.length) {
     banner.alt = theme.name;
     banner.onload = () => {
@@ -86,7 +93,9 @@ function showActiveTheme() {
   }
 }
 
-// Load one full screenshot at a time. Browsing examples leaves the form's draft untouched.
+//
+// Keep gallery navigation independent of the draft theme.
+//
 function showScreenshot() {
   const apps = viewedTheme.screenshots;
   const app = apps[screenshotIndex];
@@ -107,21 +116,24 @@ function openScreenshots(theme) {
   viewer.showModal();
 }
 
-// Wrap the gallery at either end so both directions work with a mouse, keyboard or touch.
 function moveScreenshot(offset) {
   const count = viewedTheme.screenshots.length;
   screenshotIndex = (screenshotIndex + offset + count) % count;
   showScreenshot();
 }
 
-// Each preview references a bundled stylesheet on the current origin. Ignore late load errors.
+//
+// Report stylesheet failures only for the currently selected preview.
+//
 function previewTheme(theme) {
   theme.swatches.forEach((color, index) => {
     document.documentElement.style.setProperty(["--chip-a", "--chip-b", "--chip-c"][index], color);
   });
   document.querySelector("#selected-name").textContent = theme.name;
 
-  // App default has no upstream screenshot because each application uses its native design.
+  //
+  // Native app styling has no shared preview image.
+  //
   const hasPreview = theme.screenshots.length > 0;
   document.querySelector(".poster").hidden = hasPreview;
   selectedPreview.hidden = !hasPreview;
@@ -159,7 +171,9 @@ function previewTheme(theme) {
   document.head.append(link);
 }
 
-// Native radio and checkbox controls retain their labels and keyboard navigation as the page changes.
+//
+// Build labeled native controls for keyboard navigation.
+//
 function renderCatalog() {
   for (const theme of catalog.themes) {
     const card = document.createElement("div");
@@ -184,7 +198,9 @@ function renderCatalog() {
       swatch.append(strip);
     }
 
-    // A distinct banner button opens examples without changing the selected palette.
+    //
+    // Keep screenshot browsing separate from palette selection.
+    //
     if (theme.screenshots.length) {
       const button = document.createElement("button");
       const banner = document.createElement("img");
@@ -198,10 +214,9 @@ function renderCatalog() {
       button.addEventListener("click", () => openScreenshots(theme));
       card.append(button);
     } else {
-      // Keep the native option aligned with the artwork while distinguishing it from a gallery.
       const native = document.createElement("span");
       native.className = "native-banner";
-      native.textContent = "Native appearance";
+      native.textContent = "Native theme";
       card.append(native);
     }
 
@@ -210,7 +225,6 @@ function renderCatalog() {
     choices.append(card);
   }
 
-  // The running picker receives only the integrations and add-ons present in this generated stack.
   for (const addon of catalog.addons) {
     const label = document.createElement("label");
     const input = document.createElement("input");
@@ -266,7 +280,6 @@ function refreshControls() {
   revert.disabled = busy;
 }
 
-// Validate the server's selection against the same catalog used to build the controls.
 async function requestPreference(options = {}) {
   const response = await fetch("/api/theme", { cache: "no-store", ...options });
 
@@ -291,7 +304,9 @@ async function requestPreference(options = {}) {
     throw new Error("The saved preference is unrecognized.");
   }
 
-  // A regenerated project may retain a preference for an app that has since been deselected.
+  //
+  // Ignore saved add-ons for apps removed during regeneration.
+  //
   const available = new Set(catalog.addons.map((addon) => addon.id));
   const enabled = [...new Set(selectedAddons.filter((id) => available.has(id)))].sort();
   return { theme: result.theme, addons: enabled };
@@ -317,13 +332,17 @@ async function initialize() {
 
       catalog = await response.json();
 
-      // The generated preset identifies the NAS stack even when its picker is opened directly.
+      //
+      // Identify this stack when the picker is opened directly.
+      //
       if (catalog.preset) {
         document.querySelector("#preset-name").textContent = catalog.preset;
         document.title = `Swatcharr · ${catalog.preset}`;
       }
 
-      // Keep the generic mark until this preset's artwork has loaded successfully.
+      //
+      // Keep the generic mark visible until the preset badge loads.
+      //
       if (catalog.badge) {
         const badge = document.querySelector("#preset-badge");
         badge.addEventListener("load", () => {
@@ -364,7 +383,9 @@ form.addEventListener("change", (event) => {
   if (input.name === "theme") {
     draft.theme = input.value;
 
-    // App default fully restores the native appearance, including any optional add-ons.
+    //
+    // Clear add-ons when restoring native app styling.
+    //
     if (input.value === "default") {
       draft.addons = [];
     }
@@ -417,7 +438,6 @@ form.addEventListener("submit", async (event) => {
   }
 });
 
-// The native dialog handles Escape, focus trapping and focus restoration after dismissal.
 selectedPreview.addEventListener("click", () => openScreenshots(themeById(draft.theme)));
 document.querySelector("#viewer-close").addEventListener("click", () => viewer.close());
 document.querySelector("#viewer-prev").addEventListener("click", () => moveScreenshot(-1));

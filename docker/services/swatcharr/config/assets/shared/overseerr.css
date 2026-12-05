@@ -1,5 +1,13 @@
+/*
+ * Copyright (c) 2019 GilbN
+ *
+ * SPDX-License-Identifier: MIT
+ *
+ * overseerr.css: Define the theme.park Overseerr palette.
+ */
+
 :root {
-  --main-bg-color:  linear-gradient(360deg, hsl(221, 39%, 11%) 65%, hsl(215, 28%, 17%) 100%);
+  --main-bg-color: linear-gradient(360deg, hsl(221, 39%, 11%) 65%, hsl(215, 28%, 17%) 100%);
 
   --modal-bg-color: #1f2937;
   --modal-header-color: #1f2937;
@@ -22,8 +30,8 @@
   --text-hover: #fff;
   --text-muted: #9ca3af;
 
-  /*Specials*/
-  --arr-queue-color: #6366f1; /* Servarr apps + Bazarr*/
+  /* Specials */
+  --arr-queue-color: #6366f1; /* Servarr apps and Bazarr */
   --plex-poster-unwatched: #6366f1;
   --petio-spinner: invert(24%) sepia(59%) saturate(3411%) hue-rotate(237deg) brightness(91%) contrast(96%); /* Made with https://codepen.io/jsm91/embed/ZEEawyZ */
   --gitea-color-primary-dark-4: 98, 116, 145;

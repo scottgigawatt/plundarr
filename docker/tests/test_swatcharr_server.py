@@ -38,6 +38,9 @@ class SwatcharrServerTests(unittest.TestCase):
         self.selection = self.directory / "selected.css"
         save_theme(self.selection, "default")
 
+        #
+        # Bind the HTTP handler to this test’s files so requests never reach real picker state.
+        #
         class Handler(PickerHandler):
             app_dir = self.directory
             selection = self.selection
@@ -45,6 +48,9 @@ class SwatcharrServerTests(unittest.TestCase):
             def log_message(self, format: str, *args: object) -> None:
                 """Keep expected rejected requests out of the test output."""
 
+        #
+        # Register cleanup in reverse shutdown order so failed assertions cannot strand a server thread.
+        #
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
         self.addCleanup(self.server.server_close)
         serving = Thread(target=self.server.serve_forever, kwargs={"poll_interval": 0.01})
@@ -73,8 +79,15 @@ class SwatcharrServerTests(unittest.TestCase):
     def test_switch_and_restore_default(self) -> None:
         """The single public file always reflects the browser's acknowledged choice."""
         self.assertEqual(read_selection(self.selection).theme, "default")
+        seed = Path(__file__).resolve().parents[1] / "services/swatcharr/config/state/selected.css"
+        default_stylesheet = seed.read_text()
+        self.assertIn("SPDX-License-Identifier: Apache-2.0", default_stylesheet)
+        self.assertEqual(self.selection.read_text(), default_stylesheet)
         headers = {"Origin": self.origin, "Content-Type": "application/json"}
 
+        #
+        # Compare each acknowledged choice with the stylesheet that application containers read.
+        #
         for item in CATALOG["themes"]:
             theme = item["id"]
             with self.subTest(theme=theme):
@@ -86,12 +99,17 @@ class SwatcharrServerTests(unittest.TestCase):
                 self.assertEqual(self.request("GET", "/api/theme"), (200, payload))
                 self.assertEqual(read_selection(self.selection), (theme, tuple(addons)))
                 self.assertEqual(self.selection.stat().st_mode & 0o777, 0o644)
-                self.assertTrue(self.selection.read_text().startswith(STYLESHEETS[theme]))
+                stylesheet = self.selection.read_text()
+                self.assertTrue(stylesheet.startswith(default_stylesheet))
+                self.assertTrue(stylesheet.startswith(STYLESHEETS[theme]))
 
     def test_catalog_follows_this_project(self) -> None:
         """A second NAS with a smaller preset must see only its own apps and eligible add-ons."""
         save_theme(self.selection, "nord", ("calendar",))
 
+        #
+        # Hide inapplicable add-ons without deleting the preference from the saved stylesheet.
+        #
         with (
             patch.object(PickerHandler, "preset", "Boudoirr"),
             patch.object(PickerHandler, "services", ["stash", "swatcharr"]),
@@ -129,6 +147,9 @@ class SwatcharrServerTests(unittest.TestCase):
         headers = {"Origin": self.origin, "Content-Type": "application/json"}
         valid = b'{"theme":"hotline"}'
 
+        #
+        # Each rejected request must leave the previous selection readable.
+        #
         for body, request_headers, status in (
             (valid, {**headers, "Origin": "https://untrusted.example"}, 403),
             (valid, {"Content-Type": "application/json"}, 403),
@@ -173,6 +194,9 @@ class SwatcharrServerTests(unittest.TestCase):
             with self.subTest(authority=authority):
                 self.assertFalse(trusted_host(authority, "media.example.test"))
 
+        #
+        # A matching browser origin alone cannot authorize an unlisted Host header.
+        #
         headers = {
             "Host": "rebound.example",
             "Origin": "http://rebound.example",
@@ -185,6 +209,9 @@ class SwatcharrServerTests(unittest.TestCase):
         """Remove only the pending write when publishing fails."""
         headers = {"Origin": self.origin, "Content-Type": "application/json"}
 
+        #
+        # Fail the final rename after writing the temporary stylesheet.
+        #
         with patch("os.replace", side_effect=OSError("disposable failure")):
             self.assertEqual(
                 self.request("POST", "/api/theme", b'{"theme":"nord"}', headers)[0], 500
@@ -209,7 +236,9 @@ class SwatcharrServerTests(unittest.TestCase):
         self.assertEqual(self.request("GET", "/"), (200, b"bundled picker"))
         self.assertEqual(self.request("GET", "/index.html?v=2"), (200, b"bundled picker"))
 
+        #
         # Only catalog images and original preset badges are public in the preview directory.
+        #
         previews = self.directory / "previews"
         previews.mkdir()
         (previews / "hotline-banner.webp").write_bytes(b"banner")
@@ -221,7 +250,9 @@ class SwatcharrServerTests(unittest.TestCase):
         self.assertEqual(self.request("GET", "/previews/plundarr-badge.webp"), (200, b"badge"))
         self.assertEqual(self.request("GET", "/previews/unlisted.webp")[0], 404)
 
+        #
         # Homepage and the standalone picker share one logo without exposing other files.
+        #
         code, logo = self.request("GET", "/assets/shared/swatcharr.svg")
         self.assertEqual(code, 200)
         self.assertIn(b"<svg ", logo)

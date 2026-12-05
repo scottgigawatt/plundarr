@@ -95,7 +95,9 @@ services:
       HOMEPAGE_VAR_SEERR_KEY: ${HOMEPAGE_VAR_SEERR_KEY}
       HOMEPAGE_VAR_SEERR_CONTAINER: ${COMPOSE_PROJECT_NAME}-seerr-${SEERR_TAG}
 
+      #
       # Homepage Swatcharr click target
+      #
       HOMEPAGE_VAR_SWATCHARR_HREF: ${HOMEPAGE_VAR_SWATCHARR_HREF}
 
       # Homepage Themerr click target

@@ -39,7 +39,9 @@ class NativeSwatcharrTests(unittest.TestCase):
                     ("assets/shared", "shared"),
                     ("state", "state"),
                 ):
+                    #
                     # Shared selection survives regeneration while bundled client styles are versioned.
+                    #
                     bundle = "" if source == "state" else r"bundles/[0-9a-f]{16}/"
                     self.assertRegex(
                         block,
@@ -48,7 +50,9 @@ class NativeSwatcharrTests(unittest.TestCase):
                         + re.escape(f"{source}:{target}/{destination}:ro"),
                     )
 
+                #
                 # The same preset without Swatcharr must still use the original client configuration.
+                #
                 standard = catalog.resolve("custom", selected={app})
                 self.assertNotIn("SWATCHARR_CONFIG_PATH", render_compose(catalog, standard))
 
