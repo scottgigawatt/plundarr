@@ -120,7 +120,13 @@ fieldset:disabled label {
   height: 3rem;
   flex: none;
   object-fit: contain;
-  filter: drop-shadow(0 0 1px #fffc);
+}
+
+/* A pearl backing keeps the black Boudoirr mask visible on every palette. */
+#preset-badge[src$="/boudoirr-badge.webp"] {
+  padding: 0.2rem;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #fffaf3, #e5e2e4 58%, #c9c9cd);
 }
 
 .active-status {
