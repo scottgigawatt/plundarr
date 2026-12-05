@@ -255,3 +255,36 @@ else
     echo "Neither 'docker compose' nor 'docker-compose' is available." >&2
     exit 1
 fi
+
+#
+# Check the real image export, including executable permissions and upstream notices.
+#
+run_hardened_image \
+    --volume "${smoke_output}:${output_mount}:rw" \
+    "${image}" --plain build --preset custom --add swatcharr,sonarr,homepage,stash \
+    --output "${output_mount}/custom-swatcharr"
+picker_project="${smoke_output}/custom-swatcharr"
+for bundle in "${picker_project}/config/swatcharr/bundles/"*; do
+    test ! -e "${bundle}/app"
+    test -x "${bundle}/hooks/90-swatcharr.sh"
+    test -x "${bundle}/hooks/91-swatcharr.sh"
+    test -f "${bundle}/assets/shared/THEME-PARK-LICENSE.txt"
+    test -f "${bundle}/assets/sonarr/base.css"
+    test -f "${bundle}/integrations/stash/swatcharr.yml"
+    test -f "${bundle}/LICENSE"
+done
+
+#
+# Verify that regenerating the stack preserves the saved palette and customized Homepage CSS.
+#
+printf '%s\n' '/* existing palette */' > "${picker_project}/config/swatcharr/state/selected.css"
+printf '%s\n' '/* custom dashboard */' > "${picker_project}/config/homepage/custom.css"
+run_hardened_image \
+    --volume "${smoke_output}:${output_mount}:rw" \
+    "${image}" --plain build --preset custom --add swatcharr,sonarr,homepage,stash \
+    --output "${output_mount}/custom-swatcharr"
+test "$(cat "${picker_project}/config/swatcharr/state/selected.css")" = '/* existing palette */'
+test "$(cat "${picker_project}/config/homepage/custom.css")" = '/* custom dashboard */'
+# Match the generated, unexpanded Compose expression literally.
+# shellcheck disable=SC2016
+grep -F 'SWATCHARR_IMAGE="${SWATCHARR_IMAGE:-ghcr.io/scottgigawatt/swatcharr}"' "${picker_project}/.env" >/dev/null

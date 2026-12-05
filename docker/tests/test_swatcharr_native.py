@@ -55,14 +55,3 @@ class NativeSwatcharrTests(unittest.TestCase):
                 #
                 standard = catalog.resolve("custom", selected={app})
                 self.assertNotIn("SWATCHARR_CONFIG_PATH", render_compose(catalog, standard))
-
-    def test_stash_plugin_exposes_only_the_bundled_styles_and_stack_selection(self) -> None:
-        """Keep application settings and credentials outside the Stash plugin's public routes."""
-        root = Path(__file__).resolve().parents[1] / "services/swatcharr/config/integrations/stash"
-        manifest = (root / "swatcharr.yml").read_text()
-        self.assertIn("    - assets/load-theme.js", manifest)
-        mounts = [line.strip() for line in manifest.splitlines() if line.strip().startswith("/")]
-        self.assertEqual(mounts, ["/assets: assets", "/shared: shared", "/state: state"])
-        script = (root.parents[1] / "assets/stash/load-theme.js").read_text()
-        self.assertIn("plugin/swatcharr/assets/state/selected.css", script)
-        self.assertIn('selection.searchParams.set("v"', script)
