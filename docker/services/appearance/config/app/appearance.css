@@ -120,6 +120,7 @@ fieldset:disabled label {
   height: 3rem;
   flex: none;
   object-fit: contain;
+  filter: drop-shadow(0 0 1px #fffc);
 }
 
 .active-status {
@@ -141,6 +142,15 @@ fieldset:disabled label {
   color: var(--ink);
   background: var(--panel);
   border: 1px solid var(--line);
+}
+
+/* Crop the wide gallery banner around its original lettering at header size. */
+#active-banner {
+  width: 9rem;
+  height: 2rem;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  border-radius: 0.45rem;
 }
 
 .preview-mode {
@@ -675,8 +685,15 @@ summary:focus-visible,
   }
 
   .active-status {
+    flex-direction: column;
+    align-items: flex-end;
     gap: 0.25rem;
     font-size: 0.7rem;
+  }
+
+  #active-banner {
+    width: 6.9rem;
+    height: 1.6rem;
   }
 
   .active-status strong {

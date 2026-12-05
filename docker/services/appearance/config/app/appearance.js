@@ -51,6 +51,38 @@ function previewImage(theme, kind) {
   return `previews/${theme.id}-${kind}.webp`;
 }
 
+// The header follows the saved preference while the rest of the page previews the draft.
+function showActiveTheme() {
+  const banner = document.querySelector("#active-banner");
+  const name = document.querySelector("#current");
+  const theme = saved && themeById(saved.theme);
+  const id = theme?.id || "";
+
+  if (banner.dataset.theme === id) {
+    return;
+  }
+
+  banner.dataset.theme = id;
+  banner.hidden = true;
+  name.hidden = false;
+  name.textContent = theme?.name || "Unknown";
+
+  // Keep the accessible text until the exact saved banner loads, including on a slow connection.
+  if (theme?.screenshots.length) {
+    banner.alt = theme.name;
+    banner.onload = () => {
+      if (banner.dataset.theme === id) {
+        banner.hidden = false;
+        name.hidden = true;
+      }
+    };
+    banner.src = previewImage(theme, "banner");
+  } else {
+    banner.onload = null;
+    banner.removeAttribute("src");
+  }
+}
+
 // Load one full screenshot at a time. Browsing examples leaves the form's draft untouched.
 function showScreenshot() {
   const apps = viewedTheme.screenshots;
@@ -224,7 +256,7 @@ function refreshControls() {
     theme.id === "default"
       ? "Choose a theme to enable optional app changes."
       : "Optional changes for individual apps.";
-  document.querySelector("#current").textContent = saved ? themeById(saved.theme).name : "Unknown";
+  showActiveTheme();
   form.dataset.dirty = String(difference());
   apply.disabled = busy || !difference();
   revert.hidden = !saved || !difference();
