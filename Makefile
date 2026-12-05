@@ -349,7 +349,7 @@ DOCKER_BUILDX         ?= $(DOCKER_BIN) buildx
 BUILDX_BUILDER_NAME   ?= plundarr-local
 BUILDX_BUILDER_DRIVER ?= docker-container
 BUILDKIT_PARALLELISM  ?= recommend
-BUILDX_HELPER          := scripts/synology/buildx.sh
+BUILDX_HELPER         := scripts/synology/buildx.sh
 BUILDX_LOGIN_SHELL    ?=
 
 #
