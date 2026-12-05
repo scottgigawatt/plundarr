@@ -1,0 +1,4 @@
+    - Appearance:
+        icon: mdi-palette
+        href: {{HOMEPAGE_VAR_APPEARANCE_HREF}}
+        description: Radarr and Sonarr colors

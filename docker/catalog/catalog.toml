@@ -300,6 +300,15 @@ category = "Plex utilities"
 url = "https://tautulli.com"
 order = 460
 
+# Appearance shares a local palette across the selected Radarr and Sonarr web clients.
+[services.appearance]
+title = "Appearance"
+description = "Switches the local color palette for Radarr and Sonarr."
+category = "Media experience"
+url = "https://github.com/scottgigawatt/plundarr"
+order = 790
+recommended = ["radarr", "sonarr"]
+
 # Homepage is the optional dashboard for the generated fleet.
 [services.homepage]
 title = "Homepage"

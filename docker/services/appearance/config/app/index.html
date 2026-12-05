@@ -1,0 +1,92 @@
+<!doctype html>
+<!--
+  Copyright 2025-2026 Scott Gigawatt
+
+  SPDX-License-Identifier: Apache-2.0
+
+  index.html: Preview and select the web theme for a Plundarr stack.
+  -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>Appearance · Plundarr</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="appearance.css" />
+    <script src="appearance.js" defer></script>
+  </head>
+  <body>
+    <header class="masthead">
+      <div class="width">
+        <span class="brand"><span class="mark" aria-hidden="true">✥</span> Plundarr</span>
+        <span class="preview-tag" id="local-tag" hidden>Local preview</span>
+      </div>
+    </header>
+    <main class="width">
+      <h1>Appearance</h1>
+      <p class="intro" id="intro">Choose a shared theme for your stack’s supported web apps.</p>
+      <noscript>Enable JavaScript to use the theme picker.</noscript>
+
+      <div class="layout">
+        <form id="picker">
+          <fieldset id="palettes" disabled>
+            <legend>Stack theme</legend>
+            <label class="choice" data-palette="default">
+              <input type="radio" name="theme" value="default" checked />
+              <span>App default</span
+              ><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            </label>
+            <label class="choice" data-palette="nord">
+              <input type="radio" name="theme" value="nord" />
+              <span>Nord</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            </label>
+            <label class="choice" data-palette="dracula">
+              <input type="radio" name="theme" value="dracula" />
+              <span>Dracula</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            </label>
+            <label class="choice" data-palette="hotline">
+              <input type="radio" name="theme" value="hotline" />
+              <span>Hotline</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            </label>
+          </fieldset>
+          <div class="actions">
+            <button type="submit" id="apply" disabled>Apply theme</button>
+            <span id="current"></span>
+          </div>
+          <p role="status" id="status" aria-live="polite"></p>
+        </form>
+
+        <section class="preview" aria-labelledby="preview-title">
+          <header class="preview-header">
+            <h2 id="preview-title">Palette preview</h2>
+            <div class="switch" role="group" aria-label="Preview app">
+              <button type="button" data-app="radarr" aria-pressed="true">Radarr</button>
+              <button type="button" data-app="sonarr" aria-pressed="false">Sonarr</button>
+            </div>
+          </header>
+          <div class="sample" id="sample" data-palette="default" data-app="radarr">
+            <div class="sample-bar">
+              <strong id="app-name">Radarr</strong><span id="palette-name">App default</span>
+            </div>
+            <div class="sample-body">
+              <div class="sample-nav">
+                <b id="nav-library">Movies</b><span>Calendar</span><span>Activity</span>
+              </div>
+              <div class="sample-list">
+                <div class="sample-heading">
+                  <strong id="library-title">Movies</strong><small>Library</small>
+                </div>
+                <div class="sample-titles" id="titles"></div>
+              </div>
+            </div>
+          </div>
+          <p class="caption">
+            Sample library and interface colors. Reload an enabled app after applying a theme to see
+            its full design.
+          </p>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

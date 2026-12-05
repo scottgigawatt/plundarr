@@ -31,6 +31,10 @@ services:
 
     # Mount host directories into the container
     volumes:
+      - ${APPEARANCE_CONFIG_PATH}/hooks/90-plundarr-appearance.sh:/custom-cont-init.d/90-plundarr-appearance.sh:ro  # Link the local theme after the web UI loads its own styles
+      - ${APPEARANCE_CONFIG_PATH}/assets/radarr:/app/radarr/bin/UI/Content/plundarr-appearance/assets:ro            # Serve the bundled palettes from this application
+      - ${APPEARANCE_CONFIG_PATH}/assets/shared:/app/radarr/bin/UI/Content/plundarr-appearance/shared:ro            # Load the shared palette definitions and browser helper
+      - ${APPEARANCE_CONFIG_PATH}/state:/app/radarr/bin/UI/Content/plundarr-appearance/state:ro                     # Read the shared palette selection on page reload
       - ${RADARR_CONFIG_PATH}:/config:rw      # Database and Radarr configs
       - ${HOST_DOWNLOADS_PATH}:/downloads:rw  # Location of download managers output directory
       - ${HOST_MOVIES_PATH}:/movies:rw        # Location of movie library on disk

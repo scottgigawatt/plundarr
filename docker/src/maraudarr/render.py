@@ -168,6 +168,14 @@ def _prepare_service(
             for line in block.splitlines()
             if not any(variable in line for variable in excluded_variables)
         )
+    # The standard charts keep their original mounts until the operator selects Appearance.
+    if service_id in {"radarr", "sonarr"} and "appearance" not in selected:
+        block = "".join(
+            line
+            for line in block.splitlines(keepends=True)
+            if "${APPEARANCE_CONFIG_PATH}" not in line
+        )
+
     if service_id == "homepage":
         homepage_groups = {
             "Homepage Plex click target and widget": include_native_plex,
@@ -184,6 +192,7 @@ def _prepare_service(
             "Homepage Velvarr click target": "velvarr" in selected,
             "Homepage Cruisarr click target": "cruisarr" in selected,
             "Homepage Stash click target": "stash" in selected,
+            "Homepage Appearance click target": "appearance" in selected,
             "Homepage Themerr click target": "themerr" in selected,
             "Homepage Audiobookshelf click target": "audiobookshelf" in selected,
             "Homepage Unpackerr click target": "unpackerr" in selected,
@@ -327,6 +336,7 @@ def _filter_homepage_env(
         "Homepage Velvarr click-target variables": "velvarr" in selected,
         "Homepage Cruisarr click-target variables": "cruisarr" in selected,
         "Homepage Stash click-target variables": "stash" in selected,
+        "Homepage Appearance click-target variables": "appearance" in selected,
         "Homepage Themerr click-target variables": "themerr" in selected,
         "Homepage Audiobookshelf click-target variables": "audiobookshelf" in selected,
         "Homepage Unpackerr click-target variables": "unpackerr" in selected,
@@ -733,6 +743,7 @@ def render_homepage_services(catalog: Catalog, plan: StackPlan) -> str:
         ("velvarr", "Velvarr"),
         ("cruisarr", "Cruisarr"),
         ("themerr", "Themerr"),
+        ("appearance", "Appearance"),
         ("whisparr", "Whisparr"),
         ("whisparr-alt", "Whisparr Alt"),
         ("jellyfin", "Jellyfin"),
@@ -753,6 +764,7 @@ def render_homepage_services(catalog: Catalog, plan: StackPlan) -> str:
             "velvarr",
             "cruisarr",
             "themerr",
+            "appearance",
             "whisparr",
             "whisparr-alt",
         }:

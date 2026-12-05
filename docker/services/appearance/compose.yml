@@ -1,0 +1,43 @@
+#
+# Copyright 2025-2026 Scott Gigawatt
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# compose.yml: Serve the local palette picker for Radarr and Sonarr.
+#
+
+#
+# Define the project name for this stack.
+#
+name: ${COMPOSE_PROJECT_NAME}
+
+services:
+  #
+  # Save one stylesheet selection for the participating web interfaces.
+  #
+  appearance:
+    <<:                      # Merge shared container and security settings
+      - *rootless-container  # Run as the configured host user and group
+      - *security-hardening  # Drop capabilities and prevent privilege escalation
+
+    # Docker image and container information
+    image: python:${APPEARANCE_TAG}                                       # Run the standard-library HTTP server
+    container_name: ${COMPOSE_PROJECT_NAME}-appearance-${APPEARANCE_TAG}  # Namespace the container name by project and tag
+    hostname: appearance                                                  # Set the container hostname
+
+    # Run the picker with a read-only root filesystem.
+    read_only: true
+    command: ["python", "-B", "/app/server.py"]
+
+    # Permit an optional private reverse proxy hostname.
+    environment:
+      APPEARANCE_ALLOWED_HOST: ${APPEARANCE_ALLOWED_HOST}  # Additional trusted hostname for palette changes
+
+    # Publish the picker to clients on the trusted local network.
+    ports:
+      - ${APPEARANCE_WEBUI_PORT}:8080  # Browser access to the shared Appearance setting
+
+    # Keep code separate from the single writable palette selection.
+    volumes:
+      - ${APPEARANCE_CONFIG_PATH}/app:/app:ro      # Picker interface and server
+      - ${APPEARANCE_CONFIG_PATH}/state:/state:rw  # Persist the choice across container replacements

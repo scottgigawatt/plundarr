@@ -1,0 +1,172 @@
+#
+# Copyright 2025-2026 Scott Gigawatt
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# test_appearance_server.py: Exercise the picker HTTP contract and shared stylesheet.
+#
+
+"""Test the local appearance picker with disposable files and an ephemeral loopback port."""
+
+import tempfile
+import unittest
+from http.client import HTTPConnection
+from http.server import ThreadingHTTPServer
+from pathlib import Path
+from threading import Thread
+from unittest.mock import patch
+
+from docker.services.appearance.config.app.server import (
+    PickerHandler,
+    read_theme,
+    save_theme,
+    trusted_host,
+)
+
+
+class AppearanceServerTests(unittest.TestCase):
+    """Exercise browser requests and independent app-container reads."""
+
+    def setUp(self) -> None:
+        """Use local fixtures for UI files, preferences, and HTTP traffic."""
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.directory = Path(temporary.name)
+        self.selection = self.directory / "selected.css"
+        save_theme(self.selection, "default")
+
+        class Handler(PickerHandler):
+            app_dir = self.directory
+            selection = self.selection
+
+            def log_message(self, format: str, *args: object) -> None:
+                """Keep expected rejected requests out of the test output."""
+
+        self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        self.addCleanup(self.server.server_close)
+        serving = Thread(target=self.server.serve_forever, kwargs={"poll_interval": 0.01})
+        serving.start()
+        self.addCleanup(serving.join)
+        self.addCleanup(self.server.shutdown)
+        self.origin = f"http://127.0.0.1:{self.server.server_port}"
+
+    def request(
+        self,
+        method: str,
+        path: str,
+        body: bytes = b"",
+        headers: dict[str, str] | None = None,
+    ) -> tuple[int, bytes]:
+        """Read the complete response so socket cleanup never masks a failure."""
+        connection = HTTPConnection("127.0.0.1", self.server.server_port, timeout=3)
+
+        try:
+            connection.request(method, path, body=body, headers=headers or {})
+            response = connection.getresponse()
+            return response.status, response.read()
+        finally:
+            connection.close()
+
+    def test_switch_and_restore_default(self) -> None:
+        """The single public file always reflects the browser's acknowledged choice."""
+        self.assertEqual(self.request("GET", "/api/theme"), (200, b'{"theme": "default"}'))
+        headers = {"Origin": self.origin, "Content-Type": "application/json"}
+
+        for theme in ("dracula", "hotline", "nord", "default"):
+            with self.subTest(theme=theme):
+                payload = f'{{"theme": "{theme}"}}'.encode()
+                self.assertEqual(
+                    self.request("POST", "/api/theme", payload, headers), (200, payload)
+                )
+                self.assertEqual(self.request("GET", "/api/theme"), (200, payload))
+                self.assertEqual(read_theme(self.selection), theme)
+                self.assertEqual(self.selection.stat().st_mode & 0o777, 0o644)
+
+                if theme != "default":
+                    self.assertEqual(
+                        self.selection.read_text(), f'@import url("../assets/{theme}.css");\n'
+                    )
+
+    def test_rejected_requests_preserve_the_choice(self) -> None:
+        """A foreign origin, form, oversized body, or unlisted palette cannot save."""
+        headers = {"Origin": self.origin, "Content-Type": "application/json"}
+        valid = b'{"theme":"hotline"}'
+
+        for body, request_headers, status in (
+            (valid, {**headers, "Origin": "https://untrusted.example"}, 403),
+            (valid, {"Content-Type": "application/json"}, 403),
+            (valid, {**headers, "Content-Type": "text/plain"}, 415),
+            (b"x" * 257, headers, 413),
+            (b"invalid-json", headers, 400),
+            (b'{"theme":"../../outside"}', headers, 400),
+            (b'{"theme":[]}', headers, 400),
+            (b"null", headers, 400),
+        ):
+            with self.subTest(body=body, request_headers=request_headers):
+                self.assertEqual(
+                    self.request("POST", "/api/theme", body, request_headers)[0], status
+                )
+                self.assertEqual(read_theme(self.selection), "default")
+
+    def test_local_and_explicit_private_proxy_names(self) -> None:
+        """A matching Origin on a rebound public name still cannot change the theme."""
+        for authority in (
+            "nas",
+            "nas.local:8080",
+            "nas.home.arpa.",
+            "localhost",
+            "127.0.0.1:8080",
+            "[::1]:8080",
+            "media.example.test:443",
+        ):
+            with self.subTest(authority=authority):
+                self.assertTrue(trusted_host(authority, "MEDIA.example.test."))
+
+        for authority in (
+            "unknown.example",
+            "nas.local.example",
+            "[invalid",
+            "nas.local:70000",
+            "evil.test@nas.local",
+            "unknown.example/path",
+        ):
+            with self.subTest(authority=authority):
+                self.assertFalse(trusted_host(authority, "media.example.test"))
+
+        headers = {
+            "Host": "rebound.example",
+            "Origin": "http://rebound.example",
+            "Content-Type": "application/json",
+        }
+        self.assertEqual(self.request("POST", "/api/theme", b'{"theme":"nord"}', headers)[0], 403)
+        self.assertEqual(read_theme(self.selection), "default")
+
+    def test_failed_publish_preserves_state(self) -> None:
+        """Remove only the pending write when publishing fails."""
+        headers = {"Origin": self.origin, "Content-Type": "application/json"}
+
+        with patch("os.replace", side_effect=OSError("disposable failure")):
+            self.assertEqual(
+                self.request("POST", "/api/theme", b'{"theme":"nord"}', headers)[0], 500
+            )
+
+        self.assertEqual(list(self.directory.iterdir()), [self.selection])
+        self.assertEqual(read_theme(self.selection), "default")
+
+    def test_unrecognized_state_can_be_replaced(self) -> None:
+        """An explicit selection can repair manually edited state without erasing it on startup."""
+        self.selection.write_text("/* An unrecognized choice. */")
+        save_theme(self.selection, "default", only_if_missing=True)
+        self.assertEqual(self.request("GET", "/api/theme")[0], 409)
+        self.assertEqual(self.selection.read_text(), "/* An unrecognized choice. */")
+        headers = {"Origin": self.origin, "Content-Type": "application/json"}
+        self.assertEqual(self.request("POST", "/api/theme", b'{"theme":"nord"}', headers)[0], 200)
+        self.assertEqual(read_theme(self.selection), "nord")
+
+    def test_serves_only_picker_assets(self) -> None:
+        """The page loads from the bundle, while state and Python source remain private."""
+        (self.directory / "index.html").write_text("bundled picker")
+        self.assertEqual(self.request("GET", "/"), (200, b"bundled picker"))
+        self.assertEqual(self.request("GET", "/index.html?v=2"), (200, b"bundled picker"))
+        self.assertEqual(self.request("GET", "/server.py")[0], 404)
+        self.assertEqual(self.request("GET", "/../selected.css")[0], 404)

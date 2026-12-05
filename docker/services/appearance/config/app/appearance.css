@@ -1,0 +1,359 @@
+/*
+ * Copyright 2025-2026 Scott Gigawatt
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * appearance.css: Lay out the picker and illustrate each app palette.
+ */
+
+:root {
+  color-scheme: dark;
+  font-family: Inter, "Avenir Next", system-ui, sans-serif;
+  color: #f2f0e7;
+  background: #121b19;
+  --line: #385044;
+  --muted: #afbeb0;
+  --accent: #e2bd79;
+}
+
+* {
+  box-sizing: border-box;
+}
+body {
+  min-height: 100vh;
+  margin: 0;
+}
+button,
+input {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+}
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid #fff3d3;
+  outline-offset: 3px;
+}
+[hidden] {
+  display: none !important;
+}
+.width {
+  width: min(1100px, 100% - 3rem);
+  margin-inline: auto;
+}
+
+.masthead {
+  border-bottom: 1px solid var(--line);
+}
+.masthead .width {
+  min-height: 4.3rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-weight: 750;
+  font-size: 1.22rem;
+}
+.mark {
+  color: var(--accent);
+  font-size: 2.1rem;
+  line-height: 1;
+}
+.preview-tag {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+main {
+  padding-block: clamp(2.5rem, 7vw, 5.5rem) 2rem;
+}
+h1 {
+  margin: 0;
+  font:
+    500 clamp(3.2rem, 7vw, 5.4rem)/1 "Baskervville",
+    Georgia,
+    "Times New Roman",
+    serif;
+  letter-spacing: -0.055em;
+}
+.intro {
+  color: var(--muted);
+  margin: 1rem 0 clamp(2rem, 5vw, 3.8rem);
+  line-height: 1.65;
+}
+.layout {
+  display: grid;
+  grid-template-columns: minmax(15rem, 0.82fr) minmax(0, 1.6fr);
+  gap: clamp(2rem, 5vw, 4.3rem);
+}
+fieldset {
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+legend,
+h2 {
+  color: #edf2e8;
+  font-size: 1.15rem;
+  font-weight: 650;
+  margin: 0;
+  padding: 0;
+}
+legend {
+  margin-bottom: 1.15rem;
+}
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-height: 3.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.65rem;
+  margin-bottom: 0.5rem;
+  padding: 0.7rem 1rem;
+  background: #1a2621;
+  cursor: pointer;
+}
+.choice:hover {
+  border-color: #788e79;
+}
+.choice:has(:checked) {
+  border-color: var(--accent);
+  background: #2b3024;
+}
+.choice input {
+  margin: 0;
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--accent);
+}
+.choice span:first-of-type {
+  font-weight: 600;
+}
+.dots {
+  display: inline-flex;
+  margin-left: auto;
+  padding-right: 0.1rem;
+}
+.dots i {
+  width: 0.95rem;
+  height: 0.95rem;
+  border-radius: 50%;
+  border: 1px solid #ffffff52;
+  margin-left: -0.12rem;
+}
+.dots i:nth-child(1) {
+  background: var(--base);
+}
+.dots i:nth-child(2) {
+  background: var(--panel);
+}
+.dots i:nth-child(3) {
+  background: var(--highlight);
+}
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.7rem 1rem;
+  margin-top: 1rem;
+}
+#apply {
+  background: var(--accent);
+  color: #201b11;
+  border: 0;
+  border-radius: 0.5rem;
+  padding: 0.75rem 1.15rem;
+  font-weight: 700;
+}
+#apply:disabled {
+  opacity: 0.48;
+}
+#apply:not(:disabled):hover {
+  background: #eed29b;
+}
+#current,
+#status,
+.caption {
+  color: var(--muted);
+  font-size: 0.87rem;
+  line-height: 1.5;
+}
+#status {
+  margin: 0.85rem 0 0;
+}
+#status:empty {
+  display: none;
+}
+#status[data-error="true"] {
+  color: #ffc3b0;
+}
+
+.preview {
+  min-width: 0;
+}
+.preview-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: -0.35rem 0 0.85rem;
+}
+.switch {
+  display: flex;
+  gap: 0.1rem;
+  padding: 0.17rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--line);
+}
+.switch button {
+  min-height: 2.35rem;
+  padding: 0.28rem 0.75rem;
+  border: 0;
+  border-radius: 0.35rem;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.switch button[aria-pressed="true"] {
+  color: #f3f3ec;
+  background: #36483c;
+}
+.caption {
+  margin: 0.85rem 0 0;
+  max-width: 53ch;
+}
+
+/* The sample is illustrative. Each installed app renders the bundled theme.park CSS itself. */
+[data-palette="default"] {
+  --base: #202020;
+  --panel: #333;
+  --highlight: #ffc230;
+  --ink: #efefef;
+}
+[data-palette="default"][data-app="sonarr"] {
+  --highlight: #48bce6;
+}
+[data-palette="nord"] {
+  --base: #2e3440;
+  --panel: #434c5e;
+  --highlight: #79b8ca;
+  --ink: #eceff4;
+}
+[data-palette="dracula"] {
+  --base: #282a36;
+  --panel: #1e2029;
+  --highlight: #50fa7b;
+  --ink: #f8f8f2;
+}
+[data-palette="hotline"] {
+  --base: linear-gradient(0deg, #f765b8, #155fa5);
+  --panel: #4e4d8d;
+  --highlight: #f98dc9;
+  --ink: #fff0f7;
+}
+.sample {
+  overflow: hidden;
+  color: var(--ink);
+  border: 1px solid #536054;
+  border-radius: 0.85rem;
+  background: var(--base);
+}
+.sample[data-palette="hotline"] .sample-list {
+  background: #0005;
+}
+.sample-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 1.15rem 1.35rem;
+  background: var(--panel);
+}
+.sample-bar strong {
+  font-size: 1.3rem;
+  color: var(--highlight);
+}
+.sample-bar span,
+.sample-heading small {
+  font-size: 0.76rem;
+}
+.sample-body {
+  display: grid;
+  grid-template-columns: minmax(5rem, 0.58fr) minmax(0, 1.8fr);
+}
+.sample-nav {
+  background: var(--panel);
+  border-top: 1px solid #ffffff22;
+  padding: 0.9rem 0;
+}
+.sample-nav span,
+.sample-nav b {
+  display: block;
+  padding: 0.45rem 0.8rem;
+  font-size: 0.78rem;
+}
+.sample-nav b {
+  border-left: 3px solid var(--highlight);
+  background: #ffffff0d;
+  color: var(--highlight);
+  padding-left: calc(0.8rem - 3px);
+}
+.sample-list {
+  padding: 1rem clamp(0.55rem, 2vw, 1.25rem);
+}
+.sample-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding-bottom: 0.55rem;
+}
+.sample-heading strong {
+  font-size: 1.25rem;
+}
+.sample-titles {
+  display: grid;
+}
+.sample-row {
+  display: grid;
+  grid-template-columns: 3px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.7rem 0;
+  border-top: 1px solid #ffffff30;
+}
+.sample-row::before {
+  content: "";
+  width: 3px;
+  height: 1.5rem;
+  border-radius: 2px;
+  background: var(--highlight);
+}
+.sample-row span {
+  font-weight: 600;
+  font-size: 0.82rem;
+}
+.sample-row small {
+  font-size: 0.71rem;
+}
+@media (max-width: 680px) {
+  .width {
+    width: min(100% - 2rem, 32rem);
+  }
+  .layout {
+    grid-template-columns: 1fr;
+    gap: 2.2rem;
+  }
+  .preview-header {
+    flex-wrap: wrap;
+  }
+}
