@@ -287,6 +287,16 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       #
+      # Use the Dockerfile label for both the platform images and the GHCR index.
+      #
+      - name: "Read the Maraudarr cargo description 🏷️"
+        id: read-maraudarr
+        shell: bash
+        run: |
+          description=$(sed -n 's/^[[:space:]]*org\.opencontainers\.image\.description="\([^"]*\)".*/\1/p' docker/Dockerfile)
+          printf 'description=%s\n' "${description:?Missing Maraudarr Dockerfile description}" >> "$GITHUB_OUTPUT"
+
+      #
       # Derive the shared edge, commit, and semantic-version channels from the
       # ref. Stable releases own latest plus minor and major aliases, while
       # prereleases retain only their exact version.
@@ -296,6 +306,8 @@ jobs:
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302  # v6
         with:
           images: ${{ env.GHCR_IMAGE }}
+          labels: |
+            org.opencontainers.image.description=${{ steps.read-maraudarr.outputs.description }}
           flavor: |
             latest=auto
           tags: |
@@ -328,7 +340,7 @@ jobs:
           labels: ${{ steps.metadata.outputs.labels }}
           annotations: |
             index:org.opencontainers.image.title=Maraudarr
-            index:org.opencontainers.image.description=Generate polished, reusable Plundarr Docker Compose stacks and config directories.
+            index:org.opencontainers.image.description=${{ steps.read-maraudarr.outputs.description }}
             index:org.opencontainers.image.source=https://github.com/${{ github.repository }}
             index:org.opencontainers.image.documentation=https://github.com/${{ github.repository }}#readme
           build-args: |
@@ -339,6 +351,18 @@ jobs:
             IMAGE_VERSION=${{ steps.metadata.outputs.version }}
           sbom: true
           provenance: true
+
+      - name: "Check the Maraudarr cargo description 🏷️"
+        env:
+          IMAGE_REF: ${{ env.GHCR_IMAGE }}
+          IMAGE_DIGEST: ${{ steps.publish.outputs.digest }}
+          EXPECTED_DESCRIPTION: ${{ steps.read-maraudarr.outputs.description }}
+        shell: bash
+        run: |
+          docker buildx imagetools inspect "$IMAGE_REF@$IMAGE_DIGEST" --raw |
+            jq -e --arg expected "$EXPECTED_DESCRIPTION" '
+              ($expected | length > 0) and (.manifests | length > 0) and
+              .annotations["org.opencontainers.image.description"] == $expected'
 
       #
       # Attach GitHub-verified provenance to the exact GHCR digest just pushed.
