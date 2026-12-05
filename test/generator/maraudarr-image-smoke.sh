@@ -275,13 +275,10 @@ for bundle in "${picker_project}/config/swatcharr/bundles/"*; do
 done
 
 #
-# Regenerate an existing Python-based picker and preserve operator-owned styles byte for byte.
+# Verify that regenerating the stack preserves the saved palette and customized Homepage CSS.
 #
 printf '%s\n' '/* existing palette */' > "${picker_project}/config/swatcharr/state/selected.css"
 printf '%s\n' '/* custom dashboard */' > "${picker_project}/config/homepage/custom.css"
-sed -e '/^SWATCHARR_IMAGE=/d' -e 's/^SWATCHARR_TAG=.*/SWATCHARR_TAG="3.14-alpine"/' \
-    "${picker_project}/.env" > "${picker_project}/.env.legacy"
-mv "${picker_project}/.env.legacy" "${picker_project}/.env"
 run_hardened_image \
     --volume "${smoke_output}:${output_mount}:rw" \
     "${image}" --plain build --preset custom --add swatcharr,sonarr,homepage,stash \
@@ -291,7 +288,3 @@ test "$(cat "${picker_project}/config/homepage/custom.css")" = '/* custom dashbo
 # Match the generated, unexpanded Compose expression literally.
 # shellcheck disable=SC2016
 grep -F 'SWATCHARR_IMAGE="${SWATCHARR_IMAGE:-ghcr.io/scottgigawatt/swatcharr}"' "${picker_project}/.env" >/dev/null
-if grep -q '^SWATCHARR_TAG=.*3.14-alpine' "${picker_project}/.env"; then
-    echo "The legacy Python tag survived the Swatcharr image migration." >&2
-    exit 1
-fi

@@ -128,20 +128,20 @@ class SwatcharrStackTests(unittest.TestCase):
                     all(line.split("#", 1)[0].rstrip().endswith(":ro") for line in mounts)
                 )
 
-    def test_python_image_tags_do_not_carry_over_to_swatcharr(self) -> None:
-        """Replace legacy interpreter tags and preserve explicit standalone image settings."""
+    def test_picker_tag_can_be_set_independently_of_its_registry(self) -> None:
+        """Preserve the operator's tag with either the default registry or a mirror."""
         plan = self.catalog.resolve("custom", selected={"swatcharr"})
         with tempfile.TemporaryDirectory() as temporary:
             env = Path(temporary) / ".env"
-            env.write_text('SWATCHARR_TAG="3.14-alpine"\nSWATCHARR_WEBUI_PORT=9000\n')
-            rendered = render_environment(self.catalog, plan, env, generate_secrets=False)
-            self.assertNotIn("3.14-alpine", rendered)
-            self.assertIn("SWATCHARR_WEBUI_PORT=9000", rendered)
-            self.assertIn("ghcr.io/scottgigawatt/swatcharr", rendered)
-            env.write_text('SWATCHARR_IMAGE="mirror.local/swatcharr"\nSWATCHARR_TAG="custom"\n')
-            rendered = render_environment(self.catalog, plan, env, generate_secrets=False)
-            self.assertIn('SWATCHARR_IMAGE="mirror.local/swatcharr"', rendered)
-            self.assertIn('SWATCHARR_TAG="custom"', rendered)
+            tag = 'SWATCHARR_TAG="custom"'
+            mirror = 'SWATCHARR_IMAGE="mirror.local/swatcharr"'
+            for image in ("", mirror):
+                with self.subTest(image=image):
+                    env.write_text(f"{tag}\n{image}\n")
+                    rendered = render_environment(self.catalog, plan, env, generate_secrets=False)
+                    self.assertIn(tag, rendered.splitlines())
+                    if image:
+                        self.assertIn(image, rendered.splitlines())
 
     def test_picker_defaults_match_the_pinned_integration_image(self) -> None:
         """The release that supplies client hooks also runs the picker on fresh deployments."""

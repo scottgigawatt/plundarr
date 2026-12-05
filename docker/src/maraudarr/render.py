@@ -750,15 +750,9 @@ def render_environment(
     _preserve_whisparr_image_settings(existing)
 
     #
-    # Older projects used this tag for a stock Python interpreter. An image setting identifies
-    # the new contract, including an operator's explicitly selected Swatcharr version.
+    # Keep the picker and its client bundle on the same release when using the generated tag.
     #
-    if "SWATCHARR_IMAGE" not in existing:
-        existing.pop("SWATCHARR_TAG", None)
-    elif existing_path and "swatcharr" in selected:
-        #
-        # Advance a previously generated default with its client bundle. Preserve explicit pins.
-        #
+    if existing_path and "swatcharr" in selected and "SWATCHARR_TAG" in existing:
         sample = existing_path.with_name("example.env")
         if sample.is_file() and existing.get("SWATCHARR_TAG") == _existing_values(sample).get(
             "SWATCHARR_TAG"
