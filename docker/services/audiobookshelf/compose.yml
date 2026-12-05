@@ -27,12 +27,12 @@ services:
 
     # Define the container environment
     environment:
-      <<: *default-environment  # Use the configured time zone
-      PORT: "8080"               # Let the non-root process bind an unprivileged port
+      <<: *default-environment                 # Use the configured time zone
+      PORT: "${AUDIOBOOKSHELF_INTERNAL_PORT}"  # Use an unprivileged listener port from 1024 to 65535
 
     # Publish the browser interface
     ports:
-      - ${AUDIOBOOKSHELF_WEBUI_PORT}:8080  # Publish the configured host port to the internal listener
+      - ${AUDIOBOOKSHELF_WEBUI_PORT}:${AUDIOBOOKSHELF_INTERNAL_PORT}  # Publish the configured host port to the internal listener
 
     # Mount persistent storage
     volumes:
@@ -50,4 +50,4 @@ services:
         - -q
         - -O
         - /dev/null
-        - http://127.0.0.1:8080/ping
+        - http://127.0.0.1:${AUDIOBOOKSHELF_INTERNAL_PORT}/ping

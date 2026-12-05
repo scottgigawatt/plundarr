@@ -1327,6 +1327,10 @@ class MaraudarrTests(unittest.TestCase):
                 'AUDIOBOOKSHELF_BOOKS_PATH="${AUDIOBOOKSHELF_BOOKS_PATH:-/volume1/audiobooks}"',
                 env.read_text(),
             )
+            self.assertIn(
+                'AUDIOBOOKSHELF_INTERNAL_PORT="${AUDIOBOOKSHELF_INTERNAL_PORT:-8080}"',
+                env.read_text(),
+            )
             self.assertNotIn("/podcasts", compose.read_text())
 
             for path, enabled in (
