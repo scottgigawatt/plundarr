@@ -146,7 +146,9 @@ Use this helper on each NAS where you want to build Maraudarr from source. You n
 
    Expect `1`, `1`, and `1.43`, in that order. For the DSM default `/bin/sh`, the helper adds one line to `~/.profile`. It also supports Bash and Zsh. For DSM Task Scheduler or another non-login script, source `$HOME/.config/plundarr/buildx.env` explicitly. The first two settings enable BuildKit for older Docker tooling. Compose v2 already uses BuildKit and ignores `COMPOSE_DOCKER_CLI_BUILD`. The API pin disables automatic negotiation for this account. Run the check again after a Container Manager upgrade, and unset `DOCKER_API_VERSION` when using a different engine that needs negotiation. [Docker CLI settings](https://docs.docker.com/reference/cli/docker/#environment-variables) · [Compose environment settings](https://docs.docker.com/compose/how-tos/environment-variables/envvars/#unsupported-in-compose-v2)
 
-4. Build for the NAS architecture and confirm the generator is loaded into the local image store:
+4. To limit concurrent build steps on this NAS, [set the BuildKit worker limit](#set-the-buildkit-worker-limit) before the first build. Skip this step to use the defaults.
+
+5. Build for the NAS architecture and confirm the generator is loaded into the local image store:
 
    ```sh
    make build MARAUDARR_IMAGE=maraudarr:nas-test
@@ -157,6 +159,40 @@ Use this helper on each NAS where you want to build Maraudarr from source. You n
    Make creates the `plundarr-local` builder when needed. A successful test prints the local image ID and the preset list. If builder startup fails, run `docker buildx inspect plundarr-local --bootstrap` under the same account to see the daemon error.
 
 To undo the installer settings, remove the line sourcing `buildx.env` from the shell startup files and open a new session. Restore your previous plugin if you used one. The installer operates independently of generated stacks and needs no boot task.
+
+#### Set the BuildKit worker limit
+
+Make reads an optional `~/.config/plundarr/buildkitd.toml` when it creates the local builder. Keep this file in the build account’s home on the NAS you want to limit. Leave it absent on hosts that should use BuildKit’s defaults.
+
+1. Create or edit the configuration as the same account that runs Make:
+
+   ```sh
+   mkdir -p "$HOME/.config/plundarr"
+   vi "$HOME/.config/plundarr/buildkitd.toml"
+   ```
+
+2. Set the maximum number of simultaneous build steps under `[worker.oci]`. Use the existing table if the file already has one. A value of `1` runs one step at a time. Individual steps can still use multiple CPU threads.
+
+   ```toml
+   [worker.oci]
+   max-parallelism = 1
+   ```
+
+3. If `plundarr-local` already exists, wait for its active builds to finish. Buildx copies the configuration when it creates the builder. Remove the idle builder with `--keep-state` to retain its cache volume. Skip this command for a new builder.
+
+   ```sh
+   docker buildx rm --keep-state plundarr-local
+   ```
+
+4. Have Make create the builder under the same name, then start it and check the effective configuration:
+
+   ```sh
+   make ensure-buildx-builder
+   docker buildx inspect --bootstrap plundarr-local
+   docker exec buildx_buildkit_plundarr-local0 cat /etc/buildkit/buildkitd.toml
+   ```
+
+   Look for `max-parallelism = 1` under the OCI worker. Run `make build` as usual. To restore the default, remove the `max-parallelism` setting and repeat the builder recreation steps.
 
 ### `synology/tun.sh`
 

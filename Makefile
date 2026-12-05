@@ -548,15 +548,24 @@ $(CHECK_PIA): $(BUILD_DEPENDS) $(CHECK_ENV) $(CHECK_RENDERED)
 
 #
 # $(ENSURE_BUILDX_BUILDER): Create the repository-owned Buildx builder when missing.
+# Load the build account's optional BuildKit settings only when creating a builder.
 #
 # Dependencies:
 #   $(BUILD_DEPENDS) - Ensure Docker and Docker Compose are installed.
 #
 $(ENSURE_BUILDX_BUILDER): $(BUILD_DEPENDS)
 	@if ! $(DOCKER_BUILDX) inspect "$(BUILDX_BUILDER_NAME)" >/dev/null 2>&1; then \
+		config="$$HOME/.config/plundarr/buildkitd.toml"; \
+		set --; \
+		if [ -e "$$config" ] || [ -L "$$config" ]; then \
+			if [ ! -f "$$config" ] || [ ! -r "$$config" ]; then \
+				printf 'Expected a readable BuildKit configuration file at %s.\n' "$$config" >&2; exit 1; \
+			fi; \
+			set -- --buildkitd-config "$$config"; \
+		fi; \
 		$(DOCKER_BUILDX) create \
 			--name "$(BUILDX_BUILDER_NAME)" \
-			--driver "$(BUILDX_BUILDER_DRIVER)" >/dev/null; \
+			--driver "$(BUILDX_BUILDER_DRIVER)" "$$@" >/dev/null; \
 	fi
 
 #

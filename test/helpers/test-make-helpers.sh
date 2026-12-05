@@ -693,6 +693,50 @@ grep -F 'BUILDX_BUILDER="plundarr-local"' "${test_output}/build.out" |
     grep -F -- '--file "docker-compose.maraudarr.yml" --file "docker-compose.maraudarr.build.yml" build' >/dev/null
 
 #
+# Record each Buildx create argument to verify default and per-account worker settings.
+#
+builder_home="${test_output}/build account"
+builder_config="${builder_home}/.config/plundarr/buildkitd.toml"
+mkdir -p "${builder_home}/.config/plundarr"
+cat >"${test_output}/buildx" <<'STUB'
+#!/bin/sh
+case "$1" in
+    inspect) test -f "$HOME/builder-exists" ;;
+    create) printf '%s\n' "$@" > "$HOME/create.args" ;;
+    *) exit 1 ;;
+esac
+STUB
+
+#
+# check_builder_creation: Run only the builder recipe with an isolated home and Docker stub.
+#
+# Parameters: None.
+#
+# Returns: The status of the Make recipe.
+#
+check_builder_creation() {
+    env HOME="${builder_home}" make --no-print-directory ensure-buildx-builder \
+        BUILD_DEPENDS= DOCKER_COMPOSE=true DOCKER_BUILDX="sh \"$test_output/buildx\""
+}
+
+printf '%s\n' create --name plundarr-local --driver docker-container >"${test_output}/expected.args"
+check_builder_creation
+cmp "${test_output}/expected.args" "${builder_home}/create.args"
+
+printf '%s\n' '[worker.oci]' 'max-parallelism = 1' >"${builder_config}"
+printf '%s\n' --buildkitd-config "${builder_config}" >>"${test_output}/expected.args"
+check_builder_creation
+cmp "${test_output}/expected.args" "${builder_home}/create.args"
+
+#
+# An existing builder must survive config edits until its owner explicitly recreates it.
+#
+touch "${builder_home}/builder-exists"
+rm "${builder_home}/create.args"
+check_builder_creation
+test ! -e "${builder_home}/create.args"
+
+#
 # Keep target groups and framed dependency comments reviewable.
 #
 common_targets=$(awk '
