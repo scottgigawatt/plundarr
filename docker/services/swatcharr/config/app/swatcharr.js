@@ -15,7 +15,7 @@ const choices = document.querySelector("#choices");
 const addons = document.querySelector("#addon-choices");
 const apply = document.querySelector("#apply");
 const revert = document.querySelector("#revert");
-const status = document.querySelector("#status");
+const statusMessage = document.querySelector("#status");
 const viewer = document.querySelector("#viewer");
 const selectedPreview = document.querySelector("#selected-preview");
 const offline = location.protocol === "file:";
@@ -42,8 +42,8 @@ function themeById(id) {
 }
 
 function message(text, error = false) {
-  status.dataset.error = String(error);
-  status.textContent = text;
+  statusMessage.dataset.error = String(error);
+  statusMessage.textContent = text;
 }
 
 function difference() {
@@ -61,17 +61,16 @@ function previewImage(theme, kind) {
 // Keep the saved theme in the header while previewing another palette.
 //
 function showActiveTheme() {
-  const banner = document.querySelector("#active-banner");
   const name = document.querySelector("#current");
   const theme = saved && themeById(saved.theme);
   const id = theme?.id || "";
 
-  if (banner.dataset.theme === id) {
+  if (name.dataset.theme === id) {
     return;
   }
 
-  banner.dataset.theme = id;
-  banner.hidden = true;
+  name.dataset.theme = id;
+  document.querySelector("#active-banner")?.remove();
   name.hidden = false;
   name.textContent = theme?.name || "Unknown";
 
@@ -79,17 +78,16 @@ function showActiveTheme() {
   // Keep the text label visible until the saved banner loads.
   //
   if (theme?.screenshots.length) {
+    const banner = new Image(144, 32);
+    banner.id = "active-banner";
     banner.alt = theme.name;
     banner.onload = () => {
-      if (banner.dataset.theme === id) {
-        banner.hidden = false;
+      if (name.dataset.theme === id && !name.hidden) {
+        name.after(banner);
         name.hidden = true;
       }
     };
     banner.src = previewImage(theme, "banner");
-  } else {
-    banner.onload = null;
-    banner.removeAttribute("src");
   }
 }
 
@@ -100,11 +98,13 @@ function showScreenshot() {
   const apps = viewedTheme.screenshots;
   const app = apps[screenshotIndex];
   const name = app.charAt(0).toUpperCase() + app.slice(1);
-  const image = document.querySelector("#viewer-image");
+  const image = document.querySelector("#viewer-image") ?? new Image();
+  image.id = "viewer-image";
   image.alt = `${name} using the ${viewedTheme.name} theme`;
   image.src = previewImage(viewedTheme, app);
-  document.querySelector("#viewer-caption").textContent =
-    `${name} · ${screenshotIndex + 1} of ${apps.length}`;
+  const caption = document.querySelector("#viewer-caption");
+  caption.before(image);
+  caption.textContent = `${name} · ${screenshotIndex + 1} of ${apps.length}`;
   document.querySelector("#viewer-nav").hidden = apps.length < 2;
 }
 
@@ -141,7 +141,10 @@ function previewTheme(theme) {
   if (hasPreview && selectedPreview.dataset.theme !== theme.id) {
     selectedPreview.dataset.theme = theme.id;
     selectedPreview.setAttribute("aria-label", `View ${theme.name} screenshots`);
-    selectedPreview.querySelector("img").src = previewImage(theme, theme.screenshots[0]);
+    const image = selectedPreview.querySelector("img") ?? new Image();
+    image.alt = "";
+    image.src = previewImage(theme, theme.screenshots[0]);
+    selectedPreview.prepend(image);
   }
 
   if (stylesheet?.dataset.theme === theme.id) {
@@ -344,10 +347,11 @@ async function initialize() {
       // Keep the generic mark visible until the preset badge loads.
       //
       if (catalog.badge) {
-        const badge = document.querySelector("#preset-badge");
+        const badge = new Image(48, 48);
+        badge.id = "preset-badge";
+        badge.alt = "";
         badge.addEventListener("load", () => {
-          document.querySelector(".brand-mark").hidden = true;
-          badge.hidden = false;
+          document.querySelector(".brand-mark").replaceWith(badge);
         });
         badge.src = catalog.badge;
       }

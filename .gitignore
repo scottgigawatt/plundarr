@@ -47,3 +47,8 @@ __pycache__/
 # Generated MkDocs developer site.
 #
 site/
+
+#
+# npm installs the locked web development tools locally.
+#
+/node_modules/

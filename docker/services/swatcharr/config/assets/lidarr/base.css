@@ -28,7 +28,9 @@
   background: var(--modal-bg-color);
   background-repeat: repeat, no-repeat;
   background-attachment: fixed, fixed;
-  background-position: center center, center center;
+  background-position:
+    center center,
+    center center;
   background-size: auto, cover;
   -webkit-background-size: auto, cover;
   -moz-background-size: auto, cover;
@@ -38,7 +40,7 @@
 }
 
 [class*="ArtistSearchInput-highlighted-"] {
-  background: var(--transparency-dark-10)
+  background: var(--transparency-dark-10);
 }
 
 /* Library page */
@@ -177,7 +179,9 @@
   background: var(--modal-bg-color);
   background-repeat: repeat, no-repeat;
   background-attachment: fixed, fixed;
-  background-position: center center, center center;
+  background-position:
+    center center,
+    center center;
   background-size: auto, cover;
   -webkit-background-size: auto, cover;
   -moz-background-size: auto, cover;
@@ -202,7 +206,7 @@
 }
 
 [class*="ExpandingFileDetails-fileDetails-"] {
-  border: 1px solid rgb(255 255 255 / .1);
+  border: 1px solid rgb(255 255 255 / 0.1);
   background: var(--transparency-light-10);
 }
 
@@ -216,21 +220,39 @@
 }
 
 /* Calendar */
-[class*="CalendarEvent-event-"]>div>div>a {
+[class*="CalendarEvent-event-"] > div > div > a {
   color: var(--transparency-light-95) !important;
 }
 
 /* Color-impaired mode */
 [class*="CalendarEvent-unmonitored-"].colorImpaired {
-  background: repeating-linear-gradient(90deg, rgb(var(--calendar-unmonitored) / .2), rgb(var(--calendar-unmonitored) / .2) 5px, rgb(var(--calendar-unmonitored) / .4) 5px, rgb(var(--calendar-unmonitored) / .4) 10px) !important;
+  background: repeating-linear-gradient(
+    90deg,
+    rgb(var(--calendar-unmonitored) / 0.2),
+    rgb(var(--calendar-unmonitored) / 0.2) 5px,
+    rgb(var(--calendar-unmonitored) / 0.4) 5px,
+    rgb(var(--calendar-unmonitored) / 0.4) 10px
+  ) !important;
 }
 
-[class*="CalendarEvent-missing-"].colorImpaired{
-  background: repeating-linear-gradient(90deg, rgb(var(--calendar-missing) / .2), rgb(var(--calendar-missing) / .2) 5px, rgb(var(--calendar-missing) / .4) 5px, rgb(var(--calendar-missing) / .4) 10px) !important;
+[class*="CalendarEvent-missing-"].colorImpaired {
+  background: repeating-linear-gradient(
+    90deg,
+    rgb(var(--calendar-missing) / 0.2),
+    rgb(var(--calendar-missing) / 0.2) 5px,
+    rgb(var(--calendar-missing) / 0.4) 5px,
+    rgb(var(--calendar-missing) / 0.4) 10px
+  ) !important;
 }
 
-[class*="CalendarEvent-unreleased-"].colorImpaired{
-  background: repeating-linear-gradient(90deg, rgb(var(--calendar-unreleased) / .2), rgb(var(--calendar-unreleased) / .2) 5px, rgb(var(--calendar-unreleased) / .4) 5px, rgb(var(--calendar-unreleased) / .4) 10px) !important;
+[class*="CalendarEvent-unreleased-"].colorImpaired {
+  background: repeating-linear-gradient(
+    90deg,
+    rgb(var(--calendar-unreleased) / 0.2),
+    rgb(var(--calendar-unreleased) / 0.2) 5px,
+    rgb(var(--calendar-unreleased) / 0.4) 5px,
+    rgb(var(--calendar-unreleased) / 0.4) 10px
+  ) !important;
 }
 
 [class*="ArtistIndexHeader-sortName-"]:hover,

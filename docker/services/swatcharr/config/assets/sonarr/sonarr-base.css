@@ -49,7 +49,9 @@
   background: var(--modal-bg-color);
   background-repeat: repeat, no-repeat;
   background-attachment: fixed, fixed;
-  background-position: center center, center center;
+  background-position:
+    center center,
+    center center;
   background-size: auto, cover;
   -webkit-background-size: auto, cover;
   -moz-background-size: auto, cover;
@@ -210,7 +212,9 @@
   background: var(--modal-bg-color);
   background-repeat: repeat, no-repeat;
   background-attachment: fixed, fixed;
-  background-position: center center, center center;
+  background-position:
+    center center,
+    center center;
   background-size: auto, cover;
   -webkit-background-size: auto, cover;
   -moz-background-size: auto, cover;

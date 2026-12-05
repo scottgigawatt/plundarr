@@ -21,7 +21,7 @@
   --button-text-hover: #fff;
 
   --accent-color: 44, 171, 227;
-  --accent-color-hover: rgb(var(--accent-color),.8);
+  --accent-color-hover: rgb(var(--accent-color), 0.8);
   --link-color: #2cabe3;
   --link-color-hover: #3cc5ff;
   --label-text-color: #fff;
@@ -33,7 +33,8 @@
   /* Specials */
   --arr-queue-color: #2cabe3; /* Servarr apps and Bazarr */
   --plex-poster-unwatched: #2cabe3;
-  --petio-spinner: invert(65%) sepia(83%) saturate(2026%) hue-rotate(167deg) brightness(90%) contrast(97%); /* Made with https://codepen.io/jsm91/embed/ZEEawyZ */
+  --petio-spinner: invert(65%) sepia(83%) saturate(2026%) hue-rotate(167deg) brightness(90%)
+    contrast(97%); /* Made with https://codepen.io/jsm91/embed/ZEEawyZ */
   --gitea-color-primary-dark-4: 44, 171, 227;
   --overseerr-gradient: linear-gradient(180deg, rgba(31, 31, 31, 0.17) 0%, rgba(31, 31, 31) 100%);
 }

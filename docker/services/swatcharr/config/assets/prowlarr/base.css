@@ -23,7 +23,9 @@
   background: var(--modal-bg-color);
   background-repeat: repeat, no-repeat;
   background-attachment: fixed, fixed;
-  background-position: center center, center center;
+  background-position:
+    center center,
+    center center;
   background-size: auto, cover;
   -webkit-background-size: auto, cover;
   -moz-background-size: auto, cover;
@@ -67,10 +69,6 @@
   color: var(--text-hover);
 }
 
-canvas {
-  text: white !important;
-}
-
 /* Query options */
 [class*="QueryParameterOption-option-"] {
   border: 1px solid transparent;
@@ -96,7 +94,7 @@ canvas {
 [class*="HistoryRowParameter-parameter-"] {
   border: 1px solid rgb(var(--accent-color));
   background-color: rgb(var(--accent-color));
-  color: var(--label-text-color)
+  color: var(--label-text-color);
 }
 
 [class*="HistoryRowParameter-value-"] {

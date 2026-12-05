@@ -20,7 +20,9 @@ body {
   background: var(--main-bg-color);
   background-repeat: repeat, no-repeat;
   background-attachment: fixed, fixed;
-  background-position: center center, center center;
+  background-position:
+    center center,
+    center center;
   background-size: auto, cover;
   -webkit-background-size: auto, cover;
   -moz-background-size: auto, cover;
@@ -47,11 +49,13 @@ body {
 }
 
 /* Links */
-[class*="Link-to-"]:not([class*="PageSidebarItem-link-"]):not([class*="Button-"]):not([class*="AgendaEvent"]):not([class*="PageHeader-"]) {
+[class*="Link-to-"]:not([class*="PageSidebarItem-link-"]):not([class*="Button-"]):not(
+    [class*="AgendaEvent"]
+  ):not([class*="PageHeader-"]) {
   color: var(--link-color);
 }
 
-[class*="Link-to-"]:not([class*="PageSidebarItem-link-"]):hover:not([class*="Button-"]):hover{
+[class*="Link-to-"]:not([class*="PageSidebarItem-link-"]):hover:not([class*="Button-"]):hover {
   color: var(--link-color-hover);
 }
 
@@ -131,7 +135,9 @@ a:hover {
   background: var(--main-bg-color);
   background-repeat: repeat, no-repeat;
   background-attachment: fixed, fixed;
-  background-position: center center, center center;
+  background-position:
+    center center,
+    center center;
   background-size: auto, cover;
   -webkit-background-size: auto, cover;
   -moz-background-size: auto, cover;
@@ -143,7 +149,9 @@ a:hover {
   background: var(--modal-header-color);
   background-repeat: repeat, no-repeat;
   background-attachment: fixed, fixed;
-  background-position: center center, center center;
+  background-position:
+    center center,
+    center center;
   background-size: auto, cover;
   -webkit-background-size: auto, cover;
   -moz-background-size: auto, cover;
@@ -156,7 +164,9 @@ a:hover {
   background: var(--modal-bg-color);
   background-repeat: repeat, no-repeat;
   background-attachment: fixed, fixed;
-  background-position: center center, center center;
+  background-position:
+    center center,
+    center center;
   background-size: auto, cover;
   -webkit-background-size: auto, cover;
   -moz-background-size: auto, cover;
@@ -168,7 +178,9 @@ a:hover {
   background: var(--modal-footer-color);
   background-repeat: repeat, no-repeat;
   background-attachment: fixed, fixed;
-  background-position: center center, center center;
+  background-position:
+    center center,
+    center center;
   background-size: auto, cover;
   -webkit-background-size: auto, cover;
   -moz-background-size: auto, cover;
@@ -197,7 +209,8 @@ a:hover {
 }
 
 [class*="AutoSuggestInput-suggestionsList-"],
-[class*="AutoSuggestInput-suggestionsContainerOpen-"] [class*="AutoSuggestInput-suggestionsContainer-"] {
+[class*="AutoSuggestInput-suggestionsContainerOpen-"]
+  [class*="AutoSuggestInput-suggestionsContainer-"] {
   background-color: var(--drop-down-menu-bg) !important;
   color: white;
   border: none !important;
@@ -239,7 +252,7 @@ a:hover {
 }
 
 [class*="PageSidebarItem-link-"] {
-  color: var(--text-hover)
+  color: var(--text-hover);
 }
 
 [class*="PageSidebarItem-link-"]:hover {
@@ -262,7 +275,9 @@ a:hover {
     background: var(--main-bg-color) !important;
     background-repeat: repeat, no-repeat;
     background-attachment: fixed, fixed;
-    background-position: center center, center center;
+    background-position:
+      center center,
+      center center;
     background-size: auto, cover;
     -webkit-background-size: auto, cover;
     -moz-background-size: auto, cover;
@@ -302,7 +317,10 @@ a:hover {
   color: var(--text-hover) !important;
 }
 
-[class*="Icon-default-"]:hover:not([class*="Label-large-"] [class*="Icon-default-"], [class*="PathInput-fileBrowserButton-"]svg) {
+[class*="Icon-default-"]:hover:not(
+    [class*="Label-large-"] [class*="Icon-default-"],
+    [class*="PathInput-fileBrowserButton-"]svg
+  ) {
   color: var(--text-hover);
 }
 
@@ -474,7 +492,7 @@ a:hover {
 }
 
 [class*="PageToolbarButton-toolbarButton-"][class*="PageToolbarButton-isDisabled-"] {
-  opacity: .5;
+  opacity: 0.5;
   color: var(--text);
 }
 
@@ -505,7 +523,9 @@ a:hover {
   background: var(--drop-down-menu-bg);
   background-repeat: repeat, no-repeat;
   background-attachment: fixed, fixed;
-  background-position: center center, center center;
+  background-position:
+    center center,
+    center center;
   background-size: auto, cover;
   -webkit-background-size: auto, cover;
   -moz-background-size: auto, cover;
@@ -539,7 +559,9 @@ a:hover {
   background: var(--drop-down-menu-bg);
   background-repeat: repeat, no-repeat;
   background-attachment: fixed, fixed;
-  background-position: center center, center center;
+  background-position:
+    center center,
+    center center;
   background-size: auto, cover;
   -webkit-background-size: auto, cover;
   -moz-background-size: auto, cover;
@@ -571,7 +593,9 @@ a:hover {
   background: var(--drop-down-menu-bg);
   background-repeat: repeat, no-repeat;
   background-attachment: fixed, fixed;
-  background-position: center center, center center;
+  background-position:
+    center center,
+    center center;
   background-size: auto, cover;
   -webkit-background-size: auto, cover;
   -moz-background-size: auto, cover;
@@ -588,7 +612,6 @@ a:hover {
 }
 
 [class*="EnhancedSelectInput-mobileCloseButtonContainer-"] {
-
   border-bottom: 1px solid rgba(255, 255, 255, 0.25);
 }
 
@@ -620,12 +643,12 @@ a:hover {
 /* Text color */
 [class*="PageContentBody-innerContentBody-"],
 [class*="PageContentBody-contentBody-"],
-.react-tabs__tab-panel .react-tabs__tab-panel--selected>div {
+.react-tabs__tab-panel .react-tabs__tab-panel--selected > div {
   color: var(--text);
 }
 
 /* Search results */
-[class*="SearchResult-title-"]{
+[class*="SearchResult-title-"] {
   color: var(--link-color);
 }
 
@@ -674,7 +697,7 @@ a:hover {
 }
 
 [class*="CalendarDay-dayOfMonth-"] {
-  border-bottom: 1px solid hsla(0, 0%, 100%, .08);
+  border-bottom: 1px solid hsla(0, 0%, 100%, 0.08);
   background: var(--transparency-dark-25);
 }
 
@@ -690,9 +713,9 @@ a:hover {
   flex: 1 0 14.28%;
   overflow: hidden;
   min-height: 70px;
-  border-bottom: 1px solid hsla(0, 0%, 100%, .08);
-  border-left: 1px solid hsla(0, 0%, 100%, .08);
-  border-right: 1px solid hsla(0, 0%, 100%, .08);
+  border-bottom: 1px solid hsla(0, 0%, 100%, 0.08);
+  border-left: 1px solid hsla(0, 0%, 100%, 0.08);
+  border-right: 1px solid hsla(0, 0%, 100%, 0.08);
   color: var(--text-hover);
 }
 
@@ -706,7 +729,7 @@ a:hover {
 }
 
 [class*="CalendarEventGroup-eventGroup-"] {
-  border-bottom: 1px solid hsla(0, 0%, 100%, .08) !important;
+  border-bottom: 1px solid hsla(0, 0%, 100%, 0.08) !important;
 }
 
 [class*="LegendItem-missingMonitoredColorImpaired-"],
@@ -742,7 +765,8 @@ a:hover {
 }
 
 /* Settings tags */
-[class*="AutoTaggings-center-"], [class*="EditAutoTaggingModalContent-center-"] {
+[class*="AutoTaggings-center-"],
+[class*="EditAutoTaggingModalContent-center-"] {
   border: 1px solid transparent;
   background-color: transparent;
 }
@@ -813,7 +837,7 @@ a:hover {
 }
 
 [class*="QualityProfileItemGroup-qualityProfileItemGroup-"][class*="QualityProfileItemGroup-editGroups-"] {
-  background: var(--transparency-dark-25)
+  background: var(--transparency-dark-25);
 }
 
 [class*="KeyValueListInputItem-keyInput-"],
@@ -825,7 +849,7 @@ a:hover {
 
 [class*="QualityProfileFormatItem-qualityProfileFormatItem-"] {
   border: 1px solid transparent;
-  background: var(--transparency-dark-25)
+  background: var(--transparency-dark-25);
 }
 
 [class*="QualityDefinitions-sizeLimitHelpText-"] {
@@ -872,7 +896,7 @@ a:hover {
 [class*="Alert-info-"] {
   border-color: transparent;
   background: var(--transparency-dark-25);
-  color: #FFC107;
+  color: #ffc107;
 }
 
 /* Lists */
@@ -902,8 +926,8 @@ a:hover {
   color: var(--text) !important;
 }
 
-input[type=email],
-input[type=password] {
+input[type="email"],
+input[type="password"] {
   border: none;
   background: var(--transparency-light-10);
   color: var(--text-hover);
@@ -939,6 +963,6 @@ input[type=password] {
 }
 
 /* Updates */
-[class*="Updates-info-"]{
+[class*="Updates-info-"] {
   border-bottom: 1px solid rgb(var(--accent-color));
 }

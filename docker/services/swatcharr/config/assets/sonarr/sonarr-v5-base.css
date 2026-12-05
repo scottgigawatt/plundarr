@@ -127,7 +127,7 @@
   --searchInputFocusBackgroundColor: var(--drop-down-menu-bg);
 
   /* Header. The gradient header option fades the accent into the bar. */
-  --pageHeaderAccentColor: rgba(var(--accent-color), .35);
+  --pageHeaderAccentColor: rgba(var(--accent-color), 0.35);
   --pageHeaderBackgroundColor: var(--transparency-dark-35);
   --pageHeaderBorderColor: transparent;
   --pageHeaderColor: var(--text-hover);
@@ -157,7 +157,9 @@ html {
   background: var(--main-bg-color);
   background-repeat: repeat, no-repeat;
   background-attachment: fixed, fixed;
-  background-position: center center, center center;
+  background-position:
+    center center,
+    center center;
   background-size: auto, cover;
   min-height: 100%;
 }
@@ -177,7 +179,9 @@ body {
   background: var(--main-bg-color);
   background-repeat: repeat, no-repeat;
   background-attachment: fixed, fixed;
-  background-position: center center, center center;
+  background-position:
+    center center,
+    center center;
   background-size: auto, cover;
 }
 
@@ -197,7 +201,9 @@ body {
   [class*="PageSidebar-module_sidebarContainer_"] {
     background: var(--main-bg-color);
     background-repeat: repeat, no-repeat;
-    background-position: center center, center center;
+    background-position:
+      center center,
+      center center;
     background-size: auto, cover;
   }
 }
@@ -206,13 +212,25 @@ body {
  * The --defaultColor variable also affects plain text. Set the text color on default and primary
  * buttons, and preserve FormInputButton's own background and foreground.
  */
-[class*="Button-module_default_"]:not([class*="Button-module_outline_"], [class*="FormInputButton-module_button_"]),
-[class*="Button-module_primary_"]:not([class*="Button-module_outline_"], [class*="FormInputButton-module_button_"]) {
+[class*="Button-module_default_"]:not(
+  [class*="Button-module_outline_"],
+  [class*="FormInputButton-module_button_"]
+),
+[class*="Button-module_primary_"]:not(
+  [class*="Button-module_outline_"],
+  [class*="FormInputButton-module_button_"]
+) {
   color: var(--button-text);
 }
 
-[class*="Button-module_default_"]:not([class*="Button-module_outline_"], [class*="FormInputButton-module_button_"]):hover,
-[class*="Button-module_primary_"]:not([class*="Button-module_outline_"], [class*="FormInputButton-module_button_"]):hover {
+[class*="Button-module_default_"]:not(
+    [class*="Button-module_outline_"],
+    [class*="FormInputButton-module_button_"]
+  ):hover,
+[class*="Button-module_primary_"]:not(
+    [class*="Button-module_outline_"],
+    [class*="FormInputButton-module_button_"]
+  ):hover {
   color: var(--button-text-hover);
 }
 
@@ -221,7 +239,9 @@ body {
   background: var(--modal-bg-color);
   background-repeat: repeat, no-repeat;
   background-attachment: fixed, fixed;
-  background-position: center center, center center;
+  background-position:
+    center center,
+    center center;
   background-size: auto, cover;
 }
 
@@ -229,7 +249,9 @@ body {
   background: var(--modal-header-color);
   background-repeat: repeat, no-repeat;
   background-attachment: fixed, fixed;
-  background-position: center center, center center;
+  background-position:
+    center center,
+    center center;
   background-size: auto, cover;
 }
 
@@ -237,7 +259,9 @@ body {
   background: var(--modal-footer-color);
   background-repeat: repeat, no-repeat;
   background-attachment: fixed, fixed;
-  background-position: center center, center center;
+  background-position:
+    center center,
+    center center;
   background-size: auto, cover;
 }
 
@@ -249,7 +273,9 @@ body {
   background: var(--modal-bg-color);
   background-repeat: repeat, no-repeat;
   background-attachment: fixed, fixed;
-  background-position: center center, center center;
+  background-position:
+    center center,
+    center center;
   background-size: auto, cover;
 }
 
@@ -258,7 +284,8 @@ body {
 [class*="SeriesSearchInput-module_dropdown_"],
 [class*="EnhancedSelectInput-module_options_"],
 [class*="EnhancedSelectInput-module_optionsModalScroller_"],
-[class*="AutoSuggestInput-module_suggestionsContainerOpen_"] [class*="AutoSuggestInput-module_suggestionsContainer_"],
+[class*="AutoSuggestInput-module_suggestionsContainerOpen_"]
+  [class*="AutoSuggestInput-module_suggestionsContainer_"],
 [class*="Popover-module_body_"],
 [class*="Tooltip-module_tooltip_"][class*="Tooltip-module_default_"] {
   background: var(--drop-down-menu-bg);

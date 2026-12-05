@@ -13,7 +13,9 @@ body {
   background: var(--main-bg-color);
   background-repeat: repeat, no-repeat;
   background-attachment: fixed, fixed;
-  background-position: center center, center center;
+  background-position:
+    center center,
+    center center;
   background-size: auto, cover;
   -webkit-background-size: auto, cover;
   -moz-background-size: auto, cover;
@@ -30,7 +32,6 @@ body {
   width: 10px;
   height: 10px;
   background: #0c1218;
-
 }
 
 ::-webkit-scrollbar-thumb {
@@ -45,7 +46,9 @@ body {
   background: var(--modal-header-color);
   background-repeat: repeat, no-repeat;
   background-attachment: fixed, fixed;
-  background-position: center center, center center;
+  background-position:
+    center center,
+    center center;
   background-size: auto, cover;
   -webkit-background-size: auto, cover;
   -moz-background-size: auto, cover;
@@ -56,7 +59,9 @@ body {
   background: var(--modal-bg-color) !important;
   background-repeat: repeat, no-repeat;
   background-attachment: fixed, fixed;
-  background-position: center center, center center;
+  background-position:
+    center center,
+    center center;
   background-size: auto, cover;
   -webkit-background-size: auto, cover;
   -moz-background-size: auto, cover;
@@ -73,7 +78,9 @@ body {
   background: var(--modal-footer-color);
   background-repeat: repeat, no-repeat;
   background-attachment: fixed, fixed;
-  background-position: center center, center center;
+  background-position:
+    center center,
+    center center;
   background-size: auto, cover;
   -webkit-background-size: auto, cover;
   -moz-background-size: auto, cover;
@@ -122,7 +129,7 @@ h6 {
   background: var(--transparency-dark-10);
 }
 
-.table-striped tbody tr.checked:nth-child(2n+1) td,
+.table-striped tbody tr.checked:nth-child(2n + 1) td,
 .checked .progress {
   background: var(--transparency-dark-10);
 }
@@ -160,7 +167,7 @@ tr.checked:nth-child(odd) .progress {
 
 .pagination a {
   border: none;
-  background: var(--transparency-dark-25)
+  background: var(--transparency-dark-25);
 }
 
 .pagination a:hover,
@@ -204,24 +211,26 @@ tr.checked:nth-child(odd) .progress {
   background: var(--main-bg-color);
   background-repeat: repeat, no-repeat;
   background-attachment: fixed, fixed;
-  background-position: center center, center center;
+  background-position:
+    center center,
+    center center;
   background-size: auto, cover;
   -webkit-background-size: auto, cover;
   -moz-background-size: auto, cover;
   -o-background-size: auto, cover;
 }
 
-.navbar .nav>li>a:hover {
+.navbar .nav > li > a:hover {
   color: rgb(var(--accent-color)) !important;
   background: var(--transparency-dark-10);
 }
 
-.navbar .nav .active>a {
+.navbar .nav .active > a {
   background: var(--transparency-dark-10);
   color: rgb(var(--accent-color));
 }
 
-.navbar .nav .active>a:hover {
+.navbar .nav .active > a:hover {
   background: var(--transparency-dark-10);
   color: var(--accent-color-hover) !important;
 }
@@ -230,7 +239,7 @@ div.check:hover {
   border: 1px solid var(--accent-color-hover);
 }
 
-#DownloadsTable>tbody>tr.checked td .check {
+#DownloadsTable > tbody > tr.checked td .check {
   border: 1px solid rgb(var(--accent-color));
 }
 
@@ -262,7 +271,6 @@ table.table-cancheck tr.checkremove div.img-check {
 .navbar-search .search-query {
   color: var(--text);
   background: var(--transparency-dark-25) !important;
-
 }
 
 .navbar-search .search-query:focus,
@@ -290,7 +298,9 @@ table.table-cancheck tr.checkremove div.img-check {
   background: var(--drop-down-menu-bg);
   background-repeat: repeat, no-repeat;
   background-attachment: fixed, fixed;
-  background-position: center center, center center;
+  background-position:
+    center center,
+    center center;
   background-size: auto, cover;
   -webkit-background-size: auto, cover;
   -moz-background-size: auto, cover;
@@ -302,9 +312,9 @@ table.table-cancheck tr.checkremove div.img-check {
   color: var(--text);
 }
 
-.dropdown-menu li>a:hover,
-.dropdown-menu .active>a,
-.dropdown-menu .active>a:hover {
+.dropdown-menu li > a:hover,
+.dropdown-menu .active > a,
+.dropdown-menu .active > a:hover {
   color: var(--text-hover);
   background: var(--transparency-dark-05);
 }
@@ -346,31 +356,31 @@ table.table-cancheck tr.checkremove div.img-check {
   text-shadow: none;
 }
 
-.btn-group>.dropdown-toggle {
+.btn-group > .dropdown-toggle {
   box-shadow: none;
 }
 
 .config-header .btn {
-  background: #FFF;
+  background: #fff;
   color: #adb1b1;
   text-shadow: unset;
 }
 
-#ConfigData>div>button.btn {
+#ConfigData > div > button.btn {
   background: var(--button-color) !important;
   color: var(--button-text) !important;
   font-weight: bold;
   text-shadow: unset;
 }
 
-#ConfigData>div>button.btn:hover {
+#ConfigData > div > button.btn:hover {
   background: var(--button-color-hover) !important;
   color: var(--button-text-hover) !important;
   font-weight: bold;
   text-shadow: unset;
 }
 
-#ConfigData>div>div>table>tbody>tr>td>.btn {
+#ConfigData > div > div > table > tbody > tr > td > .btn {
   background: var(--button-color);
   color: var(--button-text);
   text-shadow: unset;
@@ -384,31 +394,31 @@ table.table-cancheck tr.checkremove div.img-check {
 
 #Config_Save {
   background: rgba(81, 163, 81, 0.8);
-  color: #FFF;
+  color: #fff;
   margin: auto;
 }
 
-#ConfigData>div>div>button.btn.btn-danger {
+#ConfigData > div > div > button.btn.btn-danger {
   background: #ad292c;
   text-shadow: unset;
 }
 
-#ConfigData>div>div>button.btn.btn-danger:hover {
+#ConfigData > div > div > button.btn.btn-danger:hover {
   background: #d33a3e;
   text-shadow: unset;
 }
 
-#ConfigData>div:nth-child(3)>div>button,
-#ConfigData>div:nth-child(4)>div>button,
-#ConfigData>div:nth-child(5)>div>button {
+#ConfigData > div:nth-child(3) > div > button,
+#ConfigData > div:nth-child(4) > div > button,
+#ConfigData > div:nth-child(5) > div > button {
   text-shadow: unset;
   background: var(--transparency-dark-25);
   color: var(--text-hover);
 }
 
-#ConfigData>div:nth-child(3)>div>button:hover,
-#ConfigData>div:nth-child(4)>div>button:hover,
-#ConfigData>div:nth-child(5)>div>button:hover {
+#ConfigData > div:nth-child(3) > div > button:hover,
+#ConfigData > div:nth-child(4) > div > button:hover,
+#ConfigData > div:nth-child(5) > div > button:hover {
   text-shadow: unset;
   background: var(--transparency-dark-10);
   color: var(--text-hover);
@@ -472,7 +482,6 @@ table.table-cancheck tr.checkremove div.img-check {
 .btn-default:hover:not(.btn-active) {
   color: var(--button-text-hover);
   background-color: var(--button-color-hover);
-
 }
 
 .config-header .btn {
@@ -483,14 +492,14 @@ table.table-cancheck tr.checkremove div.img-check {
   background-color: var(--button-color-hover);
 }
 
-#ConfigData>div>div>table>tbody>tr>td>.btn {
+#ConfigData > div > div > table > tbody > tr > td > .btn {
   background: var(--button-color);
   color: var(--button-text);
   text-shadow: unset;
   font-weight: bold;
 }
 
-#ConfigData>div>div>table>tbody>tr>td>.btn:hover {
+#ConfigData > div > div > table > tbody > tr > td > .btn:hover {
   background: var(--button-color-hover);
   color: var(--button-text-hover);
 }
@@ -514,7 +523,7 @@ textarea:focus,
 select {
   background: var(--transparency-dark-25);
   border: 1px solid #00000000;
-  color: var(--text)
+  color: var(--text);
 }
 
 select:focus {
@@ -558,14 +567,15 @@ textarea:focus {
   background-image: var(--main-bg-color) !important;
   background-repeat: repeat, no-repeat;
   background-attachment: fixed, fixed;
-  background-position: center center, center center;
+  background-position:
+    center center,
+    center center;
   background-size: auto, cover;
   -webkit-background-size: auto, cover;
   -moz-background-size: auto, cover;
   -o-background-size: auto, cover;
   border-color: transparent;
   opacity: 1;
-
 }
 
 /* Settings */
@@ -595,7 +605,7 @@ label {
 }
 
 #ConfigNav {
-  border: 1px solid rgba(0, 0, 0, .25);
+  border: 1px solid rgba(0, 0, 0, 0.25);
   background: var(--transparency-dark-25);
 }
 
@@ -604,25 +614,25 @@ label {
   text-decoration: none;
 }
 
-.nav-list>li>a,
+.nav-list > li > a,
 .nav-list .nav-header {
   text-shadow: none;
 }
 
-.nav-list>.active>a,
-.nav-list>.active>a:hover {
+.nav-list > .active > a,
+.nav-list > .active > a:hover {
   color: #ffffff;
   text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.2);
   background-color: #0088cc;
 }
 
-.nav-list>.active>a,
-.nav-list>.active>a:hover {
+.nav-list > .active > a,
+.nav-list > .active > a:hover {
   color: rgb(var(--accent-color)) !important;
   background-color: transparent;
 }
 
-.nav>li>a:hover {
+.nav > li > a:hover {
   background: var(--transparency-dark-10);
   color: var(--text-hover) !important;
 }
@@ -654,7 +664,9 @@ span.help-option-title {
   background-image: var(--main-bg-color) !important;
   background-repeat: repeat, no-repeat;
   background-attachment: fixed, fixed;
-  background-position: center center, center center;
+  background-position:
+    center center,
+    center center;
   background-size: auto, cover;
   -webkit-background-size: auto, cover;
   -moz-background-size: auto, cover;

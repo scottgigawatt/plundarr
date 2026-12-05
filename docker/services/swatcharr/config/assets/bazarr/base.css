@@ -15,7 +15,9 @@ html {
   background: var(--main-bg-color);
   background-repeat: repeat, no-repeat;
   background-attachment: fixed, fixed;
-  background-position: center center, center center;
+  background-position:
+    center center,
+    center center;
   background-size: auto, cover;
   -webkit-background-size: auto, cover;
   -moz-background-size: auto, cover;
@@ -61,8 +63,8 @@ h6,
 }
 
 /* Subheader */
-#root>div>div>main>div>div.bazarr-Group-root[class*="bazarr-"],
-#root>div>div>main>form>div.bazarr-Group-root[class*="bazarr-"] {
+#root > div > div > main > div > div.bazarr-Group-root[class*="bazarr-"],
+#root > div > div > main > form > div.bazarr-Group-root[class*="bazarr-"] {
   background: var(--transparency-dark-25);
 }
 
@@ -85,8 +87,13 @@ h6,
   border-left: 2px solid var(--transparency-light-10);
 }
 
-.bazarr-Navbar-root[class*="bazarr-"] .bazarr-Stack-root a [class*="bazarr-"]:hover:not(.bazarr-Badge-light):not(.bazarr-Badge-inner),
-.bazarr-Navbar-root[class*="bazarr-"] .bazarr-Stack-root [class*="bazarr-"]:hover:not(.bazarr-Badge-light):not(.bazarr-Badge-inner) {
+.bazarr-Navbar-root[class*="bazarr-"]
+  .bazarr-Stack-root
+  a
+  [class*="bazarr-"]:hover:not(.bazarr-Badge-light):not(.bazarr-Badge-inner),
+.bazarr-Navbar-root[class*="bazarr-"]
+  .bazarr-Stack-root
+  [class*="bazarr-"]:hover:not(.bazarr-Badge-light):not(.bazarr-Badge-inner) {
   color: rgb(var(--accent-color));
   background: transparent;
 }
@@ -108,13 +115,13 @@ h6,
   border-bottom: 1px solid var(--transparency-light-20) !important;
 }
 
-[class*="bazarr-"].__bazarr-ref-striped tbody tr:nth-of-type(2n+1),
-[class*="bazarr-"][data-striped] tbody tr:nth-of-type(2n+1) {
+[class*="bazarr-"].__bazarr-ref-striped tbody tr:nth-of-type(2n + 1),
+[class*="bazarr-"][data-striped] tbody tr:nth-of-type(2n + 1) {
   background: var(--transparency-dark-15) !important;
 }
 
 .bazarr-Table-root .__bazarr-ref-striped .bazarr-Table-striped[class*="bazarr-"] {
-  color: var(--text)
+  color: var(--text);
 }
 
 [class*="bazarr-"] thead tr th,
@@ -170,9 +177,11 @@ h6,
   background: var(--transparency-dark-15);
 }
 
-.bazarr-Button-subtle.bazarr-Button-root.bazarr-Group-child[class*="bazarr-"]:not(.__bazarr-ref-loading):disabled {
+.bazarr-Button-subtle.bazarr-Button-root.bazarr-Group-child[class*="bazarr-"]:not(
+    .__bazarr-ref-loading
+  ):disabled {
   background: transparent;
-  opacity: .5;
+  opacity: 0.5;
 }
 
 .bazarr-ActionIcon-hover.bazarr-ActionIcon-root[class*="bazarr-"]:hover {
@@ -194,7 +203,7 @@ h6,
   border-color: rgb(var(--accent-color));
 }
 
-input:checked+[class*="bazarr-"] {
+input:checked + [class*="bazarr-"] {
   background-color: rgb(var(--accent-color)) !important;
   border-color: rgb(var(--accent-color)) !important;
   color: rgb(255, 255, 255);
@@ -228,11 +237,11 @@ input:checked+[class*="bazarr-"] {
 }
 
 .__bazarr-ref-icon.bazarr-Accordion-icon[class*="bazarr-"] {
-  color: rgb(var(--accent-color))
+  color: rgb(var(--accent-color));
 }
 
 .bazarr-ActionIcon-transparent.bazarr-ActionIcon-root[class*="bazarr-"] {
-  color: rgb(var(--accent-color))
+  color: rgb(var(--accent-color));
 }
 
 .bazarr-UnstyledButton-root[class*="bazarr-"] {
@@ -241,7 +250,10 @@ input:checked+[class*="bazarr-"] {
 }
 
 .bazarr-UnstyledButton-root[class*="bazarr-"]:hover {
-  box-shadow: rgb(0 0 0 / 5%) 0px 1px 3px, rgb(0 0 0 / 5%) 0px 20px 25px -5px, rgb(0 0 0 / 4%) 0px 10px 10px -5px;
+  box-shadow:
+    rgb(0 0 0 / 5%) 0px 1px 3px,
+    rgb(0 0 0 / 5%) 0px 20px 25px -5px,
+    rgb(0 0 0 / 4%) 0px 10px 10px -5px;
   border: 1px solid rgb(var(--accent-color));
 }
 
@@ -266,14 +278,14 @@ input:checked+[class*="bazarr-"] {
 
 [class*="bazarr-"].bazarr-Slider-mark {
   border: 2px solid rgb(var(--accent-color));
-  background-color: rgb(var(--accent-color))
+  background-color: rgb(var(--accent-color));
 }
 
 /* Action button */
 .bazarr-ActionIcon-root[class*="bazarr-"] {
   background: var(--button-color);
   color: var(--button-text);
-  border: 1px solid var(--button-color)
+  border: 1px solid var(--button-color);
 }
 
 .bazarr-ActionIcon-root[class*="bazarr-"]:disabled {
@@ -285,7 +297,7 @@ input:checked+[class*="bazarr-"] {
 .bazarr-ActionIcon-root[class*="bazarr-"]:hover {
   background: var(--button-color-hover);
   color: var(--button-text-hover);
-  border: 1px solid var(--button-color-hover)
+  border: 1px solid var(--button-color-hover);
 }
 
 .bazarr-ActionIcon-hover.bazarr-ActionIcon-root.bazarr-Group-child[class*="bazarr-"] {
@@ -297,15 +309,32 @@ input:checked+[class*="bazarr-"] {
   background: var(--transparency-dark-15);
 }
 
-.bazarr-Badge-root[class*="bazarr-"]:not(#root > div > div > main > div > div > div.bazarr-Stack-root[class*="bazarr-"] > div[class*="bazarr-"] > table > tbody > tr > td > div > div > div > div) {
+.bazarr-Badge-root[class*="bazarr-"]:not(
+    #root
+      > div
+      > div
+      > main
+      > div
+      > div
+      > div.bazarr-Stack-root[class*="bazarr-"]
+      > div[class*="bazarr-"]
+      > table
+      > tbody
+      > tr
+      > td
+      > div
+      > div
+      > div
+      > div
+  ) {
   background-color: rgb(var(--accent-color));
-  color: var(--label-text-color)
+  color: var(--label-text-color);
 }
 
 [class*="bazarr-MultiSelect-"].bazarr-MultiSelect-value[class*="bazarr-"],
 .bazarr-ActionIcon-transparent.bazarr-ActionIcon-root.bazarr-MultiSelect-defaultValueRemove[class*="bazarr-"] {
   background: rgb(var(--accent-color));
-  color: var(--label-text-color)
+  color: var(--label-text-color);
 }
 
 /* Input */
@@ -328,7 +357,7 @@ input:checked+[class*="bazarr-"] {
 [class*="bazarr-PasswordInput-"].bazarr-PasswordInput-input.bazarr-PasswordInput-input[class*="bazarr-"]:focus-within {
   outline: none;
   border-color: rgb(var(--accent-color)) !important;
-  color: var(--text-hover)
+  color: var(--text-hover);
 }
 
 .bazarr-NumberInput-control.bazarr-NumberInput-controlUp[class*="bazarr-"] {
@@ -359,7 +388,7 @@ input:checked+[class*="bazarr-"] {
 }
 
 .__bazarr-ref-icon[class*="bazarr-"].bazarr-Checkbox-icon {
-  color: var(--label-text-color)
+  color: var(--label-text-color);
 }
 
 [class*="bazarr-TextInput-"].bazarr-TextInput-input[class*="bazarr-"],
@@ -437,7 +466,7 @@ textarea:focus-within,
 }
 
 [class*="bazarr-"].bazarr-Select-item:hover {
-  background: var(--transparency-dark-15)
+  background: var(--transparency-dark-15);
 }
 
 .bazarr-ScrollArea-root.bazarr-Paper-root.bazarr-Autocomplete-dropdown[class*="bazarr-"] {
@@ -457,7 +486,10 @@ textarea:focus-within,
 /* Modal */
 .bazarr-Paper-root.bazarr-Modal-modal[class*="bazarr-"] {
   color: var(--text);
-  box-shadow: rgb(0 0 0 / 5%) 0px 1px 3px, rgb(0 0 0 / 5%) 0px 28px 23px -7px, rgb(0 0 0 / 4%) 0px 12px 12px -7px;
+  box-shadow:
+    rgb(0 0 0 / 5%) 0px 1px 3px,
+    rgb(0 0 0 / 5%) 0px 28px 23px -7px,
+    rgb(0 0 0 / 4%) 0px 12px 12px -7px;
   background: var(--modal-bg-color);
 }
 
@@ -496,7 +528,7 @@ textarea:focus-within,
 }
 
 [class*="bazarr-"].bazarr-Alert-label {
-  color: var(--text-hover)
+  color: var(--text-hover);
 }
 
 /* Recharts */
@@ -548,7 +580,8 @@ code,
   background: rgb(var(--accent-color));
 }
 
-[class*="bazarr-"].bazarr-Progress-bar[style="width: 100%;"] .bazarr-Text-root.bazarr-Progress-label[class*="bazarr-"] {
+[class*="bazarr-"].bazarr-Progress-bar[style="width: 100%;"]
+  .bazarr-Text-root.bazarr-Progress-label[class*="bazarr-"] {
   color: var(--label-text-color);
 }
 
@@ -577,13 +610,13 @@ html[data-mantine-color-scheme] {
   --mantine-color-disabled-border: var(--transparency-light-10);
   --mantine-primary-color-filled: rgb(var(--accent-color));
   --mantine-primary-color-filled-hover: var(--accent-color-hover);
-  --mantine-primary-color-light: rgba(var(--accent-color), .2);
-  --mantine-primary-color-light-hover: rgba(var(--accent-color), .3);
+  --mantine-primary-color-light: rgba(var(--accent-color), 0.2);
+  --mantine-primary-color-light-hover: rgba(var(--accent-color), 0.3);
   --mantine-primary-color-light-color: var(--text-hover);
   --mantine-color-brand-filled: rgb(var(--accent-color));
   --mantine-color-brand-filled-hover: var(--accent-color-hover);
-  --mantine-color-brand-light: rgba(var(--accent-color), .2);
-  --mantine-color-brand-light-hover: rgba(var(--accent-color), .3);
+  --mantine-color-brand-light: rgba(var(--accent-color), 0.2);
+  --mantine-color-brand-light-hover: rgba(var(--accent-color), 0.3);
   --mantine-color-brand-light-color: var(--text-hover);
   --mantine-color-brand-text: var(--link-color);
 }
@@ -667,13 +700,17 @@ html[data-mantine-color-scheme] .mantine-AppShell-navbar a[aria-current="page"] 
   color: var(--text-hover);
 }
 
-.mantine-Button-root:not(:disabled):not([data-disabled]):not([data-variant="danger"]):not([style*="--mantine-color-red-"]) {
+.mantine-Button-root:not(:disabled):not([data-disabled]):not([data-variant="danger"]):not(
+    [style*="--mantine-color-red-"]
+  ) {
   background: var(--bazarr-button-background);
   color: var(--button-text);
   border-color: transparent;
 }
 
-.mantine-Button-root:not([data-variant="danger"]):not([style*="--mantine-color-red-"]):hover:not(:disabled):not([data-disabled]) {
+.mantine-Button-root:not([data-variant="danger"]):not([style*="--mantine-color-red-"]):hover:not(
+    :disabled
+  ):not([data-disabled]) {
   background: var(--button-color-hover);
   color: var(--button-text-hover);
 }
@@ -703,7 +740,7 @@ html[data-mantine-color-scheme] .mantine-AppShell-navbar a[aria-current="page"] 
 .mantine-ActionIcon-root:disabled,
 .mantine-ActionIcon-root[data-disabled] {
   color: var(--text-muted);
-  opacity: .5;
+  opacity: 0.5;
 }
 
 .mantine-Pagination-control {
@@ -750,7 +787,7 @@ html[data-mantine-color-scheme] .mantine-AppShell-navbar a[aria-current="page"] 
 .mantine-Checkbox-input:disabled,
 .mantine-Radio-radio:disabled,
 .mantine-Switch-input:disabled + .mantine-Switch-track {
-  opacity: .5;
+  opacity: 0.5;
 }
 
 .mantine-Popover-dropdown,
@@ -807,7 +844,9 @@ html[data-mantine-color-scheme] .mantine-AppShell-navbar a[aria-current="page"] 
   color: var(--text-hover);
 }
 
-.mantine-Paper-root:not(.mantine-Modal-content):not(.mantine-Drawer-content):not(.mantine-Popover-dropdown):not(.mantine-Menu-dropdown) {
+.mantine-Paper-root:not(.mantine-Modal-content):not(.mantine-Drawer-content):not(
+    .mantine-Popover-dropdown
+  ):not(.mantine-Menu-dropdown) {
   background: var(--transparency-dark-25);
   color: var(--text);
   border-color: var(--transparency-light-15);
@@ -826,7 +865,7 @@ html[data-mantine-color-scheme] .mantine-AppShell-navbar a[aria-current="page"] 
 /* Keep warning, highlight and disabled subtitle badges distinguishable. */
 .mantine-Badge-root:not([data-variant]),
 .mantine-Badge-root[data-variant="brand"] {
-  background: rgba(var(--accent-color), .25);
+  background: rgba(var(--accent-color), 0.25);
   color: var(--text-hover);
 }
 
@@ -942,7 +981,9 @@ html[data-mantine-color-scheme] .mantine-AppShell-navbar a[aria-current="page"] 
 }
 
 /* Movie language badges use explicit Mantine colors rather than variants. */
-.mantine-Badge-root[style*="--badge-bg: var(--mantine-color-"]:not([style*="--mantine-color-brand-"]) {
+.mantine-Badge-root[style*="--badge-bg: var(--mantine-color-"]:not(
+    [style*="--mantine-color-brand-"]
+  ) {
   background: var(--badge-bg);
   color: var(--badge-color);
 }

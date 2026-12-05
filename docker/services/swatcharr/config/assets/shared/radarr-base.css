@@ -29,7 +29,9 @@
   background: var(--modal-bg-color);
   background-repeat: repeat, no-repeat;
   background-attachment: fixed, fixed;
-  background-position: center center, center center;
+  background-position:
+    center center,
+    center center;
   background-size: auto, cover;
   -webkit-background-size: auto, cover;
   -moz-background-size: auto, cover;
@@ -208,7 +210,9 @@
   background: var(--modal-bg-color);
   background-repeat: repeat, no-repeat;
   background-attachment: fixed, fixed;
-  background-position: center center, center center;
+  background-position:
+    center center,
+    center center;
   background-size: auto, cover;
   -webkit-background-size: auto, cover;
   -moz-background-size: auto, cover;
@@ -275,11 +279,23 @@
 /* Color-impaired mode */
 [class*="CalendarEvent-missing-"].colorImpaired,
 [class*="CalendarEvent-missingMonitored-"].colorImpaired {
-  background: repeating-linear-gradient(90deg, rgb(var(--calendar-missing) / .2), rgb(var(--calendar-missing) / .2) 5px, rgb(var(--calendar-missing) / .4) 5px, rgb(var(--calendar-missing) / .4) 10px) !important;
+  background: repeating-linear-gradient(
+    90deg,
+    rgb(var(--calendar-missing) / 0.2),
+    rgb(var(--calendar-missing) / 0.2) 5px,
+    rgb(var(--calendar-missing) / 0.4) 5px,
+    rgb(var(--calendar-missing) / 0.4) 10px
+  ) !important;
 }
 
 [class*="CalendarEvent-missingUnmonitored-"].colorImpaired {
-  background: repeating-linear-gradient(90deg, rgb(var(--calendar-missing-unmonitored) / .2), rgb(var(--calendar-missing-unmonitored) / .2) 5px, rgb(var(--calendar-missing-unmonitored) / .4) 5px, rgb(var(--calendar-missing-unmonitored) / .4) 10px) !important;
+  background: repeating-linear-gradient(
+    90deg,
+    rgb(var(--calendar-missing-unmonitored) / 0.2),
+    rgb(var(--calendar-missing-unmonitored) / 0.2) 5px,
+    rgb(var(--calendar-missing-unmonitored) / 0.4) 5px,
+    rgb(var(--calendar-missing-unmonitored) / 0.4) 10px
+  ) !important;
 }
 
 /* Custom filter */

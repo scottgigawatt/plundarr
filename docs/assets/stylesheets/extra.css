@@ -170,7 +170,9 @@ body::before {
   text-decoration-color: transparent;
   text-decoration-thickness: 0.08em;
   text-underline-offset: 0.16em;
-  transition: color 140ms ease, text-decoration-color 140ms ease;
+  transition:
+    color 140ms ease,
+    text-decoration-color 140ms ease;
 }
 
 .md-typeset a:not(.md-button):not(.headerlink):is(:focus, :hover) {
@@ -358,14 +360,24 @@ body::before {
     padding: 0.4rem 0.6rem;
   }
 
-  .md-sidebar--primary .md-nav--lifted > .md-nav__list > .md-nav__item--active > .md-nav__link > .md-nav__link {
+  .md-sidebar--primary
+    .md-nav--lifted
+    > .md-nav__list
+    > .md-nav__item--active
+    > .md-nav__link
+    > .md-nav__link {
     align-items: center;
     color: inherit;
     line-height: inherit;
     margin: 0;
   }
 
-  .md-sidebar--primary .md-nav--lifted > .md-nav__list > .md-nav__item--active > .md-nav__link span[aria-hidden] {
+  .md-sidebar--primary
+    .md-nav--lifted
+    > .md-nav__list
+    > .md-nav__item--active
+    > .md-nav__link
+    span[aria-hidden] {
     display: inline-flex;
   }
 
