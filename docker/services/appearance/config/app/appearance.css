@@ -165,10 +165,19 @@ p {
 }
 
 h1 {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.6rem, 2vw, 1rem);
   font-size: clamp(2.65rem, 5.2vw, 4rem);
   line-height: 1;
   font-weight: 650;
   letter-spacing: -0.065em;
+}
+
+/* Scale the fan to the heading while preserving its proportions on small screens. */
+h1 img {
+  width: clamp(3.5rem, 7vw, 5rem);
+  height: auto;
 }
 
 .intro {

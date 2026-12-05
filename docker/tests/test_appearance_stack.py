@@ -110,9 +110,9 @@ class AppearanceStackTests(unittest.TestCase):
                 variable = f'SWATCHARR_WEBUI_PORT="${{SWATCHARR_WEBUI_PORT:-{port}}}"'
                 link = 'HOMEPAGE_VAR_SWATCHARR_HREF="${HOMEPAGE_VAR_SWATCHARR_HREF:-http://${HOMEPAGE_LAN_HOST}:${SWATCHARR_WEBUI_PORT}}"'
                 self.assertLess(environment.index(variable), environment.index(link))
-                self.assertIn(
-                    "{{HOMEPAGE_VAR_SWATCHARR_HREF}}", render_homepage_services(self.catalog, plan)
-                )
+                cards = render_homepage_services(self.catalog, plan)
+                self.assertIn("{{HOMEPAGE_VAR_SWATCHARR_HREF}}", cards)
+                self.assertIn("icon: /images/plundarr-appearance/shared/swatcharr.svg", cards)
                 self.assertIn(
                     "HOMEPAGE_VAR_SWATCHARR_HREF",
                     extract_service(render_compose(self.catalog, plan), "homepage"),
@@ -132,10 +132,11 @@ class AppearanceStackTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as temporary:
             env = Path(temporary) / ".env"
-            env.write_text(saved)
+            fixture = saved
 
             # An operator can regenerate without Swatcharr before selecting it again.
             for plan in (plain, themed, themed):
+                env.write_text(fixture)
                 updated = render_environment(self.catalog, plan, env, generate_secrets=False)
                 self.assertNotIn("APPEARANCE_", updated)
                 for line in saved.replace("APPEARANCE_", "SWATCHARR_").splitlines():
@@ -144,7 +145,8 @@ class AppearanceStackTests(unittest.TestCase):
                     if comment:
                         self.assertRegex(updated, re.escape(code) + r" +#" + re.escape(comment))
 
-                env.write_text(updated)
+                # Carry only the verified synthetic picker settings into the next fixture.
+                fixture = saved.replace("APPEARANCE_", "SWATCHARR_")
 
     def test_explicit_swatcharr_values_win_during_migration(self) -> None:
         """Retain new settings and literal text even when earlier picker keys also exist."""

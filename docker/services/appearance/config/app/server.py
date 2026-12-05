@@ -275,11 +275,13 @@ class PickerHandler(BaseHTTPRequestHandler):
         asset = PUBLIC_FILES.get(path)
         directory = self.app_dir
 
-        # Only the public palette definitions are available on this static route.
+        # Share the picker logo and palette definitions with the same relative paths used offline.
         if path.startswith("/assets/shared/"):
             name = path.removeprefix("/assets/shared/")
             directory = self.shared_dir
-            if (
+            if name == "swatcharr.svg":
+                asset = (name, "image/svg+xml")
+            elif (
                 name.endswith(".css")
                 and name.removesuffix(".css") in STYLESHEETS
                 and name != "default.css"

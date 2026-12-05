@@ -220,6 +220,13 @@ class AppearanceServerTests(unittest.TestCase):
         self.assertEqual(self.request("GET", "/previews/hotline-sonarr.webp"), (200, b"screenshot"))
         self.assertEqual(self.request("GET", "/previews/plundarr-badge.webp"), (200, b"badge"))
         self.assertEqual(self.request("GET", "/previews/unlisted.webp")[0], 404)
+
+        # Homepage and the standalone picker share one logo without exposing other files.
+        code, logo = self.request("GET", "/assets/shared/swatcharr.svg")
+        self.assertEqual(code, 200)
+        self.assertIn(b"<svg ", logo)
+        self.assertEqual(self.request("GET", "/assets/shared/unlisted.svg")[0], 404)
+
         self.assertEqual(self.request("GET", "/previews/../server.py")[0], 404)
         self.assertEqual(self.request("GET", "/server.py")[0], 404)
         self.assertEqual(self.request("GET", "/../selected.css")[0], 404)

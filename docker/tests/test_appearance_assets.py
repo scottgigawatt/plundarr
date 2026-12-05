@@ -10,6 +10,7 @@
 
 import re
 import unittest
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 
@@ -43,6 +44,19 @@ class AppearanceAssetsTests(unittest.TestCase):
             with self.subTest(name=name):
                 data = (previews / name).read_bytes()
                 self.assertEqual((data[:4], data[8:12]), (b"RIFF", b"WEBP"))
+
+    def test_fan_deck_matches_gallery(self) -> None:
+        """Each blade uses the three colors of its gallery palette in binding-to-tip order."""
+        svg = ET.parse(ASSETS / "shared/swatcharr.svg")
+        ns = {"svg": "http://www.w3.org/2000/svg"}
+        blades = svg.findall("svg:g", ns)
+        palettes = [theme for theme in CATALOG["themes"] if theme["id"] != "default"]
+        self.assertEqual([blade.get("id") for blade in blades], [theme["id"] for theme in palettes])
+
+        for blade, theme in zip(blades, palettes, strict=True):
+            with self.subTest(theme=theme["id"]):
+                bands = blade.findall("svg:g/svg:rect", ns)
+                self.assertEqual([band.get("fill") for band in bands], theme["swatches"])
 
     def test_theme_link_follows_lazy_servarr_styles(self) -> None:
         """Keep the theme later in the cascade when the app inserts page styles in its head."""
