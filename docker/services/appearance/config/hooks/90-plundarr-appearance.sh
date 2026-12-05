@@ -30,7 +30,7 @@ appearance="$ui/Content/plundarr-appearance"
 
 # The container can still serve its native interface if an update moves the web root.
 if [ ! -f "$ui/index.html" ] || [ ! -r "$appearance/shared/load-theme.js" ]; then
-    echo 'Plundarr appearance: web files unavailable. Starting with app styles.' >&2
+    echo 'Swatcharr: web files unavailable. Starting with app styles.' >&2
     exit 0
 fi
 
@@ -55,7 +55,7 @@ for page in "$ui/index.html" "$ui/login.html"; do
     fi
 
     if ! grep -Fq '</body>' "$page"; then
-        echo "Plundarr appearance: cannot find </body> in $page. Using its native styles." >&2
+        echo "Swatcharr: cannot find </body> in $page. Using its native styles." >&2
         continue
     fi
 

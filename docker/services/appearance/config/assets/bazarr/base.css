@@ -595,9 +595,9 @@ html[data-mantine-color-scheme] {
     --mantine-color-brand-text: var(--link-color);
 }
 
-/* Background variables may contain complete gradient background shorthands. */
-.mantine-AppShell-header,
-.mantine-AppShell-navbar {
+/* The app marker outranks Bazarr’s native dark navigation for solid and gradient palettes. */
+html[data-plundarr-app="bazarr"] .mantine-AppShell-header,
+html[data-plundarr-app="bazarr"] .mantine-AppShell-navbar {
     background: var(--main-bg-color);
     border-color: var(--transparency-light-15);
     color: var(--text);

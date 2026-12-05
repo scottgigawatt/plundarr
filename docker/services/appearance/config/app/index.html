@@ -11,7 +11,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark" />
-    <title>Appearance · Plundarr</title>
+    <title>Swatcharr</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="appearance.css" />
     <script src="catalog.js" defer></script>
@@ -21,13 +21,16 @@
     <!-- Identify the saved palette even while the operator is previewing a different one. -->
     <header class="masthead">
       <div class="width masthead-inner">
-        <span class="brand"><span class="brand-mark" aria-hidden="true"></span>Plundarr</span>
+        <span class="brand">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span id="preset-name">Theme gallery</span>
+        </span>
         <span class="preview-mode" id="local-tag" hidden>Local preview</span>
         <span class="active-status">Active theme <strong id="current">Loading…</strong></span>
       </div>
     </header>
     <main class="width">
-      <h1>Appearance</h1>
+      <h1>Swatcharr</h1>
       <p class="intro" id="intro">Preview a palette, then apply it to the apps in this stack.</p>
       <noscript>Enable JavaScript to preview and apply themes.</noscript>
 
@@ -37,6 +40,9 @@
           <div class="gallery">
             <fieldset id="themes" disabled>
               <legend>Themes</legend>
+              <p class="hint">
+                Select a swatch to try its colors. Open a banner for app screenshots.
+              </p>
               <div class="theme-grid" id="choices"></div>
             </fieldset>
           </div>
@@ -47,6 +53,10 @@
               <div class="contours"></div>
               <div class="contours reflection"></div>
             </div>
+            <button type="button" id="selected-preview" class="selected-preview" hidden>
+              <img alt="" />
+              <span>View screenshots</span>
+            </button>
             <div class="summary-body">
               <p class="section-label">Selected theme</p>
               <h2 id="selected-name">Loading…</h2>
@@ -71,5 +81,24 @@
         </details>
       </form>
     </main>
+
+    <!-- The native dialog contains keyboard focus and returns it to the banner that opened it. -->
+    <dialog id="viewer" aria-labelledby="viewer-title">
+      <div class="viewer-head">
+        <h2 id="viewer-title">Theme screenshots</h2>
+        <button type="button" id="viewer-close" autofocus>Close</button>
+      </div>
+      <figure class="viewer-frame">
+        <img id="viewer-image" alt="" />
+        <figcaption id="viewer-caption" aria-live="polite"></figcaption>
+      </figure>
+      <div class="viewer-foot">
+        <small>Official theme.park preview</small>
+        <div id="viewer-nav" role="group" aria-label="Screenshots">
+          <button type="button" id="viewer-prev">Previous</button>
+          <button type="button" id="viewer-next">Next</button>
+        </div>
+      </div>
+    </dialog>
   </body>
 </html>

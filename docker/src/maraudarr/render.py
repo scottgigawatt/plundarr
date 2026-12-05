@@ -13,6 +13,7 @@ from __future__ import annotations
 import base64
 import errno
 import hashlib
+import json
 import os
 import re
 import secrets
@@ -171,7 +172,7 @@ def _prepare_service(
             if not any(variable in line for variable in excluded_variables)
         )
 
-    # The standard charts keep their original mounts until the operator selects Appearance.
+    # The standard charts keep their original mounts until the operator selects Swatcharr.
     if "appearance" not in selected and "${APPEARANCE_CONFIG_PATH}" in block:
         block = "".join(
             line
@@ -195,7 +196,7 @@ def _prepare_service(
             "Homepage Velvarr click target": "velvarr" in selected,
             "Homepage Cruisarr click target": "cruisarr" in selected,
             "Homepage Stash click target": "stash" in selected,
-            "Homepage Appearance click target": "appearance" in selected,
+            "Homepage Swatcharr click target": "appearance" in selected,
             "Homepage Themerr click target": "themerr" in selected,
             "Homepage Audiobookshelf click target": "audiobookshelf" in selected,
             "Homepage Unpackerr click target": "unpackerr" in selected,
@@ -275,14 +276,20 @@ def _appearance_bundle(catalog: Catalog) -> tuple[str, list[Path]]:
     return f"bundles/{digest.hexdigest()[:16]}", files
 
 
-def _appearance_chart(block: str, bundle: str, services: tuple[str, ...]) -> str:
+def _appearance_chart(block: str, bundle: str, plan: StackPlan) -> str:
     """Point each app at this generator's bundle and align the resulting Compose comments."""
     block = re.sub(
         r"(\$\{APPEARANCE_CONFIG_PATH\}/)(?!state(?:/|:))",
         rf"\g<1>{bundle}/",
         block,
     )
-    block = block.replace('APPEARANCE_SERVICES: ""', f'APPEARANCE_SERVICES: "{",".join(services)}"')
+    # Identify this preset even when it runs without Homepage or uses a custom Compose project name.
+    block = block.replace(
+        'APPEARANCE_PRESET: ""', f"APPEARANCE_PRESET: {json.dumps(plan.preset.title)}"
+    )
+    block = block.replace(
+        'APPEARANCE_SERVICES: ""', f'APPEARANCE_SERVICES: "{",".join(plan.service_ids)}"'
+    )
 
     # Keep the generated mount and environment groups readable after expanding their values.
     def align_group(match: re.Match[str]) -> str:
@@ -294,7 +301,7 @@ def _appearance_chart(block: str, bundle: str, services: tuple[str, ...]) -> str
 
         return aligned_yaml_lines(entries, indent=6)
 
-    group = r"^      (?:- \$\{APPEARANCE_CONFIG_PATH\}|APPEARANCE_(?:SERVICES|ALLOWED_HOST):)[^\n]+"
+    group = r"^      (?:- \$\{APPEARANCE_CONFIG_PATH\}|APPEARANCE_(?:PRESET|SERVICES|ALLOWED_HOST):)[^\n]+"
     return re.sub(rf"{group}(?:\n{group})*", align_group, block, flags=re.MULTILINE)
 
 
@@ -326,7 +333,7 @@ def render_compose(catalog: Catalog, plan: StackPlan, *, include_podcasts: bool 
             block = extract_service(source, name)
 
             if bundle:
-                block = _appearance_chart(block, bundle, plan.service_ids)
+                block = _appearance_chart(block, bundle, plan)
 
             if name == "audiobookshelf" and not include_podcasts:
                 block = "\n".join(
@@ -390,7 +397,7 @@ def _filter_homepage_env(
         "Homepage Velvarr click-target variables": "velvarr" in selected,
         "Homepage Cruisarr click-target variables": "cruisarr" in selected,
         "Homepage Stash click-target variables": "stash" in selected,
-        "Homepage Appearance click-target variables": "appearance" in selected,
+        "Homepage Swatcharr click-target variables": "appearance" in selected,
         "Homepage Themerr click-target variables": "themerr" in selected,
         "Homepage Audiobookshelf click-target variables": "audiobookshelf" in selected,
         "Homepage Unpackerr click-target variables": "unpackerr" in selected,
@@ -797,7 +804,7 @@ def render_homepage_services(catalog: Catalog, plan: StackPlan) -> str:
         ("velvarr", "Velvarr"),
         ("cruisarr", "Cruisarr"),
         ("themerr", "Themerr"),
-        ("appearance", "Appearance"),
+        ("appearance", "Swatcharr"),
         ("whisparr", "Whisparr"),
         ("whisparr-alt", "Whisparr Alt"),
         ("jellyfin", "Jellyfin"),
@@ -947,7 +954,7 @@ def _write_appearance(catalog: Catalog, destination: Path) -> None:
 
 
 def _homepage_appearance(stylesheet: Path, enabled: bool) -> None:
-    """Change only the empty seed or the exact import owned by Appearance."""
+    """Change only the empty seed or the exact import owned by Swatcharr."""
     if stylesheet.is_symlink() or not stylesheet.is_file():
         return
 

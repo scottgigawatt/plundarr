@@ -16,6 +16,8 @@ const addons = document.querySelector("#addon-choices");
 const apply = document.querySelector("#apply");
 const revert = document.querySelector("#revert");
 const status = document.querySelector("#status");
+const viewer = document.querySelector("#viewer");
+const selectedPreview = document.querySelector("#selected-preview");
 const offline = location.protocol === "file:";
 
 let catalog;
@@ -23,6 +25,8 @@ let saved = null;
 let draft = { theme: "default", addons: [] };
 let busy = true;
 let stylesheet = null;
+let viewedTheme;
+let screenshotIndex = 0;
 
 // Keep changes in memory until the operator applies them, including in the offline demo.
 function copyPreference(preference) {
@@ -42,12 +46,56 @@ function difference() {
   return !saved || saved.theme !== draft.theme || saved.addons.join() !== draft.addons.join();
 }
 
+// Relative asset paths work from both the generated web service and the local HTML preview.
+function previewImage(theme, kind) {
+  return `previews/${theme.id}-${kind}.webp`;
+}
+
+// Load one full screenshot at a time. Browsing examples leaves the form's draft untouched.
+function showScreenshot() {
+  const apps = viewedTheme.screenshots;
+  const app = apps[screenshotIndex];
+  const name = app.charAt(0).toUpperCase() + app.slice(1);
+  const image = document.querySelector("#viewer-image");
+  image.alt = `${name} using the ${viewedTheme.name} theme`;
+  image.src = previewImage(viewedTheme, app);
+  document.querySelector("#viewer-caption").textContent =
+    `${name} · ${screenshotIndex + 1} of ${apps.length}`;
+  document.querySelector("#viewer-nav").hidden = apps.length < 2;
+}
+
+function openScreenshots(theme) {
+  viewedTheme = theme;
+  screenshotIndex = 0;
+  document.querySelector("#viewer-title").textContent = `${theme.name} screenshots`;
+  showScreenshot();
+  viewer.showModal();
+}
+
+// Wrap the gallery at either end so both directions work with a mouse, keyboard or touch.
+function moveScreenshot(offset) {
+  const count = viewedTheme.screenshots.length;
+  screenshotIndex = (screenshotIndex + offset + count) % count;
+  showScreenshot();
+}
+
 // Each preview references a bundled stylesheet on the current origin. Ignore late load errors.
 function previewTheme(theme) {
   theme.swatches.forEach((color, index) => {
     document.documentElement.style.setProperty(["--chip-a", "--chip-b", "--chip-c"][index], color);
   });
   document.querySelector("#selected-name").textContent = theme.name;
+
+  // App default has no upstream screenshot because each application uses its native design.
+  const hasPreview = theme.screenshots.length > 0;
+  document.querySelector(".poster").hidden = hasPreview;
+  selectedPreview.hidden = !hasPreview;
+
+  if (hasPreview && selectedPreview.dataset.theme !== theme.id) {
+    selectedPreview.dataset.theme = theme.id;
+    selectedPreview.setAttribute("aria-label", `View ${theme.name} screenshots`);
+    selectedPreview.querySelector("img").src = previewImage(theme, theme.screenshots[0]);
+  }
 
   if (stylesheet?.dataset.theme === theme.id) {
     return;
@@ -79,12 +127,14 @@ function previewTheme(theme) {
 // Native radio and checkbox controls retain their labels and keyboard navigation as the page changes.
 function renderCatalog() {
   for (const theme of catalog.themes) {
+    const card = document.createElement("div");
     const label = document.createElement("label");
     const radio = document.createElement("input");
     const swatch = document.createElement("span");
     const title = document.createElement("span");
 
-    label.className = "choice";
+    card.className = "choice";
+    label.className = "select-theme";
     radio.type = "radio";
     radio.name = "theme";
     radio.value = theme.id;
@@ -99,8 +149,30 @@ function renderCatalog() {
       swatch.append(strip);
     }
 
+    // A distinct banner button opens examples without changing the selected palette.
+    if (theme.screenshots.length) {
+      const button = document.createElement("button");
+      const banner = document.createElement("img");
+      button.type = "button";
+      button.className = "theme-banner";
+      button.setAttribute("aria-label", `View ${theme.name} screenshots`);
+      button.setAttribute("aria-haspopup", "dialog");
+      banner.src = previewImage(theme, "banner");
+      banner.alt = "";
+      button.append(banner);
+      button.addEventListener("click", () => openScreenshots(theme));
+      card.append(button);
+    } else {
+      // Keep the native option aligned with the artwork while distinguishing it from a gallery.
+      const native = document.createElement("span");
+      native.className = "native-banner";
+      native.textContent = "Native appearance";
+      card.append(native);
+    }
+
     label.append(radio, swatch, title);
-    choices.append(label);
+    card.append(label);
+    choices.append(card);
   }
 
   // The running picker receives only the integrations and add-ons present in this generated stack.
@@ -148,7 +220,7 @@ function refreshControls() {
 
   themes.disabled = busy;
   extras.disabled = busy || theme.id === "default";
-  document.querySelector(".hint").textContent =
+  extras.querySelector(".hint").textContent =
     theme.id === "default"
       ? "Choose a theme to enable optional app changes."
       : "Optional changes for individual apps.";
@@ -203,6 +275,13 @@ async function initialize() {
       }
 
       catalog = await response.json();
+
+      // The generated preset identifies the NAS stack even when its picker is opened directly.
+      if (catalog.preset) {
+        document.querySelector("#preset-name").textContent = catalog.preset;
+        document.title = `Swatcharr · ${catalog.preset}`;
+      }
+
       saved = await requestPreference();
     }
 
@@ -219,7 +298,7 @@ async function initialize() {
   } catch {
     document.querySelector("#current").textContent = "Unavailable";
     document.querySelector("#selected-name").textContent = "Unavailable";
-    message("Couldn’t load Appearance. Check the picker files and reload this page.", true);
+    message("Couldn’t load Swatcharr. Check the picker files and reload this page.", true);
   }
 }
 
@@ -274,6 +353,18 @@ form.addEventListener("submit", async (event) => {
   } finally {
     busy = false;
     refreshControls();
+  }
+});
+
+// The native dialog handles Escape, focus trapping and focus restoration after dismissal.
+selectedPreview.addEventListener("click", () => openScreenshots(themeById(draft.theme)));
+document.querySelector("#viewer-close").addEventListener("click", () => viewer.close());
+document.querySelector("#viewer-prev").addEventListener("click", () => moveScreenshot(-1));
+document.querySelector("#viewer-next").addEventListener("click", () => moveScreenshot(1));
+viewer.addEventListener("keydown", (event) => {
+  if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+    event.preventDefault();
+    moveScreenshot(event.key === "ArrowLeft" ? -1 : 1);
   }
 });
 

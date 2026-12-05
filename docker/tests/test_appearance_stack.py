@@ -48,7 +48,7 @@ class AppearanceStackTests(unittest.TestCase):
                     "APPEARANCE_",
                     render_environment(self.catalog, plan, None, generate_secrets=False),
                 )
-                self.assertNotIn("- Appearance:", render_homepage_services(self.catalog, plan))
+                self.assertNotIn("- Swatcharr:", render_homepage_services(self.catalog, plan))
 
     def test_app_mounts_follow_selected_services(self) -> None:
         """Offer shared styles to either app independently without exposing writable state."""
@@ -92,6 +92,17 @@ class AppearanceStackTests(unittest.TestCase):
                 self.assertTrue(
                     all(line.split("#", 1)[0].rstrip().endswith(":ro") for line in mounts)
                 )
+
+    def test_picker_names_each_preset(self) -> None:
+        """The picker identifies each preset, including Boudoirr without a dashboard."""
+        for preset in self.catalog.presets:
+            with self.subTest(preset=preset):
+                plan = self.catalog.resolve(preset, add={"appearance"}, remove={"homepage"})
+                if preset == "boudoirr":
+                    self.assertNotIn("homepage", plan.service_ids)
+
+                picker = extract_service(render_compose(self.catalog, plan), "appearance")
+                self.assertIn(f'APPEARANCE_PRESET: "{plan.preset.title}"', picker)
 
     def test_homepage_link_uses_the_selected_presets_port(self) -> None:
         """Define the port before Homepage expands its link in the generated environment."""
@@ -186,7 +197,7 @@ class AppearanceStackTests(unittest.TestCase):
             path = first / "config/homepage/custom.css"
             self.assertIn("selected.css", path.read_text())
 
-            # Remove only the exact generated import when Appearance is deselected.
+            # Remove only the exact generated import when Swatcharr is deselected.
             write_stack(self.catalog, self.catalog.resolve("plundarr"), first)
             self.assertEqual(path.read_bytes(), b"")
             write_stack(self.catalog, self.catalog.resolve("plundarr", add={"appearance"}), first)

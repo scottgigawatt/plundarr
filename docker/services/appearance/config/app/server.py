@@ -3,7 +3,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 #
-# server.py: Serve the Appearance picker and save the shared app stylesheet.
+# server.py: Serve the Swatcharr picker and save the shared app stylesheet.
 #
 
 """Serve the stack's theme preference using only the Python standard library."""
@@ -26,6 +26,7 @@ class Theme(TypedDict):
     id: str
     name: str
     swatches: list[str]
+    screenshots: list[str]
 
 
 class Addon(TypedDict):
@@ -80,6 +81,15 @@ PUBLIC_FILES = {
     "/catalog.js": ("catalog.js", "text/javascript; charset=utf-8"),
     "/appearance.js": ("appearance.js", "text/javascript; charset=utf-8"),
 }
+
+# Only published banners and screenshots can be served from the preview directory.
+for theme in CATALOG["themes"]:
+    if theme["id"] == "default":
+        continue
+
+    for subject in ("banner", *theme["screenshots"]):
+        filename = f"previews/{theme['id']}-{subject}.webp"
+        PUBLIC_FILES[f"/{filename}"] = (filename, "image/webp")
 
 
 def read_selection(selection: Path) -> Selection:
@@ -172,6 +182,7 @@ class PickerHandler(BaseHTTPRequestHandler):
     app_dir = Path(__file__).resolve().parent
     selection = Path("/state/selected.css")
     shared_dir = app_dir.parent / "assets/shared"
+    preset = os.environ.get("APPEARANCE_PRESET", "")
     services = os.environ.get("APPEARANCE_SERVICES", ",".join(CATALOG["apps"])).split(",")
     allowed_host = os.environ.get("APPEARANCE_ALLOWED_HOST", "")
     timeout = 10
@@ -220,6 +231,7 @@ class PickerHandler(BaseHTTPRequestHandler):
         if path == "/api/catalog":
             self.json_response(
                 200,
+                preset=self.preset,
                 themes=CATALOG["themes"],
                 addons=self.available_addons(),
                 apps=self.available_apps(),

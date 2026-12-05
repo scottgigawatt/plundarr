@@ -6,7 +6,7 @@
 # plundarrAppearance.yml: Register the stack palette as a Stash UI plugin.
 #
 
-name: Plundarr Appearance
+name: Swatcharr
 description: Apply the palette selected for this Plundarr stack.
 
 # Publish only the stylesheet directories mounted inside this plugin.

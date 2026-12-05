@@ -18,10 +18,16 @@
 
   // The apps cache static content, so each page load must recheck the selection.
   const selection = new URL("../state/selected.css", script.src);
-  selection.searchParams.set("v", Date.now().toString());
+
+  // NZBGet treats query parameters as part of the filename on its static web route.
+  if (script.dataset.plundarrApp !== "nzbget") {
+    selection.searchParams.set("v", Date.now().toString());
+  }
 
   const stylesheet = document.createElement("link");
   stylesheet.rel = "stylesheet";
   stylesheet.href = selection.href;
-  document.head.appendChild(stylesheet);
+
+  // Apps add page styles to the head during navigation. Keep the theme after those rules.
+  document.body.append(stylesheet);
 })();

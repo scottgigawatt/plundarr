@@ -300,9 +300,9 @@ category = "Plex utilities"
 url = "https://tautulli.com"
 order = 460
 
-# Appearance shares a local palette across the supported web clients in one deployment.
+# Swatcharr shares a local palette across the supported web clients in one deployment.
 [services.appearance]
-title = "Appearance"
+title = "Swatcharr"
 description = "Switches shared palettes and optional visual add-ons for supported web apps."
 category = "Media experience"
 url = "https://github.com/scottgigawatt/plundarr"

@@ -16,6 +16,6 @@ Create a database backup through Stash’s Backup task, then stop Stash before a
 
 ## Follow the stack palette
 
-Selecting Stash with Appearance adds a local **Plundarr Appearance** UI plugin to the standard `/config/plugins` directory. Recreate the Stash container to pick up the mounts. Apply a palette in Appearance and reload Stash. The plugin supplies its CSS alongside your existing plugins and Custom CSS.
+Selecting Stash with Swatcharr adds a local **Swatcharr** UI plugin to the standard `/config/plugins` directory. Recreate the Stash container to pick up the mounts. Apply a palette in Swatcharr and reload Stash. The plugin supplies its CSS alongside your existing plugins and Custom CSS.
 
-If the palette is missing, check **Settings → Plugins** for **Plundarr Appearance** and reload plugins. If you moved the plugin directory, update the Appearance mount destinations in your deployment to use that directory. Choose **App default** to return to the colors supplied by Stash and your other customizations.
+If the palette is missing, check **Settings → Plugins** for **Swatcharr** and reload plugins. If you moved the plugin directory, update the Swatcharr mount destinations in your deployment to use that directory. Choose **App default** to return to the colors supplied by Stash and your other customizations.

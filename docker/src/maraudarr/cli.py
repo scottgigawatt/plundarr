@@ -23,8 +23,15 @@ from maraudarr.ui import UI, UserCancelled
 
 
 def _comma_set(value: str | None) -> set[str]:
-    """Normalize a comma-separated CLI value and discard empty entries."""
-    return {item.strip() for item in (value or "").split(",") if item.strip()}
+    """Accept public service names and stable Compose IDs in build selections."""
+    names = {item.strip() for item in (value or "").split(",") if item.strip()}
+
+    # Keep a single service and state directory for the public Swatcharr name and its Compose ID.
+    if "swatcharr" in names:
+        names.remove("swatcharr")
+        names.add("appearance")
+
+    return names
 
 
 def _add_output_arguments(parser: argparse.ArgumentParser) -> None:

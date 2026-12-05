@@ -22,6 +22,35 @@ RESOURCE = re.compile(r"""(?:url\(\s*|@import\s+(?=["']))["']?([^)"']+)""", re.I
 class AppearanceAssetsTests(unittest.TestCase):
     """Catch upstream style changes that would fetch from outside the app or break an import."""
 
+    def test_gallery_has_every_advertised_image(self) -> None:
+        """The offline gallery and running picker share the same bounded set of local WebP images."""
+        previews = ASSETS.parent / "app/previews"
+        expected: set[str] = set()
+
+        for theme in CATALOG["themes"]:
+            if theme["id"] == "default":
+                self.assertFalse(theme["screenshots"])
+                continue
+
+            self.assertTrue(theme["screenshots"])
+            for subject in ("banner", *theme["screenshots"]):
+                name = f"{theme['id']}-{subject}.webp"
+                with self.subTest(name=name):
+                    data = (previews / name).read_bytes()
+                    self.assertEqual((data[:4], data[8:12]), (b"RIFF", b"WEBP"))
+                    expected.add(name)
+
+        self.assertEqual({path.name for path in previews.glob("*.webp")}, expected)
+
+    def test_theme_link_follows_lazy_servarr_styles(self) -> None:
+        """Keep the theme later in the cascade when the app inserts page styles in its head."""
+        loader = (ASSETS / "shared/load-theme.js").read_text()
+        hook = (ASSETS.parent / "hooks/90-plundarr-appearance.sh").read_text()
+
+        # The body exists when the deferred loader runs, and its link follows later head styles.
+        self.assertIn("<script defer ", hook)
+        self.assertIn("document.body.append(stylesheet)", loader)
+
     def test_palette_dependencies(self) -> None:
         """Every palette must resolve its app layout and color definitions through local mounts."""
         # Both Sonarr layouts use the same public URL and select their layout at startup.

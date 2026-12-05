@@ -92,7 +92,10 @@ class AppearanceServerTests(unittest.TestCase):
         """A second NAS with a smaller preset must see only its own apps and eligible add-ons."""
         save_theme(self.selection, "nord", ("calendar",))
 
-        with patch.object(PickerHandler, "services", ["stash", "appearance"]):
+        with (
+            patch.object(PickerHandler, "preset", "Boudoirr"),
+            patch.object(PickerHandler, "services", ["stash", "appearance"]),
+        ):
             self.assertEqual(
                 json.loads(self.request("GET", "/api/theme")[1]), {"theme": "nord", "addons": []}
             )
@@ -100,7 +103,8 @@ class AppearanceServerTests(unittest.TestCase):
             code, result = self.request("GET", "/api/catalog")
             catalog = json.loads(result)
             self.assertEqual(code, 200)
-            self.assertEqual(catalog["apps"], ["Appearance", "Stash"])
+            self.assertEqual(catalog["preset"], "Boudoirr")
+            self.assertEqual(catalog["apps"], ["Swatcharr", "Stash"])
             self.assertEqual(catalog["addons"], [])
             self.assertEqual(len(catalog["themes"]), 12)
             headers = {"Origin": self.origin, "Content-Type": "application/json"}
@@ -195,5 +199,15 @@ class AppearanceServerTests(unittest.TestCase):
         (self.directory / "index.html").write_text("bundled picker")
         self.assertEqual(self.request("GET", "/"), (200, b"bundled picker"))
         self.assertEqual(self.request("GET", "/index.html?v=2"), (200, b"bundled picker"))
+        # Only catalog images are public, including when the directory contains other files.
+        previews = self.directory / "previews"
+        previews.mkdir()
+        (previews / "hotline-banner.webp").write_bytes(b"banner")
+        (previews / "hotline-sonarr.webp").write_bytes(b"screenshot")
+        (previews / "unlisted.webp").write_bytes(b"private")
+        self.assertEqual(self.request("GET", "/previews/hotline-banner.webp"), (200, b"banner"))
+        self.assertEqual(self.request("GET", "/previews/hotline-sonarr.webp"), (200, b"screenshot"))
+        self.assertEqual(self.request("GET", "/previews/unlisted.webp")[0], 404)
+        self.assertEqual(self.request("GET", "/previews/../server.py")[0], 404)
         self.assertEqual(self.request("GET", "/server.py")[0], 404)
         self.assertEqual(self.request("GET", "/../selected.css")[0], 404)

@@ -106,6 +106,17 @@ class MaraudarrCliTests(unittest.TestCase):
             omitted = {name for name in removed.split(",") if name}
             self.assertEqual(companions.intersection(plan.service_ids), companions - omitted)
 
+    def test_swatcharr_name_selects_the_existing_compose_service(self) -> None:
+        """Either CLI spelling selects one picker and preserves the existing state location."""
+        with (
+            patch("maraudarr.cli.Catalog", return_value=self.catalog),
+            patch("maraudarr.cli._write", return_value=0) as write,
+        ):
+            for name in ("swatcharr", "appearance", "swatcharr,appearance"):
+                with self.subTest(name=name):
+                    self.assertEqual(main(["build", "--preset", "custom", "--add", name]), 0)
+                    self.assertEqual(write.call_args.args[1].service_ids, ("appearance",))
+
     def test_boudoirr_interactive_default_can_be_unchecked(self) -> None:
         """Keep all three companions checked initially without making them core."""
         ui = UI(plain=True)

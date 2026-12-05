@@ -15,7 +15,8 @@ globalThis.appearanceCatalog = {
         "#20252d",
         "#667789",
         "#a3bed1"
-      ]
+      ],
+      "screenshots": []
     },
     {
       "id": "aquamarine",
@@ -24,6 +25,11 @@ globalThis.appearanceCatalog = {
         "#0b3161",
         "#47918a",
         "#12afa0"
+      ],
+      "screenshots": [
+        "sonarr",
+        "radarr",
+        "bazarr"
       ]
     },
     {
@@ -33,6 +39,11 @@ globalThis.appearanceCatalog = {
         "#141414",
         "#3a3a3a",
         "#dddddd"
+      ],
+      "screenshots": [
+        "sonarr",
+        "radarr",
+        "bazarr"
       ]
     },
     {
@@ -42,6 +53,11 @@ globalThis.appearanceCatalog = {
         "#282a36",
         "#44475a",
         "#50fa7b"
+      ],
+      "screenshots": [
+        "sonarr",
+        "radarr",
+        "bazarr"
       ]
     },
     {
@@ -51,6 +67,11 @@ globalThis.appearanceCatalog = {
         "#155fa5",
         "#ad5eaa",
         "#f765b8"
+      ],
+      "screenshots": [
+        "sonarr",
+        "radarr",
+        "bazarr"
       ]
     },
     {
@@ -60,6 +81,11 @@ globalThis.appearanceCatalog = {
         "#004249",
         "#204c80",
         "#fb3f62"
+      ],
+      "screenshots": [
+        "sonarr",
+        "radarr",
+        "bazarr"
       ]
     },
     {
@@ -69,6 +95,11 @@ globalThis.appearanceCatalog = {
         "#220a25",
         "#4c1533",
         "#d28c99"
+      ],
+      "screenshots": [
+        "sonarr",
+        "radarr",
+        "bazarr"
       ]
     },
     {
@@ -78,6 +109,11 @@ globalThis.appearanceCatalog = {
         "#2e3440",
         "#434c5e",
         "#79b8ca"
+      ],
+      "screenshots": [
+        "sonarr",
+        "radarr",
+        "bazarr"
       ]
     },
     {
@@ -87,6 +123,11 @@ globalThis.appearanceCatalog = {
         "#1f1f1f",
         "#333333",
         "#2cabe3"
+      ],
+      "screenshots": [
+        "sonarr",
+        "radarr",
+        "bazarr"
       ]
     },
     {
@@ -96,6 +137,9 @@ globalThis.appearanceCatalog = {
         "#111827",
         "#1f2937",
         "#a78bfa"
+      ],
+      "screenshots": [
+        "sonarr"
       ]
     },
     {
@@ -105,6 +149,11 @@ globalThis.appearanceCatalog = {
         "#25272b",
         "#424353",
         "#e5a00d"
+      ],
+      "screenshots": [
+        "sonarr",
+        "radarr",
+        "bazarr"
       ]
     },
     {
@@ -114,6 +163,11 @@ globalThis.appearanceCatalog = {
         "#253237",
         "#576c75",
         "#9cb4bf"
+      ],
+      "screenshots": [
+        "sonarr",
+        "radarr",
+        "bazarr"
       ]
     }
   ],
@@ -141,7 +195,7 @@ globalThis.appearanceCatalog = {
     }
   ],
   "apps": {
-    "appearance": "Appearance",
+    "appearance": "Swatcharr",
     "homepage": "Homepage",
     "radarr": "Radarr",
     "sonarr": "Sonarr",
@@ -149,6 +203,7 @@ globalThis.appearanceCatalog = {
     "lidarr": "Lidarr",
     "prowlarr": "Prowlarr",
     "bazarr": "Bazarr",
+    "nzbget": "NZBGet",
     "jellyfin": "Jellyfin Web",
     "stash": "Stash",
     "whisparr": "Whisparr",

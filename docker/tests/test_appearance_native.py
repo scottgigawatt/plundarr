@@ -48,7 +48,7 @@ class NativeAppearanceTests(unittest.TestCase):
                         + re.escape(f"{source}:{target}/{destination}:ro"),
                     )
 
-                # The same preset without Appearance must still use the original client configuration.
+                # The same preset without Swatcharr must still use the original client configuration.
                 standard = catalog.resolve("custom", selected={app})
                 self.assertNotIn("APPEARANCE_CONFIG_PATH", render_compose(catalog, standard))
 
