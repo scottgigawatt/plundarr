@@ -506,6 +506,12 @@
     },
 
     //
+    // TGV's AWK client can remain enabled after workspace recommendations change.
+    // It treats its string default "false" as true. A boolean keeps newline-terminated statements quiet.
+    //
+    "awk.stylisticWarnings.missingSemicolon": false,
+
+    //
     // Use the checked-in Prettier configuration only for supported languages.
     // Keep global module discovery disabled so formatting stays workspace-safe.
     //
