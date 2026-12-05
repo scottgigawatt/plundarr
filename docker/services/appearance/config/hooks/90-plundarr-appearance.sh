@@ -13,20 +13,25 @@
 set -eu
 
 # Only the opted-in app image is modified. Its persistent configuration stays separate.
-if [ -f /app/radarr/bin/UI/index.html ]; then
-    ui=/app/radarr/bin/UI
-elif [ -f /app/sonarr/bin/UI/index.html ]; then
-    ui=/app/sonarr/bin/UI
-else
-    echo 'Plundarr appearance: UI index not found. Check the Radarr or Sonarr image layout.' >&2
-    exit 1
-fi
+for app in radarr sonarr lidarr prowlarr whisparr; do
+    ui="/app/$app/bin/UI"
+
+    # Both supported Whisparr images use the hotio layout.
+    if [ "$app" = whisparr ]; then
+        ui=/app/bin/UI
+    fi
+
+    if [ -f "$ui/index.html" ]; then
+        break
+    fi
+done
 
 appearance="$ui/Content/plundarr-appearance"
 
-if [ ! -r "$appearance/shared/load-theme.js" ]; then
-    echo 'Plundarr appearance: loader missing. Check the shared asset mount.' >&2
-    exit 1
+# The container can still serve its native interface if an update moves the web root.
+if [ ! -f "$ui/index.html" ] || [ ! -r "$appearance/shared/load-theme.js" ]; then
+    echo 'Plundarr appearance: web files unavailable. Starting with app styles.' >&2
+    exit 0
 fi
 
 # Sonarr v5 ships a different UI. Keep the selected palette independent of its layout.
@@ -42,7 +47,7 @@ fi
 
 # Both apps insert the configured URL base into this placeholder before serving the HTML.
 # Single quotes keep the app's asset fingerprinting separate from the mutable selection.
-loader="<script defer src='__URL_BASE__/Content/plundarr-appearance/shared/load-theme.js'></script>"
+loader="<script defer data-plundarr-app='$app' src='__URL_BASE__/Content/plundarr-appearance/shared/load-theme.js'></script>"
 
 for page in "$ui/index.html" "$ui/login.html"; do
     if [ ! -f "$page" ] || grep -Fq "$loader" "$page"; then
@@ -50,8 +55,8 @@ for page in "$ui/index.html" "$ui/login.html"; do
     fi
 
     if ! grep -Fq '</body>' "$page"; then
-        echo "Plundarr appearance: cannot find </body> in $page. Check the app image layout." >&2
-        exit 1
+        echo "Plundarr appearance: cannot find </body> in $page. Using its native styles." >&2
+        continue
     fi
 
     sed -i "s|</body>|$loader</body>|" "$page"

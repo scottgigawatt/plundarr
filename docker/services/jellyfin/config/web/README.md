@@ -35,3 +35,13 @@ Five additional original styles use the same Jellyfin Web 12.2 base. Import exac
 | Emerald lounge | Jewel green, gold progress, pill-shaped actions | `@import url("custom/emerald-lounge.css");` |
 
 The Boudoirr theme is available through `custom/boudoirr.css`. Regeneration preserves edits to every theme and the shared `theme-base.css`. Aurora glass provides solid surfaces when blur is unavailable or reduced transparency is requested. These are original Plundarr styles inspired by community designs, not copies of those themes. See the project guide for source inspiration and validation scope.
+
+## Follow the stack palette
+
+With Jellyfin and Appearance selected, open the Jellyfin Web dashboard and find **Branding → Custom CSS**. Add this import at the start of the field, before style rules. Keep your other branding declarations below it. Save and reload the Web client.
+
+```css
+@import url("plundarr-appearance/state/selected.css");
+```
+
+Each subsequent palette change takes effect when the Web client reloads. **App default** restores the styles supplied by Jellyfin and any other branding CSS you enabled. Remove this import if you remove Appearance. The Web dashboard and native clients have separate styling.

@@ -8,12 +8,14 @@
 
 """Protect existing deployments and exercise native theme selection across generation."""
 
+import re
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from docker.services.appearance.config.app.server import read_theme, save_theme
+from docker.services.appearance.config.app.server import CATALOG, read_selection, save_theme
 
 from maraudarr.catalog import Catalog
 from maraudarr.render import (
@@ -57,7 +59,9 @@ class AppearanceStackTests(unittest.TestCase):
                 self.assertEqual(set(plan.service_ids) & {"radarr", "sonarr"}, participants)
                 picker = extract_service(compose, "appearance")
                 self.assertIn("${APPEARANCE_CONFIG_PATH}/state:/state:rw", picker)
-                self.assertIn("${APPEARANCE_CONFIG_PATH}/app:/app:ro", picker)
+                self.assertRegex(
+                    picker, r"\$\{APPEARANCE_CONFIG_PATH\}/bundles/[0-9a-f]{16}/app:/app:ro"
+                )
                 self.assertNotIn("docker.sock", picker)
 
                 for app in participants:
@@ -68,9 +72,26 @@ class AppearanceStackTests(unittest.TestCase):
                     self.assertIn(f"/state:{content}/state:ro", chart)
                     self.assertIn(":/custom-cont-init.d/90-plundarr-appearance.sh:ro", chart)
 
-                # Service dependencies such as Prowlarr keep their standard web interface.
-                for service_id in set(plan.service_ids) - participants - {"appearance"}:
-                    self.assertNotIn("APPEARANCE_", extract_service(compose, service_id))
+                # Include automatically selected participants without enabling the picker in other projects.
+                self.assertIn(f'APPEARANCE_SERVICES: "{",".join(plan.service_ids)}"', picker)
+
+    def test_each_advertised_app_gets_read_only_theme_mounts(self) -> None:
+        """Every app named by the picker can serve its own base, shared palette, and selection."""
+        for service in CATALOG["apps"]:
+            if service == "appearance":
+                continue
+
+            with self.subTest(service=service):
+                plan = self.catalog.resolve("custom", selected={"appearance", service})
+                chart = extract_service(render_compose(self.catalog, plan), service)
+                mounts = [
+                    line for line in chart.splitlines() if "${APPEARANCE_CONFIG_PATH}" in line
+                ]
+                self.assertTrue(any("/assets/shared:" in line for line in mounts))
+                self.assertTrue(any("/state:" in line for line in mounts))
+                self.assertTrue(
+                    all(line.split("#", 1)[0].rstrip().endswith(":ro") for line in mounts)
+                )
 
     def test_homepage_link_uses_the_selected_presets_port(self) -> None:
         """Define the port before Homepage expands its link in the generated environment."""
@@ -103,13 +124,74 @@ class AppearanceStackTests(unittest.TestCase):
             write_stack(self.catalog, themed, output)
 
             selection = appearance / "state/selected.css"
-            self.assertEqual(read_theme(selection), "default")
-            self.assertTrue((appearance / "app/server.py").is_file())
-            self.assertTrue((appearance / "assets/radarr/dracula.css").is_file())
+            self.assertEqual(read_selection(selection).theme, "default")
+            mount = re.search(
+                r"/(bundles/[0-9a-f]{16})/app:/app:ro", (output / "docker-compose.yml").read_text()
+            )
+            assert mount is not None
+            bundle = appearance / mount[1]
+            self.assertTrue((bundle / "app/server.py").is_file())
+            self.assertTrue((bundle / "assets/shared/dracula.css").is_file())
             save_theme(selection, "dracula")
             saved = selection.read_bytes()
 
             for plan in (themed, plain, themed):
                 write_stack(self.catalog, plan, output)
                 self.assertEqual(selection.read_bytes(), saved)
-                self.assertEqual(read_theme(selection), "dracula")
+                self.assertEqual(read_selection(selection).theme, "dracula")
+
+    def test_upgraded_bundle_preserves_saved_theme(self) -> None:
+        """A changed generator publishes new code without moving the previously applied state."""
+        plan = self.catalog.resolve("custom", selected={"appearance"})
+        source = self.catalog.config_path
+        seed = source(self.catalog.services["appearance"])
+
+        with tempfile.TemporaryDirectory() as temporary, patch("maraudarr.render.validate_compose"):
+            project = Path(temporary) / "project"
+            write_stack(self.catalog, plan, project)
+            appearance = project / "config/appearance"
+            original = next((appearance / "bundles").iterdir())
+            selection = appearance / "state/selected.css"
+            save_theme(selection, "maroon")
+
+            # Simulate a new generator version without changing the maintained source tree.
+            upgrade = Path(temporary) / "upgrade"
+            shutil.copytree(seed, upgrade)
+            picker = upgrade / "app/index.html"
+            picker.write_text(picker.read_text() + "<!-- upgraded -->\n")
+            with patch.object(self.catalog, "config_path", return_value=upgrade):
+                write_stack(self.catalog, plan, project)
+
+            (updated,) = (
+                entry for entry in (appearance / "bundles").iterdir() if entry != original
+            )
+            self.assertIn(updated.name, (project / "docker-compose.yml").read_text())
+            self.assertEqual((updated / "app/index.html").read_bytes(), picker.read_bytes())
+            self.assertNotEqual((original / "app/index.html").read_bytes(), picker.read_bytes())
+            self.assertEqual(read_selection(selection).theme, "maroon")
+
+    def test_separate_deployments_and_homepage_customization(self) -> None:
+        """Two presets share the bundle contents but keep separate writable files and branding."""
+        with tempfile.TemporaryDirectory() as temporary, patch("maraudarr.render.validate_compose"):
+            first = Path(temporary) / "plundarr"
+            second = Path(temporary) / "boudoirr"
+
+            for path in (first, second):
+                plan = self.catalog.resolve(path.name, add={"appearance", "homepage"})
+                write_stack(self.catalog, plan, path)
+
+            state = Path("config/appearance/state/selected.css")
+            save_theme(first / state, "hotline", ("calendar",))
+            self.assertEqual(read_selection(second / state).theme, "default")
+            path = first / "config/homepage/custom.css"
+            self.assertIn("selected.css", path.read_text())
+
+            # Remove only the exact generated import when Appearance is deselected.
+            write_stack(self.catalog, self.catalog.resolve("plundarr"), first)
+            self.assertEqual(path.read_bytes(), b"")
+            write_stack(self.catalog, self.catalog.resolve("plundarr", add={"appearance"}), first)
+            self.assertIn("selected.css", path.read_text())
+            path.write_text("/* My existing dashboard rules. */\n")
+            write_stack(self.catalog, self.catalog.resolve("plundarr"), first)
+            self.assertEqual(path.read_text(), "/* My existing dashboard rules. */\n")
+            self.assertEqual(read_selection(first / state), ("hotline", ("calendar",)))

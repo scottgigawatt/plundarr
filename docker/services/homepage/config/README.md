@@ -37,3 +37,13 @@ Regeneration upgrades the original generated browser-address placeholders. It pr
 
 - [Homepage documentation](https://gethomepage.dev/latest/)
 - [Homepage repository](https://github.com/gethomepage/homepage)
+
+## Follow the stack palette
+
+When Homepage and Appearance are selected, Maraudarr connects an empty generated `custom.css` to the picker. Homepage keeps its configured background image. For a customized or externally managed configuration, add this import at the start of `custom.css`, after any `@charset` declaration and before style rules. Your own declarations can follow it.
+
+```css
+@import url("../../images/plundarr-appearance/state/selected.css");
+```
+
+Apply a palette in Appearance and reload Homepage. Choose **App default** to restore Homepage's colors. If you remove the Appearance service, also remove the import from any manually edited stylesheet.

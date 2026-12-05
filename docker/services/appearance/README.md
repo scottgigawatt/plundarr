@@ -1,18 +1,30 @@
 # Appearance
 
-Appearance lets people on your local network choose one color palette for the Radarr and Sonarr web interfaces. It starts with **App default**. The generated project includes the app styles, palettes and their shared assets. Safari loads them from the same server and port as the app.
+Choose a shared color palette for the web apps in one Plundarr deployment. The picker includes all eleven [official theme.park palettes](https://docs.theme-park.dev/theme-options/) and **App default**. Selecting a swatch previews it across the picker. **Apply theme** saves the choice for everyone using that stack. Each generated project has its own picker and preference, so two NAS boxes can use different themes.
 
-## Try the picker
+To try the gallery before deploying, open [index.html](config/app/index.html) from a local checkout in Safari. **Apply to preview** changes only that page.
 
-Open [the preview](config/app/index.html) from a local checkout in your browser. Select a palette to preview it with sample movie and TV screens. File previews keep changes in the preview. The running picker saves changes for the stack.
+## Enable the picker
 
-## Enable Appearance in a stack
+Use a Maraudarr image that includes Appearance. Anyone who can reach the picker can change the shared preference. Keep it on a trusted network or place it behind an authenticated reverse proxy.
 
-Use this branch’s Maraudarr image for the test version. Start with a deployment directory you own and retain any existing service selections. Restrict access to the picker to people who can change the shared preference. Anyone with direct access on your LAN can select a palette. An authenticated reverse proxy can restrict access further.
+1. Select **Appearance** alongside your usual services in Maraudarr. For noninteractive generation, add `appearance` to your existing `--add` list. Include **Homepage** for a dashboard link.
+2. Open the generated project's `.env`. Check `APPEARANCE_WEBUI_PORT` for the browser port. For the Homepage link, set `HOMEPAGE_LAN_HOST` to the name or IP address you use to reach this NAS. A name such as `media.local` works. For access to the picker through a reverse proxy, set `APPEARANCE_ALLOWED_HOST` to that proxy hostname and forward the original Host header.
+3. Apply the generated project in Synology Container Manager, or run `docker compose up -d` in the project directory. Recreate participating containers when their mounts change. The configured user and group need write access to `config/appearance/state/`.
+4. Open **Appearance** on Homepage or visit the NAS at the picker port. Choose a swatch, review the apps and available add-ons, then select **Apply theme**. Reload each open app to see the change. Safari uses each app's own local stylesheets.
 
-1. In Maraudarr, select **Appearance** and at least one of **Radarr** and **Sonarr**. Include **Homepage** if you want the dashboard link. For noninteractive generation, add `appearance` to your existing `--add` list.
-2. Review the generated `.env`. The configured user and group must be able to write to `config/appearance/state/`. Use `APPEARANCE_WEBUI_PORT` to change the browser port. If you use a private domain behind a proxy, set `APPEARANCE_ALLOWED_HOST` to its hostname and forward the original Host header. Local IP addresses and `.local` names work directly.
-3. Apply the generated Compose project in Container Manager, or run `docker compose up -d` in the generated project directory. The participating apps need a container recreation the first time so their new mounts take effect.
-4. Open **Appearance** on Homepage or visit your server at `APPEARANCE_WEBUI_PORT` (normally `8784` in the Plundarr preset). Select a palette, apply it, and reload Radarr or Sonarr. To restore the original colors, apply **App default** and reload.
+## Connect your apps
 
-The picker saves the preference in `config/appearance/state/selected.css`. Both apps read it on page load, including after restarts and regeneration. Keep the bundled files under `config/appearance/` writable only by trusted operators. The startup script runs inside the participating app containers. If you previously enabled a browser style for these apps, switch it off before comparing colors.
+The picker lists the supported services selected for this deployment. Radarr, Sonarr, Sonarr Anime, Lidarr, Prowlarr, Bazarr, Whisparr, and Whisparr Alt load the local styles automatically when their containers start. The other three integrations use the apps’ own customization settings:
+
+- **Homepage** connects automatically when its generated custom stylesheet is empty. If you already use custom CSS, [add the Homepage import](../homepage/config/README.md#follow-the-stack-palette).
+- **Jellyfin Web** needs a one-time [import in Branding → Custom CSS](../jellyfin/config/web/README.md#follow-the-stack-palette). Jellyfin's native apps have their own appearance settings.
+- **Stash** discovers the bundled [Plundarr Appearance plugin](../stash/config/README.md#follow-the-stack-palette) when the container starts with its standard plugin directory.
+
+Calendar colors and header wordmarks are optional. The picker shows each available add-on with the apps it affects. These [theme.park add-ons](https://docs.theme-park.dev/themes/addons/) use CSS scopes and need Safari 17.4 or a browser with equivalent support. The palette itself works independently of the add-ons.
+
+## Return to the app defaults
+
+Choose **App default**, select **Apply theme**, and reload the apps. Their own styles and existing custom CSS take effect. If you remove Appearance from the stack, remove any CSS imports you added manually.
+
+The choice lives in `config/appearance/state/selected.css`. Back up that directory with the project configuration. Maraudarr installs versioned, read-only assets separately so regeneration can update the picker while preserving the saved preference. If you set `APPEARANCE_CONFIG_PATH` to an external directory, copy the generated bundle there after each regeneration and keep its writable `state/` directory. Keep the bundle writable only by trusted operators because participating containers run its startup scripts.

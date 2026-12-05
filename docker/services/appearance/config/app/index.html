@@ -4,7 +4,7 @@
 
   SPDX-License-Identifier: Apache-2.0
 
-  index.html: Preview and select the web theme for a Plundarr stack.
+  index.html: Choose a palette and app-specific appearance options for one stack.
   -->
 <html lang="en">
   <head>
@@ -14,79 +14,62 @@
     <title>Appearance · Plundarr</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="appearance.css" />
+    <script src="catalog.js" defer></script>
     <script src="appearance.js" defer></script>
   </head>
   <body>
+    <!-- Identify the saved palette even while the operator is previewing a different one. -->
     <header class="masthead">
-      <div class="width">
-        <span class="brand"><span class="mark" aria-hidden="true">✥</span> Plundarr</span>
-        <span class="preview-tag" id="local-tag" hidden>Local preview</span>
+      <div class="width masthead-inner">
+        <span class="brand"><span class="brand-mark" aria-hidden="true"></span>Plundarr</span>
+        <span class="preview-mode" id="local-tag" hidden>Local preview</span>
+        <span class="active-status">Active theme <strong id="current">Loading…</strong></span>
       </div>
     </header>
     <main class="width">
       <h1>Appearance</h1>
-      <p class="intro" id="intro">Choose a shared theme for your stack’s supported web apps.</p>
-      <noscript>Enable JavaScript to use the theme picker.</noscript>
+      <p class="intro" id="intro">Preview a palette, then apply it to the apps in this stack.</p>
+      <noscript>Enable JavaScript to preview and apply themes.</noscript>
 
-      <div class="layout">
-        <form id="picker">
-          <fieldset id="palettes" disabled>
-            <legend>Stack theme</legend>
-            <label class="choice" data-palette="default">
-              <input type="radio" name="theme" value="default" checked />
-              <span>App default</span
-              ><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
-            </label>
-            <label class="choice" data-palette="nord">
-              <input type="radio" name="theme" value="nord" />
-              <span>Nord</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
-            </label>
-            <label class="choice" data-palette="dracula">
-              <input type="radio" name="theme" value="dracula" />
-              <span>Dracula</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
-            </label>
-            <label class="choice" data-palette="hotline">
-              <input type="radio" name="theme" value="hotline" />
-              <span>Hotline</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
-            </label>
+      <!-- The complete page previews the palette. Only the Apply action writes a stack preference. -->
+      <form id="picker">
+        <div class="layout">
+          <div class="gallery">
+            <fieldset id="themes" disabled>
+              <legend>Themes</legend>
+              <div class="theme-grid" id="choices"></div>
+            </fieldset>
+          </div>
+
+          <!-- This summary stays in reach while browsing palettes on larger screens. -->
+          <aside class="summary" aria-label="Selected appearance">
+            <div class="poster" aria-hidden="true">
+              <div class="contours"></div>
+              <div class="contours reflection"></div>
+            </div>
+            <div class="summary-body">
+              <p class="section-label">Selected theme</p>
+              <h2 id="selected-name">Loading…</h2>
+              <div class="actions">
+                <button type="submit" id="apply" disabled>Apply theme</button>
+                <button type="button" id="revert" hidden>Discard changes</button>
+              </div>
+              <p id="status" role="status" aria-live="polite"></p>
+            </div>
+          </aside>
+
+          <!-- Hide optional controls when the generated project has no compatible apps. -->
+          <fieldset id="extras" class="extras" disabled hidden>
+            <legend>Add-ons</legend>
+            <p class="hint">Optional changes for individual apps.</p>
+            <div id="addon-choices"></div>
           </fieldset>
-          <div class="actions">
-            <button type="submit" id="apply" disabled>Apply theme</button>
-            <span id="current"></span>
-          </div>
-          <p role="status" id="status" aria-live="polite"></p>
-        </form>
-
-        <section class="preview" aria-labelledby="preview-title">
-          <header class="preview-header">
-            <h2 id="preview-title">Palette preview</h2>
-            <div class="switch" role="group" aria-label="Preview app">
-              <button type="button" data-app="radarr" aria-pressed="true">Radarr</button>
-              <button type="button" data-app="sonarr" aria-pressed="false">Sonarr</button>
-            </div>
-          </header>
-          <div class="sample" id="sample" data-palette="default" data-app="radarr">
-            <div class="sample-bar">
-              <strong id="app-name">Radarr</strong><span id="palette-name">App default</span>
-            </div>
-            <div class="sample-body">
-              <div class="sample-nav">
-                <b id="nav-library">Movies</b><span>Calendar</span><span>Activity</span>
-              </div>
-              <div class="sample-list">
-                <div class="sample-heading">
-                  <strong id="library-title">Movies</strong><small>Library</small>
-                </div>
-                <div class="sample-titles" id="titles"></div>
-              </div>
-            </div>
-          </div>
-          <p class="caption">
-            Sample library and interface colors. Reload an enabled app after applying a theme to see
-            its full design.
-          </p>
-        </section>
-      </div>
+        </div>
+        <details class="coverage" id="coverage" hidden>
+          <summary>Apps in this stack</summary>
+          <ul id="apps"></ul>
+        </details>
+      </form>
     </main>
   </body>
 </html>

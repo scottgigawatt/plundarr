@@ -8,6 +8,7 @@
 
 """Test the local appearance picker with disposable files and an ephemeral loopback port."""
 
+import json
 import tempfile
 import unittest
 from http.client import HTTPConnection
@@ -17,8 +18,10 @@ from threading import Thread
 from unittest.mock import patch
 
 from docker.services.appearance.config.app.server import (
+    CATALOG,
+    STYLESHEETS,
     PickerHandler,
-    read_theme,
+    read_selection,
     save_theme,
     trusted_host,
 )
@@ -69,23 +72,44 @@ class AppearanceServerTests(unittest.TestCase):
 
     def test_switch_and_restore_default(self) -> None:
         """The single public file always reflects the browser's acknowledged choice."""
-        self.assertEqual(self.request("GET", "/api/theme"), (200, b'{"theme": "default"}'))
+        self.assertEqual(read_selection(self.selection).theme, "default")
         headers = {"Origin": self.origin, "Content-Type": "application/json"}
 
-        for theme in ("dracula", "hotline", "nord", "default"):
+        for item in CATALOG["themes"]:
+            theme = item["id"]
             with self.subTest(theme=theme):
-                payload = f'{{"theme": "{theme}"}}'.encode()
+                addons = [] if theme == "default" else ["calendar", "wordmark"]
+                payload = json.dumps({"theme": theme, "addons": addons}).encode()
                 self.assertEqual(
                     self.request("POST", "/api/theme", payload, headers), (200, payload)
                 )
                 self.assertEqual(self.request("GET", "/api/theme"), (200, payload))
-                self.assertEqual(read_theme(self.selection), theme)
+                self.assertEqual(read_selection(self.selection), (theme, tuple(addons)))
                 self.assertEqual(self.selection.stat().st_mode & 0o777, 0o644)
+                self.assertTrue(self.selection.read_text().startswith(STYLESHEETS[theme]))
 
-                if theme != "default":
-                    self.assertEqual(
-                        self.selection.read_text(), f'@import url("../assets/{theme}.css");\n'
-                    )
+    def test_catalog_follows_this_project(self) -> None:
+        """A second NAS with a smaller preset must see only its own apps and eligible add-ons."""
+        save_theme(self.selection, "nord", ("calendar",))
+
+        with patch.object(PickerHandler, "services", ["stash", "appearance"]):
+            self.assertEqual(
+                json.loads(self.request("GET", "/api/theme")[1]), {"theme": "nord", "addons": []}
+            )
+            self.assertEqual(read_selection(self.selection).addons, ("calendar",))
+            code, result = self.request("GET", "/api/catalog")
+            catalog = json.loads(result)
+            self.assertEqual(code, 200)
+            self.assertEqual(catalog["apps"], ["Appearance", "Stash"])
+            self.assertEqual(catalog["addons"], [])
+            self.assertEqual(len(catalog["themes"]), 12)
+            headers = {"Origin": self.origin, "Content-Type": "application/json"}
+            self.assertEqual(
+                self.request(
+                    "POST", "/api/theme", b'{"theme":"dark","addons":["calendar"]}', headers
+                )[0],
+                400,
+            )
 
     def test_rejected_requests_preserve_the_choice(self) -> None:
         """A foreign origin, form, oversized body, or unlisted palette cannot save."""
@@ -101,12 +125,15 @@ class AppearanceServerTests(unittest.TestCase):
             (b'{"theme":"../../outside"}', headers, 400),
             (b'{"theme":[]}', headers, 400),
             (b"null", headers, 400),
+            (b'{"theme":"default","addons":["calendar"]}', headers, 400),
+            (b'{"theme":"nord","addons":[null]}', headers, 400),
+            (b'{"theme":"nord","addons":"calendar"}', headers, 400),
         ):
             with self.subTest(body=body, request_headers=request_headers):
                 self.assertEqual(
                     self.request("POST", "/api/theme", body, request_headers)[0], status
                 )
-                self.assertEqual(read_theme(self.selection), "default")
+                self.assertEqual(read_selection(self.selection).theme, "default")
 
     def test_local_and_explicit_private_proxy_names(self) -> None:
         """A matching Origin on a rebound public name still cannot change the theme."""
@@ -139,7 +166,7 @@ class AppearanceServerTests(unittest.TestCase):
             "Content-Type": "application/json",
         }
         self.assertEqual(self.request("POST", "/api/theme", b'{"theme":"nord"}', headers)[0], 403)
-        self.assertEqual(read_theme(self.selection), "default")
+        self.assertEqual(read_selection(self.selection).theme, "default")
 
     def test_failed_publish_preserves_state(self) -> None:
         """Remove only the pending write when publishing fails."""
@@ -151,7 +178,7 @@ class AppearanceServerTests(unittest.TestCase):
             )
 
         self.assertEqual(list(self.directory.iterdir()), [self.selection])
-        self.assertEqual(read_theme(self.selection), "default")
+        self.assertEqual(read_selection(self.selection).theme, "default")
 
     def test_unrecognized_state_can_be_replaced(self) -> None:
         """An explicit selection can repair manually edited state without erasing it on startup."""
@@ -161,7 +188,7 @@ class AppearanceServerTests(unittest.TestCase):
         self.assertEqual(self.selection.read_text(), "/* An unrecognized choice. */")
         headers = {"Origin": self.origin, "Content-Type": "application/json"}
         self.assertEqual(self.request("POST", "/api/theme", b'{"theme":"nord"}', headers)[0], 200)
-        self.assertEqual(read_theme(self.selection), "nord")
+        self.assertEqual(read_selection(self.selection).theme, "nord")
 
     def test_serves_only_picker_assets(self) -> None:
         """The page loads from the bundle, while state and Python source remain private."""

@@ -13,6 +13,9 @@
     return;
   }
 
+  // App-specific add-ons use this identifier to leave other interfaces alone.
+  document.documentElement.dataset.plundarrApp = script.dataset.plundarrApp;
+
   // The apps cache static content, so each page load must recheck the selection.
   const selection = new URL("../state/selected.css", script.src);
   selection.searchParams.set("v", Date.now().toString());

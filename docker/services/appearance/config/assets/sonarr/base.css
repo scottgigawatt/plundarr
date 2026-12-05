@@ -3,8 +3,7 @@
 
   SPDX-License-Identifier: Apache-2.0
 
-  hotline.css: Apply the theme.park hotline palette to Sonarr.
+  base.css: Apply the bundled theme.park layout to Sonarr.
 */
 
 @import url("../sonarr-layout.css");
-@import url("../shared/hotline.css");

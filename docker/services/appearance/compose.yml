@@ -3,7 +3,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 #
-# compose.yml: Serve the local palette picker for Radarr and Sonarr.
+# compose.yml: Serve the local palette picker for the selected web applications.
 #
 
 #
@@ -29,8 +29,9 @@ services:
     read_only: true
     command: ["python", "-B", "/app/server.py"]
 
-    # Permit an optional private reverse proxy hostname.
+    # Show the installed apps and permit an optional private reverse proxy hostname.
     environment:
+      APPEARANCE_SERVICES: ""                              # Maraudarr fills this with the selected service IDs
       APPEARANCE_ALLOWED_HOST: ${APPEARANCE_ALLOWED_HOST}  # Additional trusted hostname for palette changes
 
     # Publish the picker to clients on the trusted local network.
@@ -39,5 +40,6 @@ services:
 
     # Keep code separate from the single writable palette selection.
     volumes:
-      - ${APPEARANCE_CONFIG_PATH}/app:/app:ro      # Picker interface and server
-      - ${APPEARANCE_CONFIG_PATH}/state:/state:rw  # Persist the choice across container replacements
+      - ${APPEARANCE_CONFIG_PATH}/app:/app:ro                      # Picker interface and server
+      - ${APPEARANCE_CONFIG_PATH}/assets/shared:/assets/shared:ro  # Palette styles for the picker
+      - ${APPEARANCE_CONFIG_PATH}/state:/state:rw                  # Persist the choice across container replacements

@@ -28,6 +28,10 @@ services:
 
     # Mount host directories into the container
     volumes:
+      - ${APPEARANCE_CONFIG_PATH}/hooks/91-plundarr-web-appearance.sh:/custom-cont-init.d/91-plundarr-web-appearance.sh:ro  # Attach the local stylesheet on startup
+      - ${APPEARANCE_CONFIG_PATH}/assets/bazarr:/app/bazarr/bin/frontend/build/assets/plundarr-appearance/assets:ro         # Serve the app stylesheet
+      - ${APPEARANCE_CONFIG_PATH}/assets/shared:/app/bazarr/bin/frontend/build/assets/plundarr-appearance/shared:ro         # Serve shared palettes and the browser helper
+      - ${APPEARANCE_CONFIG_PATH}/state:/app/bazarr/bin/frontend/build/assets/plundarr-appearance/state:ro                  # Read the stack selection on page reload
       - ${BAZARR_CONFIG_PATH}:/config:rw  # Persistent config files
       - ${HOST_MOVIES_PATH}:/movies:rw    # Location of movies library on disk
       - ${HOST_TV_PATH}:/tv:rw            # Location of TV library on disk

@@ -16,15 +16,60 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from ipaddress import ip_address
 from pathlib import Path
 from tempfile import NamedTemporaryFile
-from typing import cast
+from typing import NamedTuple, TypedDict, cast
 from urllib.parse import urlsplit
 
+
+class Theme(TypedDict):
+    """A named palette and its representative gallery colors."""
+
+    id: str
+    name: str
+    swatches: list[str]
+
+
+class Addon(TypedDict):
+    """An optional visual change for a specific group of apps."""
+
+    id: str
+    name: str
+    description: str
+    apps: list[str]
+
+
+class Catalog(TypedDict):
+    """Metadata bundled and tested with the offline picker."""
+
+    themes: list[Theme]
+    addons: list[Addon]
+    apps: dict[str, str]
+
+
+class Selection(NamedTuple):
+    """One preference shared by the apps in this generated project."""
+
+    theme: str
+    addons: tuple[str, ...] = ()
+
+
+# The browser loads this same JSON assignment directly when previewing a local file.
+catalog_source = Path(__file__).with_name("catalog.js").read_text(encoding="utf-8")
+CATALOG = cast(
+    Catalog,
+    json.loads(
+        catalog_source.split("globalThis.appearanceCatalog = ", 1)[1].strip().removesuffix(";")
+    ),
+)
 STYLESHEETS = {
-    "default": "/* Use the application's own styles. */\n",
-    **{
-        theme: f'@import url("../assets/{theme}.css");\n'
-        for theme in ("nord", "dracula", "hotline")
-    },
+    item["id"]: (
+        "/* Use the application's own styles. */\n"
+        if item["id"] == "default"
+        else f'@import url("../assets/base.css");\n@import url("../shared/{item["id"]}.css");\n'
+    )
+    for item in CATALOG["themes"]
+}
+ADDON_RULES = {
+    item["id"]: f'@import url("../shared/{item["id"]}.css");\n' for item in CATALOG["addons"]
 }
 
 # Serve only the public picker files. The script and state directory share no public route.
@@ -32,24 +77,40 @@ PUBLIC_FILES = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/index.html": ("index.html", "text/html; charset=utf-8"),
     "/appearance.css": ("appearance.css", "text/css; charset=utf-8"),
+    "/catalog.js": ("catalog.js", "text/javascript; charset=utf-8"),
     "/appearance.js": ("appearance.js", "text/javascript; charset=utf-8"),
 }
 
 
-def read_theme(selection: Path) -> str:
-    """Recognize only the stylesheet bodies produced by the picker."""
+def read_selection(selection: Path) -> Selection:
+    """Accept only the exact local imports the picker can write."""
     content = selection.read_text(encoding="utf-8")
 
     for theme, stylesheet in STYLESHEETS.items():
-        if content == stylesheet:
-            return theme
+        if not content.startswith(stylesheet):
+            continue
+
+        remaining = content.removeprefix(stylesheet)
+        addons = tuple(key for key, rule in ADDON_RULES.items() if rule in remaining)
+
+        if remaining == "".join(ADDON_RULES[key] for key in addons) and (
+            not addons or theme != "default"
+        ):
+            return Selection(theme, addons)
+
+    # Recognize the earlier preview's three exact imports when upgrading that project.
+    for theme in ("nord", "dracula", "hotline"):
+        if content == f'@import url("../assets/{theme}.css");\n':
+            return Selection(theme)
 
     raise ValueError("The saved theme is unrecognized. Choose a theme to replace it.")
 
 
-def save_theme(selection: Path, theme: str, *, only_if_missing: bool = False) -> None:
-    """Atomically publish one complete stylesheet to every participating app."""
-    stylesheet = STYLESHEETS[theme]
+def save_theme(
+    selection: Path, theme: str, addons: tuple[str, ...] = (), *, only_if_missing: bool = False
+) -> None:
+    """Atomically publish a palette and all its add-ons in one complete stylesheet."""
+    stylesheet = STYLESHEETS[theme] + "".join(ADDON_RULES[key] for key in addons)
     temporary = NamedTemporaryFile(dir=selection.parent, delete=False, mode="w", encoding="utf-8")
 
     try:
@@ -110,6 +171,8 @@ class PickerHandler(BaseHTTPRequestHandler):
 
     app_dir = Path(__file__).resolve().parent
     selection = Path("/state/selected.css")
+    shared_dir = app_dir.parent / "assets/shared"
+    services = os.environ.get("APPEARANCE_SERVICES", ",".join(CATALOG["apps"])).split(",")
     allowed_host = os.environ.get("APPEARANCE_ALLOWED_HOST", "")
     timeout = 10
 
@@ -128,17 +191,44 @@ class PickerHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def json_response(self, status: int, **fields: str) -> None:
+    def json_response(
+        self, status: int, **fields: str | tuple[str, ...] | list[str] | list[Theme] | list[Addon]
+    ) -> None:
         """Use the same response format for updates and validation failures."""
         self.respond(status, "application/json", json.dumps(fields).encode("utf-8"))
+
+    def available_apps(self) -> list[str]:
+        """Report the supported apps selected in this deployment."""
+        return [name for key, name in CATALOG["apps"].items() if key in self.services]
+
+    def available_addons(self) -> list[Addon]:
+        """Show only the applicable apps beside each add-on."""
+        apps = set(self.available_apps())
+        result: list[Addon] = []
+
+        for item in CATALOG["addons"]:
+            matches = [name for name in item["apps"] if name in apps]
+            if matches:
+                result.append({**item, "apps": matches})
+
+        return result
 
     def do_GET(self) -> None:
         """Return the current selection or one of the bundled picker files."""
         path = self.path.partition("?")[0]
 
+        if path == "/api/catalog":
+            self.json_response(
+                200,
+                themes=CATALOG["themes"],
+                addons=self.available_addons(),
+                apps=self.available_apps(),
+            )
+            return
+
         if path == "/api/theme":
             try:
-                theme = read_theme(self.selection)
+                choice = read_selection(self.selection)
             except ValueError:
                 self.json_response(
                     409, error="The saved stylesheet is unrecognized. Choose a replacement."
@@ -150,10 +240,26 @@ class PickerHandler(BaseHTTPRequestHandler):
                 )
                 return
 
-            self.json_response(200, theme=theme)
+            # A regenerated stack may no longer contain an app that used a saved add-on.
+            available = {item["id"] for item in self.available_addons()}
+            self.json_response(
+                200, theme=choice.theme, addons=[key for key in choice.addons if key in available]
+            )
             return
 
         asset = PUBLIC_FILES.get(path)
+        directory = self.app_dir
+
+        # Only the public palette definitions are available on this static route.
+        if path.startswith("/assets/shared/"):
+            name = path.removeprefix("/assets/shared/")
+            directory = self.shared_dir
+            if (
+                name.endswith(".css")
+                and name.removesuffix(".css") in STYLESHEETS
+                and name != "default.css"
+            ):
+                asset = (name, "text/css; charset=utf-8")
 
         if asset is None:
             self.json_response(404, error="Unknown path.")
@@ -162,7 +268,7 @@ class PickerHandler(BaseHTTPRequestHandler):
         filename, content_type = asset
 
         try:
-            content = (self.app_dir / filename).read_bytes()
+            content = (directory / filename).read_bytes()
         except OSError:
             self.json_response(
                 500, error="Could not read the picker files. Check the app directory."
@@ -221,19 +327,40 @@ class PickerHandler(BaseHTTPRequestHandler):
         fields = cast(dict[str, object], payload) if isinstance(payload, dict) else {}
         theme = fields.get("theme")
 
-        if set(fields) != {"theme"} or not isinstance(theme, str) or theme not in STYLESHEETS:
+        if (
+            set(fields) - {"theme", "addons"}
+            or not isinstance(theme, str)
+            or theme not in STYLESHEETS
+        ):
             self.json_response(400, error="Choose a listed theme.")
             return
 
+        requested = fields.get("addons", [])
+        allowed = {item["id"] for item in self.available_addons()}
+
+        if not isinstance(requested, list):
+            self.json_response(400, error="Choose listed add-ons.")
+            return
+
+        items = cast(list[object], requested)
+        if any(not isinstance(item, str) or item not in allowed for item in items) or (
+            items and theme == "default"
+        ):
+            self.json_response(400, error="Choose add-ons available for this theme and stack.")
+            return
+
+        # Catalog order makes the same choices produce the same stylesheet on either NAS.
+        addons = tuple(key for key in ADDON_RULES if key in items)
+
         try:
-            save_theme(self.selection, theme)
+            save_theme(self.selection, theme, addons)
         except OSError:
             self.json_response(
                 500, error="Could not save the theme. Check state directory permissions."
             )
             return
 
-        self.json_response(200, theme=theme)
+        self.json_response(200, theme=theme, addons=addons)
 
 
 def main() -> None:
@@ -251,6 +378,11 @@ def main() -> None:
 
     if not selection.exists():
         save_theme(selection, "default", only_if_missing=True)
+    elif selection.read_bytes() in {
+        f'@import url("../assets/{theme}.css");\n'.encode()
+        for theme in ("nord", "dracula", "hotline")
+    }:
+        save_theme(selection, read_selection(selection).theme)
 
     PickerHandler.selection = selection
 

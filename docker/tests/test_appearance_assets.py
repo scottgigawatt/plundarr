@@ -13,6 +13,8 @@ import unittest
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 
+from docker.services.appearance.config.app.server import CATALOG
+
 ASSETS = Path(__file__).resolve().parents[1] / "services/appearance/config/assets"
 RESOURCE = re.compile(r"""(?:url\(\s*|@import\s+(?=["']))["']?([^)"']+)""", re.IGNORECASE)
 
@@ -22,20 +24,28 @@ class AppearanceAssetsTests(unittest.TestCase):
 
     def test_palette_dependencies(self) -> None:
         """Every palette must resolve its app layout and color definitions through local mounts."""
-        for app, layout in (
-            ("radarr", "radarr-base.css"),
-            ("sonarr", "sonarr-base.css"),
-            ("sonarr", "sonarr-v5-base.css"),
-        ):
-            for palette in ("nord", "dracula", "hotline"):
-                with self.subTest(app=app, layout=layout, palette=palette):
-                    paths = self.local_stylesheets(app, layout, palette)
-                    self.assertIn(f"/assets/{layout}", paths)
-                    self.assertIn(f"/shared/{palette}.css", paths)
+        # Both Sonarr layouts use the same public URL and select their layout at startup.
+        layouts = {
+            "radarr": ("../shared/radarr-base.css",),
+            "sonarr": ("sonarr-base.css", "sonarr-v5-base.css"),
+            "whisparr": ("../shared/radarr-base.css",),
+        }
+        aliases = {"sonarr-anime": "sonarr", "whisparr-alt": "whisparr"}
+        apps = {aliases.get(app, app) for app in CATALOG["apps"] if app != "appearance"}
+        palettes = [theme["id"] for theme in CATALOG["themes"] if theme["id"] != "default"]
+
+        for app in sorted(apps):
+            for layout in layouts.get(app, ("base.css",)):
+                for palette in palettes:
+                    with self.subTest(app=app, layout=layout, palette=palette):
+                        paths = self.local_stylesheets(app, layout, palette)
+                        self.assertIn(urljoin("/assets/", layout), paths)
+                        self.assertIn(f"/shared/{palette}.css", paths)
 
     def local_stylesheets(self, app: str, layout: str, palette: str) -> set[str]:
         """Walk the public URLs, accounting for the Sonarr layout selected at startup."""
-        pending = [f"/assets/{palette}.css"]
+        pending = ["/assets/base.css", f"/shared/{palette}.css"]
+        pending.extend(f"/shared/{addon['id']}.css" for addon in CATALOG["addons"])
         seen: set[str] = set()
 
         while pending:
@@ -53,6 +63,13 @@ class AppearanceAssetsTests(unittest.TestCase):
             directory, filename = path.lstrip("/").split("/", 1)
             self.assertIn(directory, ("assets", "shared"))
             source = ASSETS / (app if directory == "assets" else "shared") / filename
+
+            # Wordmark images must be genuine bundled PNGs rather than HTML error pages.
+            if source.suffix == ".png":
+                self.assertEqual(source.read_bytes()[:8], b"\x89PNG\r\n\x1a\n")
+                continue
+
+            self.assertEqual(source.suffix, ".css")
             css = re.sub(r"/\*.*?\*/", "", source.read_text(encoding="utf-8"), flags=re.DOTALL)
 
             # Nested imports must resolve below the same app URL, including behind a URL base.

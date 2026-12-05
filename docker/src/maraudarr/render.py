@@ -11,6 +11,8 @@
 from __future__ import annotations
 
 import base64
+import errno
+import hashlib
 import os
 import re
 import secrets
@@ -168,8 +170,9 @@ def _prepare_service(
             for line in block.splitlines()
             if not any(variable in line for variable in excluded_variables)
         )
+
     # The standard charts keep their original mounts until the operator selects Appearance.
-    if service_id in {"radarr", "sonarr"} and "appearance" not in selected:
+    if "appearance" not in selected and "${APPEARANCE_CONFIG_PATH}" in block:
         block = "".join(
             line
             for line in block.splitlines(keepends=True)
@@ -249,6 +252,52 @@ def _prepare_service(
     return block.rstrip("\n") + "\n"
 
 
+def _appearance_bundle(catalog: Catalog) -> tuple[str, list[Path]]:
+    """Identify immutable program files separately from the operator's palette selection."""
+    root = catalog.config_path(catalog.services["appearance"])
+    digest = hashlib.sha256()
+    files: list[Path] = []
+
+    for path in sorted(root.rglob("*")):
+        relative = path.relative_to(root)
+
+        if relative.parts[0] == "state" or not path.is_file():
+            continue
+        if "__pycache__" in relative.parts or any(part.startswith(".") for part in relative.parts):
+            continue
+
+        # Include filenames and executable permissions so changes to startup hooks get a new mount.
+        digest.update(relative.as_posix().encode() + b"\0")
+        digest.update(b"x" if path.stat().st_mode & 0o111 else b"-")
+        digest.update(hashlib.sha256(path.read_bytes()).digest())
+        files.append(relative)
+
+    return f"bundles/{digest.hexdigest()[:16]}", files
+
+
+def _appearance_chart(block: str, bundle: str, services: tuple[str, ...]) -> str:
+    """Point each app at this generator's bundle and align the resulting Compose comments."""
+    block = re.sub(
+        r"(\$\{APPEARANCE_CONFIG_PATH\}/)(?!state(?:/|:))",
+        rf"\g<1>{bundle}/",
+        block,
+    )
+    block = block.replace('APPEARANCE_SERVICES: ""', f'APPEARANCE_SERVICES: "{",".join(services)}"')
+
+    # Keep the generated mount and environment groups readable after expanding their values.
+    def align_group(match: re.Match[str]) -> str:
+        entries: list[tuple[str, str]] = []
+
+        for line in match[0].splitlines():
+            code, comment = line.split("#", 1)
+            entries.append((code.strip(), comment.strip()))
+
+        return aligned_yaml_lines(entries, indent=6)
+
+    group = r"^      (?:- \$\{APPEARANCE_CONFIG_PATH\}|APPEARANCE_(?:SERVICES|ALLOWED_HOST):)[^\n]+"
+    return re.sub(rf"{group}(?:\n{group})*", align_group, block, flags=re.MULTILINE)
+
+
 def render_compose(catalog: Catalog, plan: StackPlan, *, include_podcasts: bool = False) -> str:
     """Render the complete comment-rich Compose file.
 
@@ -269,11 +318,16 @@ def render_compose(catalog: Catalog, plan: StackPlan, *, include_podcasts: bool 
     base_source = catalog.source_path("templates/compose.yml").read_text()
     selected = set(plan.service_ids)
     include_native_plex = plan.preset.id == "plundarr" or "plex" in selected
+    bundle = _appearance_bundle(catalog)[0] if "appearance" in selected else ""
     service_blocks: list[str] = []
     for service in plan.services:
         source = catalog.source_path(service.compose).read_text()
         for name in service.compose_services:
             block = extract_service(source, name)
+
+            if bundle:
+                block = _appearance_chart(block, bundle, plan.service_ids)
+
             if name == "audiobookshelf" and not include_podcasts:
                 block = "\n".join(
                     line
@@ -866,6 +920,44 @@ def _seed_config_tree(source_root: Path, destination_root: Path) -> None:
         destination_path.chmod(source_path.stat().st_mode & 0o777)
 
 
+def _write_appearance(catalog: Catalog, destination: Path) -> None:
+    """Publish a complete, versioned bundle and preserve the deployment's writable state."""
+    source = catalog.config_path(catalog.services["appearance"])
+    revision, files = _appearance_bundle(catalog)
+    bundle = destination / revision
+
+    if not bundle.exists():
+        bundle.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=bundle.parent) as temporary:
+            staged = Path(temporary) / "bundle"
+
+            for relative in files:
+                path = staged / relative
+                path.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(source / relative, path)
+
+            # Two generators may finish the same immutable bundle at the same time.
+            try:
+                staged.rename(bundle)
+            except OSError as error:
+                if error.errno not in {errno.EEXIST, errno.ENOTEMPTY} or not bundle.is_dir():
+                    raise
+
+    _seed_config_tree(source / "state", destination / "state")
+
+
+def _homepage_appearance(stylesheet: Path, enabled: bool) -> None:
+    """Change only the empty seed or the exact import owned by Appearance."""
+    if stylesheet.is_symlink() or not stylesheet.is_file():
+        return
+
+    owned = '@import url("../../images/plundarr-appearance/state/selected.css");\n'
+    before, after = ("", owned) if enabled else (owned, "")
+
+    if stylesheet.read_bytes() == before.encode():
+        _atomic_write(stylesheet, after, stylesheet.stat().st_mode & 0o777)
+
+
 def write_config(catalog: Catalog, plan: StackPlan, output_dir: Path) -> Path:
     """Seed selected config directories and refresh generated Homepage cards.
 
@@ -889,12 +981,17 @@ def write_config(catalog: Catalog, plan: StackPlan, output_dir: Path) -> Path:
     _seed_config_tree(catalog.source_path("config"), config_path)
 
     for service in plan.services:
+        if service.id == "appearance":
+            _write_appearance(catalog, config_path / service.service)
+            continue
+
         _seed_config_tree(
             catalog.config_path(service),
             config_path / service.service,
         )
 
     if "homepage" in plan.service_ids:
+        _homepage_appearance(config_path / "homepage/custom.css", "appearance" in plan.service_ids)
         _atomic_write(
             config_path / "homepage" / "services.yaml",
             render_homepage_services(catalog, plan),
