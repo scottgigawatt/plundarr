@@ -410,8 +410,12 @@ import sys
 
 services = json.load(sys.stdin)["services"]
 homepage = services["homepage"]["environment"]
+audiobookshelf = services["audiobookshelf"]
 assert homepage["HOMEPAGE_VAR_AUDIOBOOKSHELF_HREF"] == "http://nas.lan:41234"
-assert services["audiobookshelf"]["ports"][0]["published"] == "41234"
+assert audiobookshelf["ports"][0]["published"] == "41234"
+assert audiobookshelf["ports"][0]["target"] == 8080
+assert audiobookshelf["environment"]["PORT"] == "8080"
+assert audiobookshelf["healthcheck"]["test"][-1] == "http://127.0.0.1:8080/ping"
 assert homepage["HOMEPAGE_VAR_UNPACKERR_HREF"] == "http://nas.lan:35656"
 assert services["unpackerr"]["ports"][0]["published"] == "35656"
 assert homepage["HOMEPAGE_EXTERNAL_URL"] == "http://nas.lan:33000"
