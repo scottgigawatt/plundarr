@@ -1,0 +1,49 @@
+/*
+ * Copyright 2025-2026 Scott Gigawatt
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * base.css: Apply the stack palette to Stash without changing media playback.
+ */
+
+/* Theme the shell, search controls, and content panels independently of media. */
+html body {
+  background: var(--main-bg-color);
+  color: var(--text);
+}
+
+body .card,
+body .modal-content,
+body .dropdown-menu {
+  background: var(--modal-bg-color);
+  color: var(--text);
+}
+
+/* Bootstrap gives the dark navbar utility an important background color. */
+body .top-nav.navbar.bg-dark {
+  background: var(--modal-bg-color) !important;
+}
+
+body .navbar .nav-link,
+body .card a,
+body .dropdown-item {
+  color: var(--link-color);
+}
+
+body .form-control {
+  background: var(--drop-down-menu-bg);
+  color: var(--text);
+}
+
+/* Keep semantic warning and destructive controls in their native colors. */
+body .btn-primary {
+  background: var(--button-color);
+  border-color: var(--button-color);
+  color: var(--button-text);
+}
+
+body .btn-primary:hover,
+body .btn-primary:focus-visible {
+  background: var(--button-color-hover);
+  color: var(--button-text-hover);
+}

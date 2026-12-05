@@ -1,0 +1,12 @@
+#
+# Copyright 2025-2026 Scott Gigawatt
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# swatcharr.yaml: Add the Swatcharr card to the generated Homepage dashboard.
+#
+
+    - Swatcharr:
+        icon: /images/swatcharr/shared/swatcharr.svg
+        href: {{HOMEPAGE_VAR_SWATCHARR_HREF}}
+        description: Web app themes and add-ons

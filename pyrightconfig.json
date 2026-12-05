@@ -9,7 +9,7 @@
 {
     "include": [
         "docker/src",
-        "docker/services/appearance/config/app/server.py",
+        "docker/services/swatcharr/config/app/server.py",
         "docker/tests",
         "test/typing",
         "scripts/compose/preset_examples.py",

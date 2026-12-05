@@ -23,13 +23,13 @@ from maraudarr.ui import UI, UserCancelled
 
 
 def _comma_set(value: str | None) -> set[str]:
-    """Accept public service names and stable Compose IDs in build selections."""
+    """Normalize service selections and accept the earlier picker name."""
     names = {item.strip() for item in (value or "").split(",") if item.strip()}
 
-    # Keep a single service and state directory for the public Swatcharr name and its Compose ID.
-    if "swatcharr" in names:
-        names.remove("swatcharr")
-        names.add("appearance")
+    # Keep existing build commands working when they name the earlier preview service.
+    if "appearance" in names:
+        names.remove("appearance")
+        names.add("swatcharr")
 
     return names
 

@@ -301,7 +301,7 @@ url = "https://tautulli.com"
 order = 460
 
 # Swatcharr shares a local palette across the supported web clients in one deployment.
-[services.appearance]
+[services.swatcharr]
 title = "Swatcharr"
 description = "Switches shared palettes and optional visual add-ons for supported web apps."
 category = "Media experience"

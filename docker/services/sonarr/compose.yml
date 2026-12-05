@@ -32,10 +32,10 @@ services:
 
     # Mount host directories into the container
     volumes:
-      - ${SWATCHARR_CONFIG_PATH}/hooks/90-plundarr-appearance.sh:/custom-cont-init.d/90-plundarr-appearance.sh:ro   # Link the local theme after the web UI loads its own styles
-      - ${SWATCHARR_CONFIG_PATH}/assets/sonarr:/app/sonarr/bin/UI/Content/plundarr-appearance/assets:ro             # Serve the bundled palettes from this application
-      - ${SWATCHARR_CONFIG_PATH}/assets/shared:/app/sonarr/bin/UI/Content/plundarr-appearance/shared:ro             # Load the shared palette definitions and browser helper
-      - ${SWATCHARR_CONFIG_PATH}/state:/app/sonarr/bin/UI/Content/plundarr-appearance/state:ro                      # Read the shared palette selection on page reload
+      - ${SWATCHARR_CONFIG_PATH}/hooks/90-swatcharr.sh:/custom-cont-init.d/90-swatcharr.sh:ro  # Link the local theme after the web UI loads its own styles
+      - ${SWATCHARR_CONFIG_PATH}/assets/sonarr:/app/sonarr/bin/UI/Content/swatcharr/assets:ro  # Serve the bundled palettes from this application
+      - ${SWATCHARR_CONFIG_PATH}/assets/shared:/app/sonarr/bin/UI/Content/swatcharr/shared:ro  # Load the shared palette definitions and browser helper
+      - ${SWATCHARR_CONFIG_PATH}/state:/app/sonarr/bin/UI/Content/swatcharr/state:ro           # Read the shared palette selection on page reload
       - ${SONARR_CONFIG_PATH}:/config:rw      # Database and Sonarr configs
       - ${HOST_DOWNLOADS_PATH}:/downloads:rw  # Location of download managers output directory
       - ${HOST_TV_PATH}:/tv:rw                # Location of TV library on disk

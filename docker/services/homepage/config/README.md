@@ -33,17 +33,17 @@ For a reverse proxy or a service on another host, set its individual `HOMEPAGE_V
 
 Regeneration upgrades the original generated browser-address placeholders. It preserves explicit URLs, custom ports, widget credentials, and configured login addresses and allowed hosts.
 
-## Read upstream guidance
-
-- [Homepage documentation](https://gethomepage.dev/latest/)
-- [Homepage repository](https://github.com/gethomepage/homepage)
-
 ## Follow the stack palette
 
 When Homepage and Swatcharr are selected, Maraudarr connects an empty generated `custom.css` to the picker. Homepage keeps its configured background image. For a customized or externally managed configuration, add this import at the start of `custom.css`, after any `@charset` declaration and before style rules. Your own declarations can follow it.
 
 ```css
-@import url("../../images/plundarr-appearance/state/selected.css");
+@import url("../../images/swatcharr/state/selected.css");
 ```
 
 Apply a palette in Swatcharr and reload Homepage. Choose **App default** to restore Homepage's colors. If you remove the Swatcharr service, also remove the import from any manually edited stylesheet.
+
+## Read upstream guidance
+
+- [Homepage documentation](https://gethomepage.dev/latest/)
+- [Homepage repository](https://github.com/gethomepage/homepage)

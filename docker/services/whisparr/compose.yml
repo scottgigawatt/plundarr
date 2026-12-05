@@ -33,10 +33,10 @@ services:
 
     # Mount host directories into the container
     volumes:
-      - ${SWATCHARR_CONFIG_PATH}/hooks/90-plundarr-appearance.sh:/etc/cont-init.d/90-plundarr-appearance.sh:ro   # Attach the local stylesheet on startup
-      - ${SWATCHARR_CONFIG_PATH}/assets/whisparr:/app/bin/UI/Content/plundarr-appearance/assets:ro               # Serve the app stylesheet
-      - ${SWATCHARR_CONFIG_PATH}/assets/shared:/app/bin/UI/Content/plundarr-appearance/shared:ro                 # Serve shared palettes and the browser helper
-      - ${SWATCHARR_CONFIG_PATH}/state:/app/bin/UI/Content/plundarr-appearance/state:ro                          # Read the stack selection on page reload
+      - ${SWATCHARR_CONFIG_PATH}/hooks/90-swatcharr.sh:/etc/cont-init.d/90-swatcharr.sh:ro  # Attach the local stylesheet on startup
+      - ${SWATCHARR_CONFIG_PATH}/assets/whisparr:/app/bin/UI/Content/swatcharr/assets:ro    # Serve the app stylesheet
+      - ${SWATCHARR_CONFIG_PATH}/assets/shared:/app/bin/UI/Content/swatcharr/shared:ro      # Serve shared palettes and the browser helper
+      - ${SWATCHARR_CONFIG_PATH}/state:/app/bin/UI/Content/swatcharr/state:ro               # Read the stack selection on page reload
       - ${WHISPARR_CONFIG_PATH}:/config:rw         # Persistent Whisparr configuration
       - ${WHISPARR_IMPORT_PATH}:/data/import:rw    # Shared staging directory for manual imports
       - ${WHISPARR_MOVIES_PATH}:/data/movies:rw    # Managed movie library

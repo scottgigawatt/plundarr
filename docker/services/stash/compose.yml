@@ -43,10 +43,10 @@ services:
 
     # Keep shared media read-only with explicit writable child mounts.
     volumes:
-      - ${SWATCHARR_CONFIG_PATH}/assets/stash:/config/plugins/plundarrAppearance/assets:ro                                                # Palette rules for this web interface
-      - ${SWATCHARR_CONFIG_PATH}/assets/shared:/config/plugins/plundarrAppearance/shared:ro                                               # Bundled palette colors and shared styles
-      - ${SWATCHARR_CONFIG_PATH}/state:/config/plugins/plundarrAppearance/state:ro                                                        # Current stack palette selection
-      - ${SWATCHARR_CONFIG_PATH}/integrations/stash/plundarrAppearance.yml:/config/plugins/plundarrAppearance/plundarrAppearance.yml:ro   # Register the local appearance plugin
+      - ${SWATCHARR_CONFIG_PATH}/assets/stash:/config/plugins/swatcharr/assets:ro                             # Palette rules for this web interface
+      - ${SWATCHARR_CONFIG_PATH}/assets/shared:/config/plugins/swatcharr/shared:ro                            # Bundled palette colors and shared styles
+      - ${SWATCHARR_CONFIG_PATH}/state:/config/plugins/swatcharr/state:ro                                     # Current stack palette selection
+      - ${SWATCHARR_CONFIG_PATH}/integrations/stash/swatcharr.yml:/config/plugins/swatcharr/swatcharr.yml:ro  # Register the local Swatcharr plugin
       - ${STASH_CONFIG_PATH}:/config:rw               # Configuration, database, plugins, and scrapers
       - ${STASH_METADATA_PATH}:/metadata:rw           # Metadata exports and application backups
       - ${STASH_CACHE_PATH}:/cache:rw                 # Processing and streaming cache

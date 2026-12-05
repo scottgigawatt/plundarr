@@ -1,0 +1,9 @@
+/*
+ * Copyright 2025-2026 Scott Gigawatt
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * base.css: Apply the bundled theme.park layout to Radarr.
+ */
+
+@import url("../shared/radarr-base.css");

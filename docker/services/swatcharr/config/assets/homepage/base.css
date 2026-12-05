@@ -1,0 +1,43 @@
+/*
+ * Copyright 2025-2026 Scott Gigawatt
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * base.css: Apply the stack palette to the Homepage dashboard.
+ */
+
+/* Keep the configured wallpaper visible above the page background. */
+html body {
+  background: var(--main-bg-color);
+  color: var(--text);
+}
+
+/* Target the visible card surfaces and leave widgets and status badges intact. */
+#inner_wrapper .service-card,
+#inner_wrapper .bookmark a {
+  background: var(--modal-bg-color);
+  color: var(--text);
+}
+
+#inner_wrapper .service-group-name,
+#inner_wrapper .bookmark-group-name,
+#inner_wrapper .service-name,
+#inner_wrapper .bookmark-name {
+  color: var(--text);
+}
+
+#inner_wrapper .service-description,
+#inner_wrapper .bookmark-description {
+  color: var(--text-muted);
+}
+
+/* Follow the active palette for pointer and keyboard navigation. */
+#inner_wrapper a:hover .service-name,
+#inner_wrapper a:hover .bookmark-name {
+  color: var(--link-color);
+}
+
+#inner_wrapper a:focus-visible {
+  outline: 2px solid rgb(var(--accent-color));
+  outline-offset: 2px;
+}

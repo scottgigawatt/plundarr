@@ -1,0 +1,19 @@
+/*
+ * Copyright 2025-2026 Scott Gigawatt
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * base.css: Apply the theme.park layout and Jellyfin Web palette.
+ */
+
+@import url("./jellyfin-base.css");
+
+/* Give Jellyfin Web's Material UI controls the same colors as the legacy pages. */
+:root,
+html[data-theme] {
+  --jf-palette-primary-main: rgb(var(--accent-color));
+  --jf-palette-primary-contrastText: var(--button-text);
+  --jf-palette-text-primary: var(--text);
+  --jf-palette-text-secondary: var(--text-muted);
+  --jf-palette-divider: rgba(var(--accent-color), 0.2);
+}
