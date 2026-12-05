@@ -22,6 +22,7 @@ services:
   maraudarr:
     # Docker image and container information
     image: ${MARAUDARR_IMAGE}                   # Published or locally built image reference
+    pull_policy: never                          # Make prepares the local image before running the generator
     container_name: maraudarr-${MARAUDARR_TAG}  # Container name including image tag
     hostname: maraudarr                         # Set the container hostname
     network_mode: none                          # Generation requires no network access

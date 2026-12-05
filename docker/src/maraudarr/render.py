@@ -996,20 +996,29 @@ def _write_swatcharr(catalog: Catalog, destination: Path) -> None:
     if selection.exists() or selection.is_symlink():
         return
 
+    palette = (source / "state/selected.css").read_bytes()
     selection.parent.mkdir(parents=True, exist_ok=True)
 
     #
-    # Publish a complete initial file without replacing a palette saved by another writer.
+    # Exclusive creation works on SMB and preserves a selection created by another writer.
     #
-    with tempfile.TemporaryDirectory(dir=selection.parent) as temporary:
-        staged = Path(temporary) / "selected.css"
-        shutil.copyfile(source / "state/selected.css", staged)
-        staged.chmod(0o644)
+    try:
+        output = selection.open("xb")
+    except FileExistsError:
+        return
 
+    with output:
         try:
-            os.link(staged, selection)
-        except FileExistsError:
-            pass
+            os.fchmod(output.fileno(), 0o644)
+            output.write(palette)
+            output.flush()
+        except OSError:
+            #
+            # Allow a retry after a failed write, preserving any replacement saved by the picker.
+            #
+            if os.path.samestat(os.fstat(output.fileno()), selection.lstat()):
+                selection.unlink()
+            raise
 
 
 def _homepage_swatcharr(stylesheet: Path, seed: Path, enabled: bool) -> None:
