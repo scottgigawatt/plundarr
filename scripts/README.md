@@ -117,10 +117,21 @@ Use this helper on each NAS where you want to build Maraudarr from source. You n
 
    The check ignores any API pin already exported by your SSH session. Docker Engine 24.0.2 on DSM can report server API `1.43` and minimum `1.12`. The installer checks that the local daemon accepts `1.43` before changing files.
 
-2. Install the plugin, load the settings in your current shell, and check the version:
+2. Install the plugin as your build account:
 
    ```sh
    scripts/synology/install-buildx.sh
+   ```
+
+   If your DSM login profile launches Zsh with `exec` and `echo "$SHELL"` still prints `/bin/sh`, use this install command instead. It selects Zsh’s `.zshenv` for future sessions, including when Zsh starts as a non-login shell. An entry appended to `.profile` after `exec` would never run.
+
+   ```sh
+   SHELL="$(command -v zsh)" scripts/synology/install-buildx.sh
+   ```
+
+   Load the settings in your current shell and check the version:
+
+   ```sh
    . "$HOME/.config/plundarr/buildx.env"
    docker buildx version
    ```

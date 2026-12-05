@@ -58,7 +58,8 @@ case "$#:${1:-}" in
     0: | 1:--check) ;;
     1:--help)
         printf '%s\n' 'Usage: install-buildx.sh [--check | --help]' \
-            'Use --check to report the local Docker Engine and its supported API range.'
+            'Use --check to report the local Docker Engine and its supported API range.' \
+            'Set SHELL to the path of your interactive shell to choose its startup file.'
         exit 0
         ;;
     *) fail 'Use --help for supported options.' ;;
