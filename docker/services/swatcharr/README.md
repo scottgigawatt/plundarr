@@ -2,11 +2,11 @@
 
 Choose a shared color palette for the web apps in one Plundarr deployment. The picker includes all eleven [official theme.park palettes](https://docs.theme-park.dev/theme-options/) and **App default**. Open a theme banner to browse its official app screenshots without leaving the picker. Close the gallery and select the swatch below the banner to preview the palette on this page. **Apply theme** saves the choice for everyone using that stack. Each generated project has its own picker and preference, so two NAS boxes can use different themes.
 
-To try the gallery before deploying, open [index.html](config/app/index.html) from a local checkout in Safari. **Apply to preview** changes only that page.
+To try the gallery before deploying, open the [standalone picker](https://github.com/scottgigawatt/swatcharr/tree/main/docker/swatcharr/app) from a Swatcharr checkout in Safari. **Apply to preview** changes only that page.
 
 ## Enable the picker
 
-Swatcharr runs as a standalone Compose service. The header and browser tab show the preset name, such as **Boudoirr**. Use a Maraudarr image that includes Swatcharr. The configured container user and group need write access to the `state/` directory under `SWATCHARR_CONFIG_PATH`. Anyone who can reach the picker can change the shared preference. Keep it on a trusted network or place it behind an authenticated reverse proxy.
+Swatcharr runs as a standalone Compose service. The header and browser tab show the preset name, such as **Boudoirr**. Maraudarr packages the integration files from its pinned Swatcharr release. The picker runs from `SWATCHARR_IMAGE` and `SWATCHARR_TAG`. Keep the picker on the matching version when using a registry mirror. The configured container user and group need write access to the `state/` directory under `SWATCHARR_CONFIG_PATH`. Anyone who can reach the picker can change the shared preference. Keep it on a trusted network or place it behind an authenticated reverse proxy.
 
 1. Select **Swatcharr** alongside your usual services in Maraudarr. For noninteractive generation, add `swatcharr` to your existing `--add` list. Include **Homepage** for a dashboard link.
 2. Open the generated project's `.env`. Check `SWATCHARR_WEBUI_PORT` for the browser port. For the Homepage link, set `HOMEPAGE_LAN_HOST` to the name or IP address you use to reach this NAS. A name such as `media.local` works. For access to the picker through a reverse proxy, set `SWATCHARR_ALLOWED_HOST` to that proxy hostname and forward the original Host header.
@@ -27,8 +27,8 @@ Calendar colors and header wordmarks are optional. The picker shows each availab
 
 Choose **App default**, select **Apply theme**, and reload the apps. Their own styles and existing custom CSS take effect. If you remove Swatcharr from the stack, remove any CSS imports you added manually.
 
-By default, the choice lives in `config/swatcharr/state/selected.css`. Back up that directory with the project configuration. Maraudarr installs versioned, read-only assets separately so regeneration can update the picker while preserving the saved preference. If you set `SWATCHARR_CONFIG_PATH` to an external directory, copy the generated bundle there after each regeneration and keep its writable `state/` directory. Keep the bundle writable only by trusted operators because participating containers run its startup scripts.
+By default, the choice lives in `config/swatcharr/state/selected.css`. Back up that directory with the project configuration. Maraudarr installs versioned, read-only assets separately so regeneration can update client integrations while preserving the saved preference. If you set `SWATCHARR_CONFIG_PATH` to an external directory, copy the generated bundle there after each regeneration and keep its writable `state/` directory. Keep the bundle writable only by trusted operators because participating containers run its startup scripts.
 
 ## Licenses
 
-Swatcharr’s code, integration scripts and original logos use the [Apache License 2.0](config/LICENSE). The bundled [theme.park styles](config/assets/README.md) and [gallery banners and screenshots](config/app/previews/README.md) retain their upstream MIT notices. Each generated bundle includes all three license texts.
+The [Swatcharr repository](https://github.com/scottgigawatt/swatcharr#develop-and-contribute) maintains the picker, integration scripts, and upstream license notices. Maraudarr includes the Apache license and the theme.park stylesheet notice with the client bundle.

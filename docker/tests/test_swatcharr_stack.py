@@ -15,9 +15,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from docker.services.swatcharr.config.app.server import CATALOG, read_selection, save_theme
-
 from maraudarr.catalog import Catalog
+from maraudarr.models import Service
 from maraudarr.render import (
     render_compose,
     render_environment,
@@ -33,6 +32,26 @@ class SwatcharrStackTests(unittest.TestCase):
     def setUp(self) -> None:
         """Use the same catalog and maintained config seeds as the published generator."""
         self.catalog = Catalog(Path(__file__).resolve().parents[1])
+
+        #
+        # The production image supplies these files at build time. Use disposable equivalents
+        # for host unit tests; the image smoke test checks the actual published payload.
+        #
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        bundle = Path(temporary.name)
+        for name in ("state/selected.css", "assets/shared/dracula.css"):
+            path = bundle / name
+            path.parent.mkdir(parents=True)
+            path.write_text("/* default */\n")
+
+        config_path = self.catalog.config_path
+
+        def source(service: Service) -> Path:
+            """Supply only the external bundle from the disposable directory."""
+            return bundle if service.id == "swatcharr" else config_path(service)
+
+        self.enterContext(patch.object(self.catalog, "config_path", side_effect=source))
 
     def test_default_presets_keep_original_web_interfaces(self) -> None:
         """All existing presets omit the service, mounts, environment settings, and card."""
@@ -61,8 +80,8 @@ class SwatcharrStackTests(unittest.TestCase):
                 self.assertEqual(set(plan.service_ids) & {"radarr", "sonarr"}, participants)
                 picker = extract_service(compose, "swatcharr")
                 self.assertIn("${SWATCHARR_CONFIG_PATH}/state:/state:rw", picker)
-                bundle = re.search(r"/bundles/([0-9a-f]{16})/app:/app:ro", picker)
-                assert bundle is not None
+                self.assertIn("image: ${SWATCHARR_IMAGE}:${SWATCHARR_TAG}", picker)
+                self.assertNotIn(":/app:ro", picker)
                 self.assertNotIn("docker.sock", picker)
 
                 #
@@ -70,6 +89,8 @@ class SwatcharrStackTests(unittest.TestCase):
                 #
                 for app in participants:
                     chart = extract_service(compose, app)
+                    bundle = re.search(r"/bundles/([0-9a-f]{16})/assets/", chart)
+                    assert bundle is not None
                     content = f"/app/{app}/bin/UI/Content/swatcharr/{bundle[1]}"
                     self.assertIn(f"/assets/{app}:{content}/assets:ro", chart)
                     self.assertIn(f"/assets/shared:{content}/shared:ro", chart)
@@ -83,10 +104,20 @@ class SwatcharrStackTests(unittest.TestCase):
 
     def test_each_advertised_app_gets_read_only_theme_mounts(self) -> None:
         """Every app named by the picker can serve its own base, shared palette, and selection."""
-        for service in CATALOG["apps"]:
-            if service == "swatcharr":
-                continue
-
+        for service in (
+            "radarr",
+            "sonarr",
+            "sonarr-anime",
+            "whisparr",
+            "whisparr-alt",
+            "lidarr",
+            "prowlarr",
+            "bazarr",
+            "nzbget",
+            "jellyfin",
+            "stash",
+            "homepage",
+        ):
             with self.subTest(service=service):
                 plan = self.catalog.resolve("custom", selected={"swatcharr", service})
                 chart = extract_service(render_compose(self.catalog, plan), service)
@@ -96,6 +127,47 @@ class SwatcharrStackTests(unittest.TestCase):
                 self.assertTrue(
                     all(line.split("#", 1)[0].rstrip().endswith(":ro") for line in mounts)
                 )
+
+    def test_python_image_tags_do_not_carry_over_to_swatcharr(self) -> None:
+        """Replace legacy interpreter tags and preserve explicit standalone image settings."""
+        plan = self.catalog.resolve("custom", selected={"swatcharr"})
+        with tempfile.TemporaryDirectory() as temporary:
+            env = Path(temporary) / ".env"
+            env.write_text('SWATCHARR_TAG="3.14-alpine"\nSWATCHARR_WEBUI_PORT=9000\n')
+            rendered = render_environment(self.catalog, plan, env, generate_secrets=False)
+            self.assertNotIn("3.14-alpine", rendered)
+            self.assertIn("SWATCHARR_WEBUI_PORT=9000", rendered)
+            self.assertIn("ghcr.io/scottgigawatt/swatcharr", rendered)
+            env.write_text('SWATCHARR_IMAGE="mirror.local/swatcharr"\nSWATCHARR_TAG="custom"\n')
+            rendered = render_environment(self.catalog, plan, env, generate_secrets=False)
+            self.assertIn('SWATCHARR_IMAGE="mirror.local/swatcharr"', rendered)
+            self.assertIn('SWATCHARR_TAG="custom"', rendered)
+
+    def test_picker_defaults_match_the_pinned_integration_image(self) -> None:
+        """The release that supplies client hooks also runs the picker on fresh deployments."""
+        dockerfile = self.catalog.source_path("Dockerfile").read_text()
+        donor = re.search(
+            r"^FROM (\S+):([^:@]+)@sha256:[0-9a-f]{64} AS swatcharr$", dockerfile, re.M
+        )
+        assert donor is not None
+        service = self.catalog.resolve("custom", selected={"swatcharr"})
+        env = render_environment(self.catalog, service, None, generate_secrets=False)
+        self.assertIn(f'SWATCHARR_IMAGE="${{SWATCHARR_IMAGE:-{donor[1]}}}"', env)
+        self.assertIn(f'SWATCHARR_TAG="${{SWATCHARR_TAG:-{donor[2]}}}"', env)
+
+    def test_packaged_release_advances_only_the_generated_default(self) -> None:
+        """A regenerated picker follows the bundled assets unless the operator pinned its tag."""
+        plan = self.catalog.resolve("custom", selected={"swatcharr"})
+        with tempfile.TemporaryDirectory() as temporary:
+            env = Path(temporary) / ".env"
+            previous = 'SWATCHARR_IMAGE="registry.example/swatcharr"\nSWATCHARR_TAG="old"\n'
+            env.write_text(previous)
+            env.with_name("example.env").write_text(previous)
+            rendered = render_environment(self.catalog, plan, env, generate_secrets=False)
+            self.assertNotIn('SWATCHARR_TAG="old"', rendered)
+            env.write_text(previous.replace('"old"', '"operator-pin"'))
+            rendered = render_environment(self.catalog, plan, env, generate_secrets=False)
+            self.assertIn('SWATCHARR_TAG="operator-pin"', rendered)
 
     def test_picker_names_each_preset(self) -> None:
         """The picker identifies each preset, including Boudoirr without a dashboard."""
@@ -170,25 +242,25 @@ class SwatcharrStackTests(unittest.TestCase):
             write_stack(self.catalog, themed, output)
 
             selection = swatcharr / "state/selected.css"
-            self.assertEqual(read_selection(selection).theme, "default")
+            self.assertEqual(selection.read_text(), "/* default */\n")
             mount = re.search(
-                r"/(bundles/[0-9a-f]{16})/app:/app:ro", (output / "docker-compose.yml").read_text()
+                r"/(bundles/[0-9a-f]{16})/assets/shared:",
+                (output / "docker-compose.yml").read_text(),
             )
             assert mount is not None
             bundle = swatcharr / mount[1]
-            self.assertTrue((bundle / "app/server.py").is_file())
+            self.assertFalse((bundle / "app").exists())
             self.assertTrue((bundle / "assets/shared/dracula.css").is_file())
-            save_theme(selection, "dracula")
+            selection.write_text("/* existing user selection */\n")
             saved = selection.read_bytes()
 
             for plan in (themed, plain, themed):
                 write_stack(self.catalog, plan, output)
                 self.assertEqual(selection.read_bytes(), saved)
-                self.assertEqual(read_selection(selection).theme, "dracula")
 
     def test_upgraded_bundle_preserves_saved_theme(self) -> None:
         """A changed generator publishes new code without moving the previously applied state."""
-        plan = self.catalog.resolve("custom", selected={"swatcharr"})
+        plan = self.catalog.resolve("custom", selected={"swatcharr", "radarr"})
         source = self.catalog.config_path
         seed = source(self.catalog.services["swatcharr"])
 
@@ -198,23 +270,27 @@ class SwatcharrStackTests(unittest.TestCase):
             swatcharr = project / "config/swatcharr"
             original = next((swatcharr / "bundles").iterdir())
             selection = swatcharr / "state/selected.css"
-            save_theme(selection, "maroon")
+            selection.write_text("/* maroon */\n")
 
             #
             # Simulate a new generator version without changing the maintained source tree.
             #
             upgrade = Path(temporary) / "upgrade"
             shutil.copytree(seed, upgrade)
-            picker = upgrade / "app/index.html"
-            picker.write_text(picker.read_text() + "<!-- upgraded -->\n")
+            picker = upgrade / "assets/shared/dracula.css"
+            picker.write_text(picker.read_text() + "/* upgraded */\n")
             with patch.object(self.catalog, "config_path", return_value=upgrade):
                 write_stack(self.catalog, plan, project)
 
             (updated,) = (entry for entry in (swatcharr / "bundles").iterdir() if entry != original)
             self.assertIn(updated.name, (project / "docker-compose.yml").read_text())
-            self.assertEqual((updated / "app/index.html").read_bytes(), picker.read_bytes())
-            self.assertNotEqual((original / "app/index.html").read_bytes(), picker.read_bytes())
-            self.assertEqual(read_selection(selection).theme, "maroon")
+            self.assertEqual(
+                (updated / "assets/shared/dracula.css").read_bytes(), picker.read_bytes()
+            )
+            self.assertNotEqual(
+                (original / "assets/shared/dracula.css").read_bytes(), picker.read_bytes()
+            )
+            self.assertEqual(selection.read_text(), "/* maroon */\n")
 
     def test_separate_deployments_and_homepage_customization(self) -> None:
         """Two presets share the bundle contents but keep separate writable files and branding."""
@@ -227,8 +303,8 @@ class SwatcharrStackTests(unittest.TestCase):
                 write_stack(self.catalog, plan, path)
 
             state = Path("config/swatcharr/state/selected.css")
-            save_theme(first / state, "hotline", ("calendar",))
-            self.assertEqual(read_selection(second / state).theme, "default")
+            (first / state).write_text("/* hotline + calendar */\n")
+            self.assertEqual((second / state).read_text(), "/* default */\n")
             path = first / "config/homepage/custom.css"
             self.assertIn("SPDX-License-Identifier: Apache-2.0", path.read_text())
             self.assertIn("selected.css", path.read_text())
@@ -245,4 +321,4 @@ class SwatcharrStackTests(unittest.TestCase):
             path.write_text("/* My existing dashboard rules. */\n")
             write_stack(self.catalog, self.catalog.resolve("plundarr"), first)
             self.assertEqual(path.read_text(), "/* My existing dashboard rules. */\n")
-            self.assertEqual(read_selection(first / state), ("hotline", ("calendar",)))
+            self.assertEqual((first / state).read_text(), "/* hotline + calendar */\n")

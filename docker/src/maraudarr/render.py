@@ -748,6 +748,23 @@ def render_environment(
     existing = _existing_values(existing_path) if existing_path else {}
     _upgrade_homepage_links(rendered, existing)
     _preserve_whisparr_image_settings(existing)
+
+    #
+    # Older projects used this tag for a stock Python interpreter. An image setting identifies
+    # the new contract, including an operator's explicitly selected Swatcharr version.
+    #
+    if "SWATCHARR_IMAGE" not in existing:
+        existing.pop("SWATCHARR_TAG", None)
+    elif existing_path and "swatcharr" in selected:
+        #
+        # Advance a previously generated default with its client bundle. Preserve explicit pins.
+        #
+        sample = existing_path.with_name("example.env")
+        if sample.is_file() and existing.get("SWATCHARR_TAG") == _existing_values(sample).get(
+            "SWATCHARR_TAG"
+        ):
+            existing.pop("SWATCHARR_TAG", None)
+
     if generate_secrets:
         rendered = _generate_first_run_secrets(rendered, existing)
     rendered = _preserve_values(rendered, existing)
@@ -947,6 +964,11 @@ def _seed_config_tree(source_root: Path, destination_root: Path) -> None:
 def _write_swatcharr(catalog: Catalog, destination: Path) -> None:
     """Publish a complete, versioned bundle and preserve the deployment's writable state."""
     source = catalog.config_path(catalog.services["swatcharr"])
+    if not (source / "state/selected.css").is_file():
+        raise RenderError(
+            "Swatcharr integration files are missing. Build and run the Maraudarr image."
+        )
+
     revision, files = _swatcharr_bundle(catalog)
     bundle = destination / revision
 

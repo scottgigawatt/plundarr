@@ -118,6 +118,8 @@ repos:
         entry: node_modules/.bin/html-validate
         language: system
         files: '\.html?$'
+        # MkDocs validates these Jinja templates after rendering the site.
+        exclude: '^overrides/partials/(nav-item|tabs)\.html$'
 
       - id: web-css
         name: lint CSS

@@ -19,8 +19,7 @@
     "useTabs": false,
 
     //
-    // Swatcharr’s JavaScript catalog also supplies strict JSON to its Python server.
-    // Keep quoted keys and omit trailing commas in the shared payload.
+    // Preserve existing quoted keys and compact web data structures.
     //
     "quoteProps": "preserve",
     "trailingComma": "none",

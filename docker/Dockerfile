@@ -16,13 +16,37 @@ ARG DOCKER_COMPOSE_TAG=v5.8.1@sha256:37ba7d58d1177e10aa5a1bd0053aab6b8c4e09f20f2
 ARG MARAUDARR_BIN_HOME=/maraudarr
 
 #
-# Stage 1 of 3: Copy the official Compose binary for the selected target platform.
+# Stage 1 of 5: Copy the official Compose binary for the selected target platform.
 # Docker maintains this build separately from Alpine's packaged client.
 #
 FROM docker/compose-bin:${DOCKER_COMPOSE_TAG} AS docker-compose
 
 #
-# Stage 2 of 3: Build the application environment separately so bootstrap tools
+# Stage 2 of 5: Import Swatcharr's published, architecture-independent client integrations.
+#
+FROM ghcr.io/scottgigawatt/swatcharr:0.1.0@sha256:e7dbb907c92389443990840813621e6ca3f5bc7b0ad2b42d45b2ca89ea49c41d AS swatcharr
+
+#
+# Stage 3 of 5: Assemble the catalog for offline generation and host-side testing.
+#
+FROM scratch AS catalog
+COPY catalog /catalog
+COPY config /config
+COPY services /services
+COPY templates /templates
+
+#
+# Keep the picker in its own image. Only client assets, startup hooks, the state seed and
+# their license notices are needed during offline generation.
+#
+COPY --from=swatcharr /opt/swatcharr/assets       /services/swatcharr/config/assets
+COPY --from=swatcharr /opt/swatcharr/hooks        /services/swatcharr/config/hooks
+COPY --from=swatcharr /opt/swatcharr/integrations /services/swatcharr/config/integrations
+COPY --from=swatcharr /opt/swatcharr/state        /services/swatcharr/config/state
+COPY --from=swatcharr /opt/swatcharr/LICENSE      /services/swatcharr/config/LICENSE
+
+#
+# Stage 4 of 5: Build the application environment separately so bootstrap tools
 # are removed before the environment is copied into the runtime image.
 # Alpine's Python standard-library bootstrap wheel remains in the runtime.
 #
@@ -81,7 +105,7 @@ RUN site_packages="$(python3 -c 'import site; print(site.getsitepackages()[0])')
     rm -rf /tmp/maraudarr
 
 #
-# Stage 3 of 3: Assemble the minimal unprivileged runtime image from the
+# Stage 5 of 5: Assemble the minimal unprivileged runtime image from the
 # specified Alpine release.
 #
 FROM alpine:${ALPINE_TAG}
@@ -155,10 +179,7 @@ COPY --from=build ${MARAUDARR_BIN_HOME}/venv ${MARAUDARR_BIN_HOME}/venv
 # configuration folder.
 #
 COPY LICENSE                 /LICENSE
-COPY catalog                 ${MARAUDARR_BIN_HOME}/catalog
-COPY config                  ${MARAUDARR_BIN_HOME}/config
-COPY services                ${MARAUDARR_BIN_HOME}/services
-COPY templates               ${MARAUDARR_BIN_HOME}/templates
+COPY --from=catalog /        ${MARAUDARR_BIN_HOME}/
 COPY maraudarr-entrypoint.sh ${MARAUDARR_BIN_HOME}/maraudarr-entrypoint.sh
 
 #

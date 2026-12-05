@@ -28,7 +28,7 @@ The [setup guide](../docs/setup.md) covers Docker/Synology deployment and servic
 
 ## Explore the image contents 📦
 
-The `docker/` directory is the complete build context. Nothing outside it is copied into Maraudarr.
+The `docker/` directory is the complete build context. The build also imports client integration files from the pinned Swatcharr image. The picker runs in its own container.
 
 | Hold | Cargo |
 | --- | --- |
@@ -40,6 +40,14 @@ The `docker/` directory is the complete build context. Nothing outside it is cop
 | 🚪 `maraudarr-entrypoint.sh` | PID 1 signal handoff to the Python command |
 
 Folder-level README files explain each maintenance boundary. The scoped [`AGENTS.md`](AGENTS.md) records the same rules for coding agents.
+
+For host-side CLI development with Swatcharr selected, export the same catalog stage as the runtime image into a fresh directory. Run the host CLI in the same shell so it uses the exported catalog.
+
+```sh
+catalog_dir=$(mktemp -d)
+docker buildx build --target catalog --output "type=local,dest=$catalog_dir" docker
+export MARAUDARR_CATALOG_ROOT="$catalog_dir"
+```
 
 ## Understand runtime guardrails 🔐
 
