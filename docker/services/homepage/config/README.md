@@ -35,13 +35,13 @@ Regeneration upgrades the original generated browser-address placeholders. It pr
 
 ## Follow the stack palette
 
-When Homepage and Swatcharr are selected, Maraudarr connects the unmodified `custom.css` seed to the picker. Homepage keeps its configured background image. For a customized or externally managed configuration, add this import at the start of `custom.css`, after any `@charset` declaration and before style rules. Your own declarations can follow it.
+When Homepage and Swatcharr are selected, Maraudarr connects the unmodified `custom.css` seed to the picker. For a customized or externally managed configuration, add this import at the start of `custom.css`, after any `@charset` declaration and before style rules. Your own declarations can follow it.
 
 ```css
 @import url("../../images/swatcharr/state/selected.css");
 ```
 
-Apply a palette in Swatcharr and reload Homepage. Choose **App default** to restore Homepage's colors. If you remove the Swatcharr service, also remove the import from any manually edited stylesheet.
+Apply a palette in Swatcharr and reload Homepage. The palette replaces the configured background on screen. Choose **App default** to restore Homepage's colors and background. If you remove the Swatcharr service, also remove the import from any manually edited stylesheet.
 
 ## Read upstream guidance
 
