@@ -523,6 +523,28 @@ class UI:
             print(f"  {command}")
         print(f"\nFrom a repository checkout, you can also use make up PRESET={plan.preset.id}.")
 
+    def show_generate_command(self, plan: StackPlan) -> None:
+        """Print a Make command that reconstructs the interactive selection."""
+        defaults = set(plan.preset.services)
+        selected = set(plan.service_ids).difference(plan.auto_added)
+        added = ",".join(sorted(selected - defaults))
+        removed = ",".join(sorted(defaults - selected))
+        command = shlex.join(
+            [
+                "make",
+                "generate",
+                f"PRESET={plan.preset.id}",
+                f"ADD_SERVICES={added}",
+                f"REMOVE_SERVICES={removed}",
+            ]
+        )
+        heading = "Generate this service selection again from the repository root:"
+        if self.console:
+            self.console.print(f"\n{heading}", style="bold")
+            self.console.print(command, markup=False, highlight=False, soft_wrap=True)
+        else:
+            print(f"\n{heading}\n{command}")
+
     def error(self, message: str, fix: str | None = None) -> None:
         """Display a generator failure and optional corrective action.
 

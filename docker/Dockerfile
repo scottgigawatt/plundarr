@@ -23,8 +23,10 @@ FROM docker/compose-bin:${DOCKER_COMPOSE_TAG} AS docker-compose
 
 #
 # Stage 2 of 5: Import Swatcharr's published, architecture-independent client integrations.
+# Follow the stable channel so each Maraudarr build can pick up a Swatcharr release.
 #
-FROM ghcr.io/scottgigawatt/swatcharr:0.3.0@sha256:11cf01db83273ed33b8af60effbb2b186ff8961ff7611d3239b30ce318e314f7 AS swatcharr
+# hadolint ignore=DL3007
+FROM ghcr.io/scottgigawatt/swatcharr:latest AS swatcharr
 
 #
 # Stage 3 of 5: Assemble the catalog for offline generation and host-side testing.

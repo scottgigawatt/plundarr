@@ -1,12 +1,14 @@
 # Swatcharr
 
-Choose a shared color palette for the web apps in one Plundarr deployment. The **Themes** page includes eighteen Swatcharr originals, eleven [theme.park palettes](https://docs.theme-park.dev/theme-options/), and **App default**. Select a swatch to preview it, or open a theme.park banner to see app screenshots. Applying a theme saves the choice for everyone using that deployment.
+Choose a shared color palette for the web apps in one Plundarr deployment. The **Themes** page includes Swatcharr originals, holiday palettes, [theme.park palettes](https://docs.theme-park.dev/theme-options/), and **App default**. Select a swatch to preview it, or open a theme.park banner to see app screenshots. Applying a theme saves the choice for everyone using that deployment.
 
 To try the gallery before deploying, open [`docker/swatcharr/app/index.html`](https://github.com/scottgigawatt/swatcharr/blob/main/docker/swatcharr/app/index.html) from a local Swatcharr checkout in Safari. **Apply to preview** changes only that page.
 
 ## Enable the picker
 
-Swatcharr runs as a standalone Compose service. The header and browser tab show the preset name, such as **Boudoirr**. Maraudarr packages the integration files from its pinned Swatcharr release. The picker runs from `SWATCHARR_IMAGE` and `SWATCHARR_TAG`. To use [Docker Hub](https://hub.docker.com/r/scottgigawatt/swatcharr), set `SWATCHARR_IMAGE=docker.io/scottgigawatt/swatcharr` and keep the generated release tag so the picker matches its integration files. The configured container user and group need write access to the `state/` directory under `SWATCHARR_CONFIG_PATH`. Anyone who can reach the picker can change the shared preference. Keep it on a trusted network or place it behind an authenticated reverse proxy.
+Swatcharr runs as a standalone Compose service. The header shows Swatcharr and the stack name, such as **Boudoirr**. The picker follows the stable `latest` tag by default. Set `SWATCHARR_TAG` to an exact release if you want to pin it. To use [Docker Hub](https://hub.docker.com/r/scottgigawatt/swatcharr), set `SWATCHARR_IMAGE=docker.io/scottgigawatt/swatcharr`. The configured container user and group need write access to the `state/` directory under `SWATCHARR_CONFIG_PATH`. Anyone who can reach the picker can change the shared preference. Keep it on a trusted network or place it behind an authenticated reverse proxy.
+
+Maraudarr packages the stable integration files available when its image is built. When a palette needs newer client files, use a newer Maraudarr image or rebuild it from source and regenerate the stack to refresh the client bundle.
 
 1. Select **Swatcharr** alongside your usual services in Maraudarr. For noninteractive generation, add `swatcharr` to your existing `--add` list. Include **Homepage** for a dashboard link.
 2. Open the generated project's `.env`. Check `SWATCHARR_WEBUI_PORT` for the browser port. For the Homepage link, set `HOMEPAGE_LAN_HOST` to the name or IP address you use to reach this NAS. A name such as `media.local` works. For access to the picker through a reverse proxy, set `SWATCHARR_ALLOWED_HOST` to that proxy hostname and forward the original Host header.

@@ -89,19 +89,6 @@
     // Keep direct and shell-default forms separate so each pin is extracted once.
     //
     "customManagers": [
-        // Keep the generated picker on the release that supplies Maraudarr’s client assets.
-        {
-            "customType": "regex",
-            "managerFilePatterns": [
-                "/^docker/services/swatcharr/environment\\.env$/"
-            ],
-            "matchStrings": [
-                "SWATCHARR_TAG=\"\\$\\{SWATCHARR_TAG:-(?<currentValue>[0-9]+\\.[0-9]+\\.[0-9]+)\\}\""
-            ],
-            "depNameTemplate": "ghcr.io/scottgigawatt/swatcharr",
-            "datasourceTemplate": "docker",
-            "versioningTemplate": "docker"
-        },
         {
             "customType": "regex",
             "managerFilePatterns": [
@@ -279,17 +266,12 @@
         },
 
         //
-        // Update the image donor and its runtime version in the same pull request.
-        // The runtime tag is also used in container names and must remain digest-free.
+        // Swatcharr follows the stable channel for builds and generated pickers.
         //
         {
             "matchPackageNames": ["ghcr.io/scottgigawatt/swatcharr"],
-            "groupName": "Swatcharr picker and client bundle"
-        },
-        {
-            "matchPackageNames": ["ghcr.io/scottgigawatt/swatcharr"],
-            "matchManagers": ["custom.regex"],
-            "pinDigests": false
+            "matchDatasources": ["docker"],
+            "enabled": false
         },
 
         //

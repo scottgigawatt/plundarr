@@ -179,7 +179,9 @@ def main(arguments: list[str] | None = None) -> int:
 
         plan = _interactive_plan(catalog, ui)
         output_path = _output_path(arguments_namespace, plan)
-        return _write(catalog, plan, output_path, ui)
+        result = _write(catalog, plan, output_path, ui)
+        ui.show_generate_command(plan)
+        return result
     except UserCancelled as error:
         ui.cancelled(str(error))
         return 130
