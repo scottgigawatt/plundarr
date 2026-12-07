@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import io
 import os
+import shlex
 import unittest
 from contextlib import redirect_stdout
 from itertools import combinations
@@ -105,6 +106,61 @@ class MaraudarrCliTests(unittest.TestCase):
         for removed, plan in zip(removals, plans, strict=True):
             omitted = {name for name in removed.split(",") if name}
             self.assertEqual(companions.intersection(plan.service_ids), companions - omitted)
+
+    def test_interactive_summary_recreates_the_plan_with_make_options(self) -> None:
+        """Replay additions, removals, and automatic dependencies from the printed command."""
+        cases = (
+            (
+                "boudoirr",
+                set(self.catalog.preset("boudoirr").defaults) - {"velvarr"} | {"swatcharr"},
+            ),
+            ("custom", {"radarr", "swatcharr"}),
+            ("watchtower", set(self.catalog.preset("watchtower").defaults)),
+        )
+        plans: list[StackPlan] = []
+
+        def capture_write(catalog: Catalog, plan: StackPlan, output: Path, ui: UI) -> int:
+            """Observe the plan without writing a deployment."""
+            plans.append(plan)
+            return 0
+
+        for preset, services in cases:
+            with self.subTest(preset=preset):
+                output = io.StringIO()
+                with (
+                    redirect_stdout(output),
+                    patch("maraudarr.cli.Catalog", return_value=self.catalog),
+                    patch("maraudarr.cli._write", side_effect=capture_write),
+                    patch.object(UI, "choose_preset", return_value=preset),
+                    patch.object(UI, "choose_services", return_value=services),
+                ):
+                    self.assertEqual(main(["configure", "--plain"]), 0)
+
+                    command = next(
+                        line for line in output.getvalue().splitlines() if line.startswith("make ")
+                    )
+                    executable, target, *make_args = shlex.split(command)
+                    self.assertEqual((executable, target), ("make", "generate"))
+                    settings = dict(item.split("=", 1) for item in make_args)
+
+                    self.assertEqual(
+                        main(
+                            [
+                                "build",
+                                "--plain",
+                                "--preset",
+                                settings["PRESET"],
+                                "--add",
+                                settings["ADD_SERVICES"],
+                                "--remove",
+                                settings["REMOVE_SERVICES"],
+                            ]
+                        ),
+                        0,
+                    )
+                    self.assertEqual(output.getvalue().count("make generate"), 1)
+
+                self.assertEqual(plans[-2], plans[-1])
 
     def test_boudoirr_interactive_default_can_be_unchecked(self) -> None:
         """Keep all three companions checked initially without making them core."""

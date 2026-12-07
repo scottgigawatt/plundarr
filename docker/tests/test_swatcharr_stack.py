@@ -143,12 +143,10 @@ class SwatcharrStackTests(unittest.TestCase):
                     if image:
                         self.assertIn(image, rendered.splitlines())
 
-    def test_picker_defaults_match_the_pinned_integration_image(self) -> None:
-        """The release that supplies client hooks also runs the picker on fresh deployments."""
+    def test_picker_and_integration_image_follow_latest(self) -> None:
+        """Keep the picker default and the build donor on the floating stable channel."""
         dockerfile = self.catalog.source_path("Dockerfile").read_text()
-        donor = re.search(
-            r"^FROM (\S+):([^:@]+)@sha256:[0-9a-f]{64} AS swatcharr$", dockerfile, re.M
-        )
+        donor = re.search(r"^FROM (\S+):(latest) AS swatcharr$", dockerfile, re.M)
         assert donor is not None
         service = self.catalog.resolve("custom", selected={"swatcharr"})
         env = render_environment(self.catalog, service, None, generate_secrets=False)
