@@ -88,7 +88,7 @@ repos:
   # Check AWK whitespace against the same two-space EditorConfig rules used by VS Code.
   #
   - repo: https://github.com/editorconfig-checker/editorconfig-checker
-    rev: 0adfdb012938ada0cf563a40f2fceaf9466290ca  # v4.0.2  # pragma: allowlist secret
+    rev: 0.0.4  # v4.0.2  # pragma: allowlist secret
     hooks:
       - id: editorconfig-checker
         name: check AWK formatting
