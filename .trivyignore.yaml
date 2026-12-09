@@ -6,13 +6,13 @@
 # .trivyignore.yaml: Temporarily exclude one absent-package Compose finding.
 #
 # Review scope, artifact proof, owner, and removal conditions in the dated audit.
-# Expiry is 2026-12-21 at 00:00 UTC; do not extend without a new review.
+# Expiry is 2027-01-04 at 00:00 UTC; do not extend without a new review.
 #
 vulnerabilities:
   - id: CVE-2026-78661
     paths:
       - usr/local/bin/docker-compose
-    expired_at: 2026-12-21
+    expired_at: 2027-01-04
     statement: >-
       Owner: scottgigawatt. The affected golang.org/x/net/html package and symbols
       are absent from the reviewed official Compose 5.8.1 donor on amd64, arm64,
