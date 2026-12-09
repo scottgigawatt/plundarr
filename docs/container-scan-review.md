@@ -55,7 +55,11 @@ Trivy 0.77.0 scanned all three runtime manifests in each of two Maraudarr indexe
 
 This section is for maintainers reviewing the exact-path exception for `CVE-2026-78661`. The December 3 package and symbol assessment of Compose 5.8.1 finds no affected `golang.org/x/net/html` package or nested package on any supported architecture. The exception rests on absent affected code in these binaries; it does not declare the module fixed.
 
-The [exception](https://github.com/scottgigawatt/plundarr/blob/main/.trivyignore.yaml) excludes only `CVE-2026-78661` at `usr/local/bin/docker-compose`, with owner `scottgigawatt`. It expires on **December 21, 2026 at 00:00 UTC**. All other findings remain visible. Pull-request and publication scans enable `TRIVY_SHOW_SUPPRESSED`; raw audits use `--ignorefile /dev/null`.
+The [exception](https://github.com/scottgigawatt/plundarr/blob/main/.trivyignore.yaml) excludes only `CVE-2026-78661` at `usr/local/bin/docker-compose`, with owner `scottgigawatt`. It expires on **January 4, 2027 at 00:00 UTC**. All other findings remain visible. Pull-request and publication scans enable `TRIVY_SHOW_SUPPRESSED`; raw audits use `--ignorefile /dev/null`.
+
+On December 9, 2026, Docker’s latest stable Compose release remained [5.8.1](https://github.com/docker/compose/releases/tag/v5.8.1). The published donor index and all three freshly extracted binary checksums matched the reviewed values below. Go build metadata reported x/net 0.60.0 on each platform. Symbol inspection recovered x/net symbols on all three and found zero symbols in `golang.org/x/net/html` or its nested packages. The [Go module fix](https://pkg.go.dev/vuln/GO-2026-6860) remains available in x/net 0.62.0, and Docker has yet to publish a stable Compose donor with that version.
+
+The December 9 Trivy 0.77.0 audit used the 13:20 UTC database and scanned each published Maraudarr 3.6.0 and edge runtime manifest with all severities and no ignore file. Each platform and channel had five HIGH, 23 MEDIUM, four LOW, and nine UNKNOWN entries. Four HIGH entries share CVE-2026-115791 across Alpine’s Python 3.14.10-r1 packages. A fresh build updates those packages from Alpine 3.25; the [Python 3.14.11 changelog](https://docs.python.org/3.14/whatsnew/changelog.html#python-3-14-11-final) records the fix. The fifth HIGH entry is the Compose finding above.
 
 ### Verify the reviewed binary
 
@@ -91,7 +95,7 @@ The final command must succeed. Retain module-level findings even when affected 
 
 An unfiltered candidate scan retains one HIGH, three MEDIUM, and one UNKNOWN finding. The ordinary gate considers fixed HIGH/CRITICAL findings and applies the single exact-path exception; passing that gate does not mean an unfiltered scan is clean. The policy and [rejection fixtures](https://github.com/scottgigawatt/plundarr/blob/main/test/helpers/test-compose-exception-policy.sh) reject changes to the reviewed donor, advisory, path, expiry, or entry count. Trivy enforces the UTC expiry.
 
-1. Before December 21, check whether an official donor contains x/net 0.62.0 or later. Inspect its actual binaries and scan every supported platform.
+1. Before January 4, check whether an official donor contains x/net 0.62.0 or later. Inspect its actual binaries and scan every supported platform.
 2. Remove or reassess the exception if the donor changes, affected HTML code appears, or a compatible official fix becomes available. Do not extend it solely to pass CI.
 3. When removing the exception, remove `.trivyignore.yaml`, its workflow settings and path filter, the dedicated guard, rejection fixtures, their workflow-helper calls, and the pre-commit hook together.
 4. Run `make test-workflows`, `pre-commit run --all-files`, `make docs`, and the unfiltered image gate before accepting removal.
