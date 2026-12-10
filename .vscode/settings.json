@@ -35,6 +35,8 @@
         "stashapp",
         "healthz",
         "ensurepip",
+        "fstat",
+        "tomli",
         "metapackage",
         "tzdata",
         "fchmod",

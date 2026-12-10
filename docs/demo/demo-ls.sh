@@ -46,6 +46,10 @@ else
     exit "${listing_status}"
 fi
 
+#
+# The listing patterns use literal file-type characters and size suffixes.
+#
+# cspell:ignore BKMGTPE bcdlps
 if ! awk '
     /^total[[:space:]]+[0-9]+([.][0-9]+)?[BKMGTPE]?$/ {
         print
