@@ -26,7 +26,7 @@ Apply [GitHub/ISO documentation requirements](documentation-style.md): identify 
 
 ### Configure editor tooling 🧰
 
-Install the workspace recommendations in VS Code. Use **Format Document** for HTML, CSS, and JavaScript. ESLint checks scripts, Stylelint checks stylesheets, and HTML-Validate checks markup and accessibility. These extensions and `pre-commit run --all-files` use the checkout’s locked tools. MkDocs checks its two Jinja navigation partials during `make docs`. Format-on-save is disabled; Prettier is for explicit formatting of supported files. Keep specialized YAML, TOML, jq, and aligned JSONC spacing under their existing validators. Ruff handles Python lint/format; Pylance uses strict Pyright settings. Keep checker packages out of runtime images.
+Install the workspace recommendations in VS Code. Use **Format Document** for HTML, CSS, and JavaScript. ESLint checks scripts, Stylelint checks stylesheets, and HTML-Validate checks markup and accessibility. These extensions and `pre-commit run --all-files` use the checkout’s locked tools. Zensical renders the Jinja templates during `make docs`. Format-on-save is disabled; Prettier is for explicit formatting of supported files. Keep specialized YAML, TOML, jq, and aligned JSONC spacing under their existing validators. Ruff handles Python lint/format; Pylance uses strict Pyright settings. Keep checker packages out of runtime images.
 
 For AWK, install the recommended **AWK IDE** extension. If **AWK** (`luggage66.awk`) or **awk-language-client** (`TGV.awk-language-client`) is already enabled, choose **Disable (Workspace)** for it and reload the window. AWK IDE uses the syntax tree to color regular expressions, strings, and comments and reports parser diagnostics while you edit.
 

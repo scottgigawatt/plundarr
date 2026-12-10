@@ -49,6 +49,6 @@ Follow the [documentation style guide](../../documentation-style.md) for GitHub/
 
 ## Preserve the generated reference boundary
 
-The MkDocs configuration renders names that do not begin with `_`. This keeps the published reference focused on reusable interfaces while source links and the architecture guide preserve visibility into implementation details.
+The Zensical configuration renders names that do not begin with `_`. This keeps the published reference focused on reusable interfaces while source links and the architecture guide preserve visibility into implementation details.
 
 Run `make docs` after changing Python signatures or docstrings. Strict mode treats malformed cross-references, invalid navigation, and documentation warnings as build failures.

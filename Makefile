@@ -244,7 +244,7 @@ endif
 #
 # Developer documentation settings.
 #
-MKDOCS                ?= mkdocs
+ZENSICAL              ?= zensical
 PIP_MODULE            ?= pip
 PIP_INSTALL_COMMAND   ?= install
 PIP_NO_VERSION_CHECK  ?= --disable-pip-version-check
@@ -252,25 +252,26 @@ PIP_REQUIRE_HASHES    ?= --require-hashes
 PIP_REQUIREMENT_FILE  ?= --requirement
 DOCS_SITE_PATH        ?= site
 DOCS_SERVE_ADDRESS    ?= 127.0.0.1:8000
-DOCS_VENV             ?= .venv-docs
+DOCS_VENV             ?= .venv-zensical
 DOCS_PYTHON_VERSION   ?= 3.15.3
 DOCS_PYTHON_BIN       ?= python$(basename $(DOCS_PYTHON_VERSION))
 DOCS_PYTHON_TARGET    ?= $(DOCS_VENV)/bin/python
 DOCS_PYTHON_STAMP     ?= $(DOCS_VENV)/.python-$(DOCS_PYTHON_VERSION)
 DOCS_INSTALL_STAMP    ?= $(DOCS_VENV)/.requirements-installed
 DOCS_PYTHON           ?= $(DOCS_PYTHON_TARGET)
-DOCS_MKDOCS           ?= $(DOCS_VENV)/bin/$(MKDOCS)
+DOCS_ZENSICAL         ?= $(DOCS_VENV)/bin/$(ZENSICAL)
 DOCS_REQUIREMENTS     ?= requirements-docs.txt
 DOCS_PIP              ?= $(DOCS_PYTHON) -m $(PIP_MODULE)
 DOCS_PIP_OPTIONS      ?= $(PIP_NO_VERSION_CHECK) $(PIP_REQUIRE_HASHES) $(PIP_REQUIREMENT_FILE) "$(DOCS_REQUIREMENTS)"
 DOCS_PIP_INSTALL      ?= $(DOCS_PIP) $(PIP_INSTALL_COMMAND) $(DOCS_PIP_OPTIONS)
 DOCS_PYTHON_SETUP_CMD ?= scripts/docs/prepare-python.sh
+DOCS_BUILD_CMD        ?= scripts/docs/build.py
 
 #
 # Disposable developer artifacts. Keep every cleanup target and expression in
 # one reviewable block so deployment state can never slip into this list.
 #
-CLEAN_ARTIFACT_PATHS      := $(DOCS_VENV) $(DOCS_SITE_PATH) .ruff_cache .pytest_cache test/logs
+CLEAN_ARTIFACT_PATHS      := $(DOCS_VENV) $(DOCS_SITE_PATH) .cache .ruff_cache .pytest_cache test/logs
 CLEAN_ARTIFACT_FIND_ROOT  := .
 CLEAN_ARTIFACT_FIND_PRUNE := -path './.git' -o -path './dist'
 CLEAN_ARTIFACT_FIND_MATCH := -type d -name '__pycache__' -o -type f \( -name '*.pyc' -o -name '*.pyo' -o -name '.DS_Store' \)
@@ -1285,21 +1286,21 @@ $(DOCS_INSTALL): $(DOCS_INSTALL_STAMP)
 # $(DOCS): Builds the strict Plundarr developer documentation site.
 #
 # Dependencies:
-#   $(DOCS_INSTALL) - Prepare the isolated MkDocs toolchain.
+#   $(DOCS_INSTALL) - Prepare the isolated Zensical toolchain.
 #
 $(DOCS): $(DOCS_INSTALL)
 	$(call announce,📚 Building the strict developer documentation site...)
-	$(DOCS_MKDOCS) build --strict --site-dir "$(DOCS_SITE_PATH)"
+	$(DOCS_PYTHON) "$(DOCS_BUILD_CMD)" "$(DOCS_ZENSICAL)" "$(DOCS_SITE_PATH)"
 
 #
 # $(DOCS_SERVE): Starts the local developer documentation preview server.
 #
 # Dependencies:
-#   $(DOCS_INSTALL) - Prepare the isolated MkDocs toolchain.
+#   $(DOCS_INSTALL) - Prepare the isolated Zensical toolchain.
 #
 $(DOCS_SERVE): $(DOCS_INSTALL)
 	$(call announce,📚 Serving developer documentation at http://$(DOCS_SERVE_ADDRESS)...)
-	$(DOCS_MKDOCS) serve --dev-addr "$(DOCS_SERVE_ADDRESS)"
+	"$(DOCS_ZENSICAL)" serve --dev-addr "$(DOCS_SERVE_ADDRESS)"
 
 #
 # $(DELETE_CONFIG): Deletes the complete generated config directory. This target

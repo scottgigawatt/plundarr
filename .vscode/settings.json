@@ -214,6 +214,7 @@
         "linebreak",
         "linenums",
         "linkify",
+        "llmstxt",
         "localtime",
         "LOGLEVEL",
         "lscr",
@@ -384,6 +385,7 @@
         "wranglin",
         "yarrr",
         "yerself",
+        "zensical",
         "zipx"
     ],
 
@@ -541,11 +543,8 @@
     "shellcheck.enable": true,
 
     //
-    // Teach the YAML extension about MkDocs' Python tag and repository schemas.
+    // Configure schema selection for repository YAML.
     //
-    "yaml.customTags": [
-        "tag:yaml.org,2002:python/name:pymdownx.superfences.fence_code_format"
-    ],
     "yaml.disableSchemaDetection": [
         "docker/services/homepage/config/services*.yaml",
         "dist/*/config/homepage/services.yaml",

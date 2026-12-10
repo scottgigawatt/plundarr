@@ -1,0 +1,248 @@
+#
+# Copyright 2025-2026 Scott Gigawatt
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# zensical.toml: Plundarr developer site, Maraudarr guides, and generated Python API reference.
+#
+
+#
+# Set the public identity and preserve existing routes and source links.
+#
+[project]
+site_name = "Plundarr Documentation"
+site_description = "Set up and operate Plundarr, customize services, and develop the Maraudarr generator."
+site_url = "https://scottgigawatt.github.io/plundarr/"
+copyright = "Copyright &copy; 2025-2026 Scott Gigawatt"
+repo_name = "scottgigawatt/plundarr"
+repo_url = "https://github.com/scottgigawatt/plundarr"
+edit_uri = "edit/main/docs/"
+extra_css = ["assets/stylesheets/extra.css"]
+site_dir = "site"
+
+# Keep guide and API routes in their established order.
+nav = [
+  { "Start here" = "index.md" },
+  { "Run Plundarr" = [
+    { "Set up the stack" = "setup.md" },
+    { "Customize services" = "customize.md" },
+    { "Maintain the stack" = "maintain.md" },
+  ] },
+  { "Develop Maraudarr" = [
+    { "Developer overview" = "development/maraudarr/index.md" },
+    { "Architecture" = "development/maraudarr/architecture.md" },
+    { "Add a service" = "development/maraudarr/adding-a-service.md" },
+    { "Python documentation" = "development/maraudarr/documentation.md" },
+    { "Testing" = "development/maraudarr/testing.md" },
+  ] },
+  { "Python reference" = [
+    { "Reference map" = "development/maraudarr/reference/index.md" },
+    { "Catalog" = "development/maraudarr/reference/catalog.md" },
+    { "Command line" = "development/maraudarr/reference/cli.md" },
+    { "Models" = "development/maraudarr/reference/models.md" },
+    { "Rendering" = "development/maraudarr/reference/render.md" },
+    { "Text helpers" = "development/maraudarr/reference/text.md" },
+    { "Terminal UI" = "development/maraudarr/reference/ui.md" },
+  ] },
+  { "Guides and support" = [
+    { "Service guides" = "project-guides/index.md" },
+    { "VPN regions and recovery" = "project-guides/vpn.md" },
+    { "Portainer" = "project-guides/portainer.md" },
+    { "Media monitoring" = "project-guides/monitoring.md" },
+    { "Themerr theme songs" = "project-guides/themerr.md" },
+    { "Velvarr requests" = "project-guides/velvarr.md" },
+    { "Cruisarr requests" = "project-guides/cruisarr.md" },
+    { "Jellyfin customization" = "project-guides/jellyfin.md" },
+    { "Stash cataloging" = "project-guides/stash.md" },
+    { "Testing" = "project-guides/testing.md" },
+    { "Host scripts" = "project-guides/scripts.md" },
+    { "Documentation style" = "documentation-style.md" },
+    { "Contributing" = "CONTRIBUTING.md" },
+    { "Security" = "SECURITY.md" },
+    { "Container scan evidence" = "container-scan-review.md" },
+    { "Support" = "SUPPORT.md" },
+    { "Code of Conduct" = "CODE_OF_CONDUCT.md" },
+    { "Docker Hub description" = "docker-hub-description.md" },
+  ] },
+]
+
+#
+# Use Zensical Modern with local system fonts and project-owned overrides.
+#
+[project.theme]
+variant = "modern"
+custom_dir = "overrides"
+language = "en"
+font = false
+features = [
+  "content.action.copy",
+  "content.action.edit",
+  "content.action.view",
+  "content.code.annotate",
+  "content.code.copy",
+  "content.code.select",
+  "content.footnote.tooltips",
+  "content.tabs.link",
+  "content.tooltips",
+  "navigation.footer",
+  "navigation.indexes",
+  "navigation.instant",
+  "navigation.instant.prefetch",
+  "navigation.instant.progress",
+  "navigation.path",
+  "navigation.sections",
+  "navigation.tabs",
+  "navigation.tabs.sticky",
+  "navigation.top",
+  "search.highlight",
+  "search.share",
+  "toc.follow",
+  "navigation.tracking",
+]
+
+#
+# Use bundled icons for the header and page actions.
+#
+[project.theme.icon]
+logo = "material/ship-wheel"
+repo = "fontawesome/brands/github"
+edit = "material/pencil"
+view = "material/eye"
+
+#
+# Use the default palette with a manual toggle.
+#
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+primary = "custom"
+accent = "custom"
+toggle.icon = "material/weather-night"
+toggle.name = "Dim the lanterns"
+
+#
+# Use the slate palette with a manual toggle.
+#
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+primary = "custom"
+accent = "custom"
+toggle.icon = "material/white-balance-sunny"
+toggle.name = "Raise the sun"
+
+#
+# Link the maintainer profile and the public support community in the footer.
+#
+[[project.extra.social]]
+icon = "fontawesome/brands/github"
+link = "https://github.com/scottgigawatt"
+name = "Scott Gigawatt on GitHub"
+
+[[project.extra.social]]
+icon = "fontawesome/brands/discord"
+link = "https://discord.gg/BpEGzWwGYf"
+name = "Hades Discord community"
+
+[[project.extra.social]]
+icon = "fontawesome/brands/docker"
+link = "https://hub.docker.com/r/scottgigawatt/maraudarr"
+name = "Maraudarr on Docker Hub"
+
+[[project.extra.social]]
+icon = "fontawesome/solid/tag"
+link = "https://github.com/scottgigawatt/plundarr/releases"
+name = "Plundarr releases on GitHub"
+
+#
+# Keep tab and sidebar icons independent of child pages.
+#
+[project.extra.nav_icons]
+"Start here" = "material/ship-wheel"
+"Run Plundarr" = "material/rocket-launch"
+"Develop Maraudarr" = "material/hammer-wrench"
+"Python reference" = "material/language-python"
+"Guides and support" = "material/lifebuoy"
+
+#
+# Credit page authors from local Git history without email links.
+#
+[project.plugins.git-authors]
+show_email_address = false
+add_co_authors = true
+
+#
+# Display revision and creation dates from local Git history.
+#
+[project.plugins.git-revision-date-localized]
+type = "date"
+enable_creation_date = true
+
+#
+# Export every public documentation page so copied guides keep working links.
+#
+[project.plugins.llmstxt.sections]
+Guides = ["index.md", "setup.md", "customize.md", "maintain.md", "project-guides/*.md"]
+Development = ["development/**/*.md"]
+"Project information" = [
+  "SECURITY.md",
+  "container-scan-review.md",
+  "SUPPORT.md",
+  "CODE_OF_CONDUCT.md",
+  "docker-hub-description.md",
+  "CONTRIBUTING.md",
+  "documentation-style.md",
+]
+
+#
+# Resolve Python API reference directives from source.
+#
+[project.plugins.mkdocstrings.handlers.python]
+paths = ["docker/src"]
+
+#
+# Preserve API members, signatures, and cross-references.
+#
+[project.plugins.mkdocstrings.handlers.python.options]
+docstring_style = "google"
+filters = ["!^_"]
+heading_level = 2
+inherited_members = false
+members_order = "source"
+merge_init_into_class = true
+separate_signature = true
+show_bases = true
+show_if_no_docstring = false
+show_root_full_path = false
+show_root_heading = true
+show_signature_annotations = true
+show_source = true
+show_symbol_type_heading = true
+show_symbol_type_toc = true
+signature_crossrefs = true
+
+#
+# Preserve GitHub alerts, linked headings, and formatted code examples.
+#
+[project.markdown_extensions]
+"abbr" = {}
+"admonition" = {}
+"attr_list" = {}
+"def_list" = {}
+"footnotes" = {}
+"md_in_html" = {}
+"tables" = {}
+"toc" = { "permalink" = true, "title" = "On this chart" }
+"pymdownx.details" = {}
+"pymdownx.highlight" = { "anchor_linenums" = true, "line_spans" = "__span", "pygments_lang_class" = true }
+"pymdownx.inlinehilite" = {}
+"pymdownx.quotes" = { "callouts" = true }
+"pymdownx.snippets" = { "base_path" = ["."], "check_paths" = true }
+"pymdownx.superfences" = { "custom_fences" = [{ "name" = "mermaid", "class" = "mermaid", "format" = "pymdownx.superfences.fence_code_format" }] }
+"pymdownx.tabbed" = { "alternate_style" = true }
+
+#
+# Preview selected linked headings without leaving the current guide.
+#
+[[project.markdown_extensions."zensical.extensions.preview".configurations]]
+targets.include = ["setup.md", "customize.md", "maintain.md"]

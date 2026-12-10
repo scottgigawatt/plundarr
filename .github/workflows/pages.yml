@@ -26,10 +26,12 @@ on:
       - "docker/src/maraudarr/**"
       - "docs/**"
       - "Makefile"
-      - "mkdocs.yml"
+      - "overrides/**"
       - "requirements-docs.txt"
       - "scripts/README.md"
+      - "scripts/docs/**"
       - "test/README.md"
+      - "zensical.toml"
 
 permissions:
   contents: read

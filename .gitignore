@@ -39,14 +39,17 @@ __pycache__/
 .ruff_cache/
 
 #
-# Isolated, reproducible MkDocs toolchain created by make docs.
+# Isolated documentation toolchains created by make docs.
 #
 .venv-docs/
+.venv-zensical/
 
 #
-# Generated MkDocs developer site.
+# Generated developer site, Zensical caches, and temporary build settings.
 #
 site/
+/.cache/
+/.zensical-*.toml
 
 #
 # npm installs the locked web development tools locally.

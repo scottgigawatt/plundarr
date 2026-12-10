@@ -28,14 +28,14 @@
 **/*.toml
 
 #
-# Material navigation templates contain Jinja expressions inside HTML attributes.
-# MkDocs checks these templates when it renders the documentation.
+# Zensical validates these Jinja templates when it renders the documentation.
 #
+overrides/main.html
 overrides/partials/nav-item.html
 overrides/partials/tabs.html
 
 #
-# Generated deployments contain operator-managed state, and MkDocs publishes its build into site.
+# Generated deployments contain operator-managed state, and documentation builds go into site.
 #
 /dist/
 /site/
