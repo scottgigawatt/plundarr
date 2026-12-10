@@ -255,7 +255,7 @@ fi
 # Keep clean repository-only and protect every generated deployment.
 #
 NO_COLOR=1 make --dry-run clean-artifacts >"${test_output}/clean.out"
-grep -F 'rm -rf .venv-docs site .ruff_cache .pytest_cache test/logs' \
+grep -F 'rm -rf .venv-zensical site .cache .ruff_cache .pytest_cache test/logs' \
     "${test_output}/clean.out" >/dev/null
 grep -F -- "-path './dist'" "${test_output}/clean.out" >/dev/null
 if grep -E '(^|[[:space:]])docker([[:space:]]|$)|rm -rf .*dist|rm -rf .*\.env|delete-config' \

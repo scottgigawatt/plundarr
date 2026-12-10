@@ -10,7 +10,7 @@ target-version = "py314"
 line-length = 100
 src = ["docker/src"]
 force-exclude = true
-extend-exclude = ["dist", ".venv-docs"]
+extend-exclude = ["dist", ".venv-docs", ".venv-zensical"]
 
 # Check correctness, imports, common bugs, and modern standard-library usage.
 [lint]

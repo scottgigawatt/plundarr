@@ -3,7 +3,7 @@
  *
  * SPDX-License-Identifier: Apache-2.0
  *
- * extra.css: Developer chart-room palette and Material component refinements.
+ * extra.css: Developer chart-room palette and Zensical component refinements.
  */
 
 /* Shared brand tokens and privacy-friendly system font stacks. */
@@ -21,12 +21,15 @@
 /* Warm, paper-like surfaces with deep-ocean navigation. */
 [data-md-color-scheme="default"] {
   --plundarr-nav-heading-background: #d7eeea;
-  --md-primary-fg-color: #082f49;
+  --plundarr-chrome: rgb(251 250 246 / 95%);
+  --md-primary-fg-color: #0e6571;
   --md-primary-fg-color--light: #155e75;
   --md-primary-fg-color--dark: #041f2e;
   --md-accent-fg-color: #0f766e;
   --md-accent-fg-color--transparent: rgb(15 118 110 / 12%);
   --md-default-bg-color: #fbfaf6;
+  --md-footer-bg-color: #e9f2ee;
+  --md-footer-bg-color--dark: #ddeae5;
   --md-default-fg-color: #17333d;
   --md-typeset-a-color: #0b7285;
   --md-code-bg-color: #edf3f2;
@@ -41,9 +44,10 @@
   --plundarr-nav-heading-background: #103b43;
   color-scheme: dark;
   --md-hue: 194;
-  --md-primary-fg-color: #061820;
-  --md-primary-fg-color--light: #123d4b;
-  --md-primary-fg-color--dark: #020b0f;
+  --plundarr-chrome: rgb(5 18 26 / 95%);
+  --md-primary-fg-color: #6ee7df;
+  --md-primary-fg-color--light: #a3f5ed;
+  --md-primary-fg-color--dark: #45c8c6;
   --md-accent-fg-color: #5eead4;
   --md-accent-fg-color--transparent: rgb(94 234 212 / 12%);
   --md-default-bg-color: #071920;
@@ -51,7 +55,8 @@
   --md-typeset-a-color: #6ee7df;
   --md-code-bg-color: #031117;
   --md-code-fg-color: #d8e9e7;
-  --md-footer-bg-color: #031117;
+  --md-footer-bg-color: #06161d;
+  --md-footer-bg-color--dark: #031117;
   --plundarr-border: rgb(45 212 191 / 20%);
   --plundarr-shadow: rgb(0 0 0 / 28%);
   --plundarr-surface: rgb(9 35 44 / 76%);
@@ -84,19 +89,14 @@ body::before {
 }
 
 /* Give the global chrome a crisp chart-room identity. */
-.md-header,
-.md-tabs {
-  background-image: linear-gradient(115deg, #04131c 0%, #0a3342 62%, #0d5966 100%);
-}
-
 .md-header {
-  border-bottom: 1px solid rgb(214 168 75 / 34%);
-  box-shadow: 0 0.35rem 1.4rem rgb(2 11 15 / 20%);
+  background-color: var(--plundarr-chrome);
+  border-bottom: 1px solid var(--plundarr-border);
+  box-shadow: 0 0.35rem 1.4rem var(--plundarr-shadow);
 }
 
 .md-header__button.md-logo {
-  color: var(--plundarr-brass);
-  filter: drop-shadow(0 0.15rem 0.25rem rgb(0 0 0 / 28%));
+  color: var(--md-primary-fg-color);
 }
 
 .md-header__topic {
@@ -105,7 +105,8 @@ body::before {
 }
 
 .md-tabs {
-  border-bottom: 1px solid rgb(45 212 191 / 12%);
+  background-color: var(--plundarr-chrome);
+  border-bottom: 1px solid var(--plundarr-border);
 }
 
 .md-tabs__link {
@@ -113,12 +114,12 @@ body::before {
 }
 
 .md-tabs__link:is(:focus, :hover),
-.md-tabs__link--active {
-  color: #fff;
+.md-tabs__item--active .md-tabs__link {
+  color: var(--md-primary-fg-color);
   opacity: 1;
 }
 
-.md-tabs__link--active {
+.md-tabs__item--active .md-tabs__link {
   box-shadow: inset 0 -0.15rem var(--plundarr-brass);
 }
 
@@ -194,7 +195,7 @@ body::before {
   box-shadow: 0 0.45rem 1.35rem var(--plundarr-shadow);
 }
 
-/* Map GitHub-only alert types onto Material colors and bundled icons. */
+/* Map GitHub-only alert types onto theme colors and bundled icons. */
 .md-typeset .admonition.important,
 .md-typeset details.important {
   border-color: rgb(130 80 223);
@@ -296,13 +297,17 @@ body::before {
 }
 
 .md-search__form {
-  border: 1px solid rgb(255 255 255 / 10%);
+  border: 1px solid var(--plundarr-border);
   border-radius: 0.5rem;
 }
 
 .md-footer {
-  background-image: linear-gradient(115deg, #031117, #082b37);
-  border-top: 1px solid rgb(214 168 75 / 20%);
+  border-top: 1px solid var(--plundarr-border);
+}
+
+.plundarr-page-history {
+  font-size: 0.75rem;
+  margin-top: 1.5rem;
 }
 
 :focus-visible {
@@ -319,7 +324,7 @@ body::before {
     font-size: 2rem;
   }
 
-  .md-content__button {
+  a.md-content__button {
     display: none;
   }
 }

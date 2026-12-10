@@ -36,7 +36,7 @@ Commands belong in labelled `sh` fences without prompts or explanatory comments.
 
 ## Use Markdown features deliberately
 
-Shared pages use GitHub-flavored Markdown. Material-only tabs and attributes belong only in site-specific pages supported by `mkdocs.yml`. Use native GitHub alerts; `pymdownx.quotes` renders them on the site:
+Shared pages use GitHub-flavored Markdown. Use site-specific tabs and attributes on pages rendered by `zensical.toml`. Use native GitHub alerts; `pymdownx.quotes` renders them on the site:
 
 - `NOTE`: context a reader must notice.
 - `TIP`: a particularly useful shortcut.
@@ -51,7 +51,7 @@ Most pages need no more than one or two alerts. Keep routine commands outside th
 1. Check commands, paths, defaults, and backup boundaries against the code and image used in the documented workflow.
 2. Start from the relevant entry page and follow a representative task without assuming undocumented knowledge. Check the expected result and recovery path.
 3. Run `pre-commit run --all-files`, spelling checks using the repository vocabulary, `make docs`, and `git diff --check`.
-4. Inspect changed GitHub and Material pages, links/anchors, images, alerts, tables, diagrams, and narrow-screen layouts.
+4. Inspect changed GitHub and Zensical pages, links/anchors, images, alerts, tables, diagrams, and narrow-screen layouts.
 5. Report actual checks, remaining usability assumptions, and removed/merged content. Automated checks do not prove reader usability or certified ISO conformity.
 
 ## Source guidance

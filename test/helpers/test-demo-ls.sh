@@ -42,6 +42,7 @@ PLUNDARR_DEMO_LISTING_VERIFIED="${test_directory}/verified"
 export DEMO_LS_FIXTURE PLUNDARR_DEMO_REAL_LS PLUNDARR_DEMO_LISTING_VERIFIED
 
 # Verify owner/group replacement while preserving the real metadata columns.
+# cspell:ignore drwxr
 cat >"${DEMO_LS_FIXTURE}" <<'LISTING'
 total 76K
 drwxr-xr-x  3 operator operator-group  192B Nov 14 10:42 .
@@ -61,7 +62,7 @@ fi
 rm -f "${PLUNDARR_DEMO_LISTING_VERIFIED}"
 printf '%s\n' '-rw-r--r-- 1 operator operator-group 2K Nov 14 10:42 unexpected-file' >>"${DEMO_LS_FIXTURE}"
 if sh "${script_directory}/../../docs/demo/demo-ls.sh" -lah >"${test_directory}/rejected" 2>"${test_directory}/error"; then
-    echo "Demo listing accepted an unreviewed row." >&2
+    echo "Demo listing accepted an unexpected row." >&2
     exit 1
 fi
 test ! -s "${test_directory}/rejected"
@@ -81,7 +82,7 @@ if grep -F 'operator-private-diagnostic' "${test_directory}/error" >/dev/null; t
 fi
 test ! -e "${PLUNDARR_DEMO_LISTING_VERIFIED}"
 
-# Do not broaden this recording wrapper to unreviewed listing options.
+# Do not broaden this recording wrapper to unsupported listing options.
 if sh "${script_directory}/../../docs/demo/demo-ls.sh" -la >"${test_directory}/unsupported" 2>"${test_directory}/error"; then
     echo "Demo listing accepted unsupported arguments." >&2
     exit 1

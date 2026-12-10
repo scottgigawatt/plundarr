@@ -48,8 +48,8 @@ repos:
       - id: check-shebang-scripts-are-executable
       - id: check-toml
       - id: check-yaml
-        # MkDocs and Recyclarr validate their own trusted application tags.
-        exclude: ^(?:mkdocs\.yml|docker/services/(?:homepage/config/.*|recyclarr/config/recyclarr\.yml|[^/]+/compose\.yml))$
+        # The service applications validate their own trusted YAML tags.
+        exclude: ^docker/services/(?:homepage/config/.*|recyclarr/config/recyclarr\.yml|[^/]+/compose\.yml)$
       - id: end-of-file-fixer
       - id: trailing-whitespace
         args: ["--markdown-linebreak-ext=md"]
@@ -134,8 +134,8 @@ repos:
         entry: node_modules/.bin/html-validate
         language: system
         files: '\.html?$'
-        # MkDocs validates these Jinja templates after rendering the site.
-        exclude: '^overrides/partials/(nav-item|tabs)\.html$'
+        # Zensical validates these Jinja templates when it renders the site.
+        exclude: '^overrides/(main|partials/(nav-item|tabs))\.html$'
 
       - id: web-css
         name: lint CSS
