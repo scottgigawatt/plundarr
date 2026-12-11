@@ -10,7 +10,7 @@
 # Set the public identity and preserve existing routes and source links.
 #
 [project]
-site_name = "Plundarr Documentation"
+site_name = "Plundarr"
 site_description = "Set up and operate Plundarr, customize services, and develop the Maraudarr generator."
 site_url = "https://scottgigawatt.github.io/plundarr/"
 copyright = "Copyright &copy; 2025-2026 Scott Gigawatt"
