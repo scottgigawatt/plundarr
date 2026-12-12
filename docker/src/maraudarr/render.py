@@ -36,6 +36,9 @@ from maraudarr.text import (
     strip_yaml_key,
 )
 
+SWATCHARR_ROOT = "${SWATCHARR_CONFIG_PATH}/"
+SWATCHARR_CLIENT_ALIASES = {"sonarr-anime": "sonarr", "whisparr-alt": "whisparr"}
+
 
 class RenderError(RuntimeError):
     """Raised when generation or Compose validation fails."""
@@ -274,17 +277,100 @@ def _swatcharr_bundle(catalog: Catalog) -> tuple[str, list[Path]]:
     return f"bundles/{digest.hexdigest()[:16]}", files
 
 
-def _swatcharr_chart(block: str, bundle: str, plan: StackPlan) -> str:
-    """Point each app at this generator's bundle and align the resulting Compose comments."""
-    mount_source = "${SWATCHARR_CONFIG_PATH}/"
+def _swatcharr_image_setting(environment: str, key: str) -> str:
+    """Recognize literal image settings and rendered defaults without evaluating expressions."""
+    match = re.search(rf"^{key}=(.*)$", environment, re.MULTILINE)
+    if not match:
+        return ""
+
+    try:
+        tokens = shlex.split(match[1], comments=True)
+    except ValueError:
+        return ""
+
+    if len(tokens) != 1:
+        return ""
+
+    default = re.fullmatch(rf"\$\{{{key}:-([^}}]+)\}}", tokens[0])
+    return os.environ.get(key) or (default[1] if default else tokens[0])
+
+
+def _swatcharr_publishes_assets(catalog: Catalog, environment: str) -> bool:
+    """Use the installed publisher contract only for verified project images."""
+    image = _swatcharr_image_setting(environment, "SWATCHARR_IMAGE")
+    images = {"ghcr.io/scottgigawatt/swatcharr", "docker.io/scottgigawatt/swatcharr"}
+    if image not in images:
+        return False
+
+    tag = _swatcharr_image_setting(environment, "SWATCHARR_TAG")
+    marker = catalog.config_path(catalog.services["swatcharr"]) / "integrations/.publish-dir-v1"
+    if not marker.is_file():
+        return False
+
+    try:
+        release = marker.read_text(encoding="ascii").strip()
+    except UnicodeDecodeError:
+        return False
+
+    if not re.fullmatch(r"v?(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)", release):
+        return False
+
+    #
+    # The donor follows the stable channel. Only its exact tag is known for a pinned image.
+    #
+    return tag in {"latest", release.removeprefix("v")}
+
+
+def _runtime_swatcharr_chart(block: str, app: str) -> str:
+    """Mount fixed, same-origin paths for Swatcharr and participating clients."""
+    if app == "swatcharr":
+        return block.replace(
+            "      SWATCHARR_ALLOWED_HOST:",
+            "      SWATCHARR_PUBLISH_DIR: /published  # Asset export written at startup\n"
+            "      SWATCHARR_ALLOWED_HOST:",
+            1,
+        ).replace(
+            "    volumes:\n",
+            f"    volumes:\n      - {SWATCHARR_ROOT}published:/published:rw  # Publish versioned browser assets\n",
+            1,
+        )
+
+    client = SWATCHARR_CLIENT_ALIASES.get(app, app)
+    block = block.replace(
+        f"{SWATCHARR_ROOT}state:", f"{SWATCHARR_ROOT}published/selection/{client}:"
+    )
+    block = block.replace(f"{SWATCHARR_ROOT}hooks/", f"{SWATCHARR_ROOT}runtime/hooks/")
+    block = block.replace(
+        f"{SWATCHARR_ROOT}integrations/", f"{SWATCHARR_ROOT}runtime/integrations/"
+    )
+    block = block.replace(f"{SWATCHARR_ROOT}assets/shared:", f"{SWATCHARR_ROOT}runtime/shared:")
+    block = re.sub(
+        rf"{re.escape(SWATCHARR_ROOT)}assets/{client}:([^\n:]+?)/assets:ro[^\n]*",
+        rf"{SWATCHARR_ROOT}published:\1/published:ro  # Serve versioned browser assets",
+        block,
+    )
+    if client == "stash":
+        block = block.replace(
+            f"      - {SWATCHARR_ROOT}runtime/integrations/",
+            f"      - {SWATCHARR_ROOT}runtime/stash:/config/plugins/swatcharr/assets:ro  # Serve the plugin loader\n"
+            f"      - {SWATCHARR_ROOT}runtime/integrations/",
+            1,
+        )
+    return block
+
+
+def _swatcharr_chart(block: str, bundle: str, plan: StackPlan, *, name: str, runtime: bool) -> str:
+    """Point each app at its selected Swatcharr mounting contract."""
 
     #
     # Standard stacks keep only the original app mounts.
     #
-    if not bundle:
+    if "swatcharr" not in plan.service_ids:
         block = "".join(
-            line for line in block.splitlines(keepends=True) if mount_source not in line
+            line for line in block.splitlines(keepends=True) if SWATCHARR_ROOT not in line
         )
+    elif runtime:
+        block = _runtime_swatcharr_chart(block, name)
     else:
         block = re.sub(
             r"(\$\{SWATCHARR_CONFIG_PATH\}/)(?!state(?:/|:))",
@@ -298,6 +384,7 @@ def _swatcharr_chart(block: str, bundle: str, plan: StackPlan) -> str:
         public_root = "/UI/Content/swatcharr/"
         block = block.replace(public_root, f"{public_root}{Path(bundle).name}/")
 
+    if name == "swatcharr":
         #
         # Identify this preset even without Homepage or with a custom Compose project name.
         #
@@ -325,18 +412,25 @@ def _swatcharr_chart(block: str, bundle: str, plan: StackPlan) -> str:
     # Measure the complete mount group again after optional paths are expanded or removed.
     #
     mount = r"      - (?:\$\{|/)[^\n#]+#[^\n]+"
-    setting = r"      SWATCHARR_(?:PRESET|SERVICES|ALLOWED_HOST):[^\n#]+#[^\n]+"
+    setting = r"      SWATCHARR_(?:PRESET|SERVICES|PUBLISH_DIR|ALLOWED_HOST):[^\n#]+#[^\n]+"
     groups = rf"(?<=    volumes:\n){mount}(?:\n{mount})*|^{setting}(?:\n{setting})*"
     return re.sub(groups, align_group, block, flags=re.MULTILINE)
 
 
-def render_compose(catalog: Catalog, plan: StackPlan, *, include_podcasts: bool = False) -> str:
+def render_compose(
+    catalog: Catalog,
+    plan: StackPlan,
+    *,
+    include_podcasts: bool = False,
+    runtime_swatcharr_assets: bool = False,
+) -> str:
     """Render the complete comment-rich Compose file.
 
     Args:
         catalog: Validated source catalog containing templates and charts.
         plan: Resolved service selection in deterministic output order.
         include_podcasts: Whether Audiobookshelf has a configured podcast directory.
+        runtime_swatcharr_assets: Whether to use stable mounts for Swatcharr's runtime export.
 
     Returns:
         A single Compose document with unresolved environment variables and
@@ -350,15 +444,19 @@ def render_compose(catalog: Catalog, plan: StackPlan, *, include_podcasts: bool 
     base_source = catalog.source_path("templates/compose.yml").read_text()
     selected = set(plan.service_ids)
     include_native_plex = plan.preset.id == "plundarr" or "plex" in selected
-    bundle = _swatcharr_bundle(catalog)[0] if "swatcharr" in selected else ""
+    bundle = ""
+    if "swatcharr" in selected and not runtime_swatcharr_assets:
+        bundle = _swatcharr_bundle(catalog)[0]
     service_blocks: list[str] = []
     for service in plan.services:
         source = catalog.source_path(service.compose).read_text()
         for name in service.compose_services:
             block = extract_service(source, name)
 
-            if "${SWATCHARR_CONFIG_PATH}/" in block:
-                block = _swatcharr_chart(block, bundle, plan)
+            if SWATCHARR_ROOT in block:
+                block = _swatcharr_chart(
+                    block, bundle, plan, name=name, runtime=runtime_swatcharr_assets
+                )
 
             if name == "audiobookshelf" and not include_podcasts:
                 block = "\n".join(
@@ -988,6 +1086,43 @@ def _write_swatcharr(catalog: Catalog, destination: Path) -> None:
                 if error.errno not in {errno.EEXIST, errno.ENOTEMPTY} or not bundle.is_dir():
                     raise
 
+    _write_swatcharr_state(source, destination)
+
+
+def _write_runtime_swatcharr(catalog: Catalog, plan: StackPlan, destination: Path) -> None:
+    """Seed trusted bootstrap files and prepare bind roots without changing live assets."""
+    source = catalog.config_path(catalog.services["swatcharr"])
+    bootstrap = catalog.source_path("services/swatcharr/runtime")
+    for entry in bootstrap.rglob("*"):
+        if entry.is_file():
+            target = destination / "runtime" / entry.relative_to(bootstrap)
+            _atomic_write(target, entry.read_text(), entry.stat().st_mode & 0o777)
+
+    #
+    # These donor files already use stable URLs and need no separate loader implementation.
+    #
+    for relative, name in (
+        ("assets/shared/swatcharr.svg", "shared/swatcharr.svg"),
+        ("assets/stash/load-theme.js", "stash/load-theme.js"),
+        ("hooks/91-swatcharr.sh", "hooks/91-swatcharr.sh"),
+    ):
+        entry = source / relative
+        _atomic_write(
+            destination / "runtime" / name, entry.read_text(), entry.stat().st_mode & 0o777
+        )
+    published = destination / "published"
+    published.mkdir(parents=True, exist_ok=True)
+    for service in plan.service_ids:
+        chart = catalog.source_path(catalog.services[service].compose).read_text()
+        if f"{SWATCHARR_ROOT}assets/" in chart:
+            client = SWATCHARR_CLIENT_ALIASES.get(service, service)
+            (published / "selection" / client).mkdir(parents=True, exist_ok=True)
+
+    _write_swatcharr_state(source, destination)
+
+
+def _write_swatcharr_state(source: Path, destination: Path) -> None:
+    """Initialize the canonical selection only if the operator has no saved state."""
     selection = destination / "state/selected.css"
 
     #
@@ -1041,7 +1176,9 @@ def _homepage_swatcharr(stylesheet: Path, seed: Path, enabled: bool) -> None:
         _atomic_write(stylesheet, desired, stylesheet.stat().st_mode & 0o777)
 
 
-def write_config(catalog: Catalog, plan: StackPlan, output_dir: Path) -> Path:
+def write_config(
+    catalog: Catalog, plan: StackPlan, output_dir: Path, *, runtime_swatcharr_assets: bool = False
+) -> Path:
     """Seed selected config directories and refresh generated Homepage cards.
 
     Existing application files are preserved; README seeds may be refreshed.
@@ -1051,6 +1188,7 @@ def write_config(catalog: Catalog, plan: StackPlan, output_dir: Path) -> Path:
         catalog: Validated catalog containing shared and service config seeds.
         plan: Resolved service selection controlling generated directories.
         output_dir: Plundarr project directory that owns ``config/``.
+        runtime_swatcharr_assets: Whether Swatcharr publishes client assets on startup.
 
     Returns:
         Path to the generated or updated config root.
@@ -1065,7 +1203,11 @@ def write_config(catalog: Catalog, plan: StackPlan, output_dir: Path) -> Path:
 
     for service in plan.services:
         if service.id == "swatcharr":
-            _write_swatcharr(catalog, config_path / service.service)
+            destination = config_path / service.service
+            if runtime_swatcharr_assets:
+                _write_runtime_swatcharr(catalog, plan, destination)
+            else:
+                _write_swatcharr(catalog, destination)
             continue
 
         _seed_config_tree(
@@ -1207,6 +1349,9 @@ def write_stack(
     env_path = output_dir / ".env"
     example_env_path = output_dir / "example.env"
     environment = render_environment(catalog, plan, env_path)
+    runtime_swatcharr_assets = "swatcharr" in plan.service_ids and _swatcharr_publishes_assets(
+        catalog, environment
+    )
 
     # A blank bind source is invalid in Compose, so omit the whole mount for books-only stacks.
     podcast_path = re.search(r"^AUDIOBOOKSHELF_PODCASTS_PATH=(.*)$", environment, re.MULTILINE)
@@ -1215,7 +1360,12 @@ def write_stack(
         and podcast_path is not None
         and not re.fullmatch(r"""\s*(?:""|'')?\s*(?:#.*)?""", podcast_path.group(1))
     )
-    compose = render_compose(catalog, plan, include_podcasts=include_podcasts)
+    compose = render_compose(
+        catalog,
+        plan,
+        include_podcasts=include_podcasts,
+        runtime_swatcharr_assets=runtime_swatcharr_assets,
+    )
     example_environment = render_environment(
         catalog,
         plan,
@@ -1242,9 +1392,11 @@ def write_stack(
         _ensure_themerr_key(plan, output_dir, environment)
 
         #
-        # Install the complete bundle before publishing Compose mounts that depend on it.
+        # Prepare the Swatcharr mount roots before publishing the Compose file.
         #
-        config_path = write_config(catalog, plan, output_dir)
+        config_path = write_config(
+            catalog, plan, output_dir, runtime_swatcharr_assets=runtime_swatcharr_assets
+        )
         os.replace(staged_compose, compose_path)
         os.replace(staged_env, env_path)
         os.replace(staged_example_env, example_env_path)

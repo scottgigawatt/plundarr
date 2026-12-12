@@ -6,13 +6,11 @@ To try the gallery before deploying, open [`docker/swatcharr/app/index.html`](ht
 
 ## Enable the picker
 
-Swatcharr runs as a standalone Compose service. The header shows Swatcharr and the stack name, such as **Boudoirr**. The picker follows the stable `latest` tag by default. Set `SWATCHARR_TAG` to an exact release if you want to pin it. To use [Docker Hub](https://hub.docker.com/r/scottgigawatt/swatcharr), set `SWATCHARR_IMAGE=docker.io/scottgigawatt/swatcharr`. The configured container user and group need write access to the `state/` directory under `SWATCHARR_CONFIG_PATH`. Anyone who can reach the picker can change the shared preference. Keep it on a trusted network or place it behind an authenticated reverse proxy.
-
-Maraudarr packages the stable integration files available when its image is built. When a palette needs newer client files, use a newer Maraudarr image or rebuild it from source and regenerate the stack to refresh the client bundle.
+Swatcharr runs as a standalone Compose service. The header shows Swatcharr and the stack name, such as **Boudoirr**. The picker follows the stable `latest` tag by default. Set `SWATCHARR_TAG` to an exact release if you want to pin it. To use [Docker Hub](https://hub.docker.com/r/scottgigawatt/swatcharr), set `SWATCHARR_IMAGE=docker.io/scottgigawatt/swatcharr`. Anyone who can reach the picker can change the shared preference. Keep it on a trusted network or place it behind an authenticated reverse proxy.
 
 1. Select **Swatcharr** alongside your usual services in Maraudarr. For noninteractive generation, add `swatcharr` to your existing `--add` list. Include **Homepage** for a dashboard link.
 2. Open the generated project's `.env`. Check `SWATCHARR_WEBUI_PORT` for the browser port. For the Homepage link, set `HOMEPAGE_LAN_HOST` to the name or IP address you use to reach this NAS. A name such as `media.local` works. For access to the picker through a reverse proxy, set `SWATCHARR_ALLOWED_HOST` to that proxy hostname and forward the original Host header.
-3. Apply the generated project in Synology Container Manager, or run `docker compose up -d` in the project directory. Recreate participating containers when their mounts change.
+3. Apply the generated project in Synology Container Manager, or run `docker compose up -d` in the project directory.
 4. Visit the NAS at the picker port. The default is `http://media.local:18784` for Boudoirr or `http://media.local:8784` for Plundarr. Replace `media.local` with your NAS hostname. If you use Homepage, its **Swatcharr** card opens the same address. Choose a swatch on **Themes** and select **Apply theme**. To change add-ons, open **Add-ons**, select the options you want, and select **Apply changes**. Reload each open app to see the change. Safari uses each app's own local stylesheets.
 
 ## Connect your apps
@@ -29,8 +27,18 @@ The **Add-ons** page shows previews and compatible apps for each option availabl
 
 Choose **App default**, select **Apply theme**, and reload the apps. Their own styles and existing custom CSS take effect. If you remove Swatcharr from the stack, remove any CSS imports you added manually.
 
-By default, the choice lives in `config/swatcharr/state/selected.css`. Back up that directory with the project configuration. Maraudarr installs versioned, read-only assets separately so regeneration can update client integrations while preserving the saved preference. If you set `SWATCHARR_CONFIG_PATH` to an external directory, copy the generated bundle there after each regeneration and keep its writable `state/` directory. Keep the bundle writable only by trusted operators because participating containers run its startup scripts.
+The choice lives in `config/swatcharr/state/selected.css`. Back up the `state/` directory with the project configuration.
+
+## Update theme files
+
+With a publisher-capable Swatcharr image, Maraudarr gives participating apps fixed mounts. Swatcharr writes versioned browser files to `published/` when it starts, and the apps read them through read-only mounts. The configured Swatcharr user and group need write access to both `state/` and `published/`. Keep the generated files under `SWATCHARR_CONFIG_PATH` available to the stack and restrict writes to its startup hooks to trusted operators.
+
+Run the following from the generated deployment directory, then reload the affected web apps when the picker is ready.
+
+```sh
+docker compose --env-file .env up -d --no-deps --pull always swatcharr
+```
 
 ## Licenses
 
-The [Swatcharr repository](https://github.com/scottgigawatt/swatcharr#licenses-and-attribution) maintains the picker, integration scripts, and upstream license notices. Maraudarr includes the Apache license and the theme.park stylesheet notice with the client bundle.
+The [Swatcharr repository](https://github.com/scottgigawatt/swatcharr#licenses-and-attribution) maintains the picker, integration scripts, and upstream license notices. The client assets include the Apache license and the theme.park stylesheet notice.
