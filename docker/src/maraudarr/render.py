@@ -277,6 +277,50 @@ def _swatcharr_bundle(catalog: Catalog) -> tuple[str, list[Path]]:
     return f"bundles/{digest.hexdigest()[:16]}", files
 
 
+def _swatcharr_image_setting(environment: str, key: str) -> str:
+    """Recognize literal image settings and rendered defaults without evaluating expressions."""
+    match = re.search(rf"^{key}=(.*)$", environment, re.MULTILINE)
+    if not match:
+        return ""
+
+    try:
+        tokens = shlex.split(match[1], comments=True)
+    except ValueError:
+        return ""
+
+    if len(tokens) != 1:
+        return ""
+
+    default = re.fullmatch(rf"\$\{{{key}:-([^}}]+)\}}", tokens[0])
+    return os.environ.get(key) or (default[1] if default else tokens[0])
+
+
+def _swatcharr_publishes_assets(catalog: Catalog, environment: str) -> bool:
+    """Use the installed publisher contract only for verified project images."""
+    image = _swatcharr_image_setting(environment, "SWATCHARR_IMAGE")
+    images = {"ghcr.io/scottgigawatt/swatcharr", "docker.io/scottgigawatt/swatcharr"}
+    if image not in images:
+        return False
+
+    tag = _swatcharr_image_setting(environment, "SWATCHARR_TAG")
+    marker = catalog.config_path(catalog.services["swatcharr"]) / "integrations/.publish-dir-v1"
+    if not marker.is_file():
+        return False
+
+    try:
+        release = marker.read_text(encoding="ascii").strip()
+    except UnicodeDecodeError:
+        return False
+
+    if not re.fullmatch(r"v?(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)", release):
+        return False
+
+    #
+    # The donor follows the stable channel. Only its exact tag is known for a pinned image.
+    #
+    return tag in {"latest", release.removeprefix("v")}
+
+
 def _runtime_swatcharr_chart(block: str, app: str) -> str:
     """Mount fixed, same-origin paths for Swatcharr and participating clients."""
     if app == "swatcharr":
@@ -1282,8 +1326,6 @@ def write_stack(
     catalog: Catalog,
     plan: StackPlan,
     output_dir: Path,
-    *,
-    runtime_swatcharr_assets: bool = False,
 ) -> tuple[Path, Path, Path]:
     """Generate, validate, and write a complete Plundarr project.
 
@@ -1295,7 +1337,6 @@ def write_stack(
         catalog: Validated catalog providing templates and service sources.
         plan: Resolved service selection in deterministic generation order.
         output_dir: Directory that receives the generated Plundarr project.
-        runtime_swatcharr_assets: Opt in to Swatcharr's version-independent mounts.
 
     Returns:
         Paths to ``docker-compose.yml``, ``.env``, and the config directory.
@@ -1308,19 +1349,9 @@ def write_stack(
     env_path = output_dir / ".env"
     example_env_path = output_dir / "example.env"
     environment = render_environment(catalog, plan, env_path)
-    runtime_setting = re.search(
-        r"""(?m)^SWATCHARR_RUNTIME_ASSETS=(?:"([01])"|'([01])'|([01]))[ \t]*(?:#.*)?$""",
-        environment,
+    runtime_swatcharr_assets = "swatcharr" in plan.service_ids and _swatcharr_publishes_assets(
+        catalog, environment
     )
-    runtime_swatcharr_assets = "swatcharr" in plan.service_ids and (
-        runtime_swatcharr_assets
-        or (runtime_setting is not None and "1" in runtime_setting.groups())
-    )
-    runtime_assignment = {"SWATCHARR_RUNTIME_ASSETS": 'SWATCHARR_RUNTIME_ASSETS="1"'}
-    if runtime_swatcharr_assets and (
-        runtime_setting is None or "1" not in runtime_setting.groups()
-    ):
-        environment = _preserve_values(environment, runtime_assignment)
 
     # A blank bind source is invalid in Compose, so omit the whole mount for books-only stacks.
     podcast_path = re.search(r"^AUDIOBOOKSHELF_PODCASTS_PATH=(.*)$", environment, re.MULTILINE)
@@ -1341,8 +1372,6 @@ def write_stack(
         None,
         generate_secrets=False,
     )
-    if runtime_swatcharr_assets:
-        example_environment = _preserve_values(example_environment, runtime_assignment)
     if include_podcasts:
         # Keep the example usable with this Compose file without publishing the operator's path.
         example_environment = _preserve_values(
@@ -1363,7 +1392,7 @@ def write_stack(
         _ensure_themerr_key(plan, output_dir, environment)
 
         #
-        # Install the complete bundle before publishing Compose mounts that depend on it.
+        # Prepare the Swatcharr mount roots before publishing the Compose file.
         #
         config_path = write_config(
             catalog, plan, output_dir, runtime_swatcharr_assets=runtime_swatcharr_assets

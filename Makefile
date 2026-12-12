@@ -184,7 +184,6 @@ PRIVATEERR_GENERATED_METADATA  ?= $(CONFIG_PATH)/gluetun/wireguard/privateerr.en
 PRESET                ?= plundarr
 ADD_SERVICES          ?=
 REMOVE_SERVICES       ?=
-SWATCHARR_RUNTIME_ASSETS ?= 0
 DEPLOYMENT_ROOT       ?= dist
 DEPLOYMENT_PATH       ?= $(DEPLOYMENT_ROOT)/$(PRESET)
 RENDERED_COMPOSE_FILE ?= $(DEPLOYMENT_PATH)/docker-compose.yml
@@ -1076,7 +1075,6 @@ $(GENERATE): $(ENSURE_MARAUDARR_IMAGE)
 		--preset "$(PRESET)" \
 		--remove "$(REMOVE_SERVICES)" \
 		--add "$(ADD_SERVICES)" \
-		$(if $(filter 1,$(SWATCHARR_RUNTIME_ASSETS)),--runtime-swatcharr-assets) \
 		--output-root "$(MARAUDARR_OUTPUT_ROOT)"
 
 #

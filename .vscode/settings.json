@@ -35,6 +35,7 @@
         "stashapp",
         "healthz",
         "ensurepip",
+        "pipefail",
         "fstat",
         "tomli",
         "metapackage",

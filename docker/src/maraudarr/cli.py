@@ -77,11 +77,6 @@ def _parser() -> argparse.ArgumentParser:
         default="",
         help="Comma-separated optional services to remove.",
     )
-    build_parser.add_argument(
-        "--runtime-swatcharr-assets",
-        action="store_true",
-        help="Use stable client mounts with a Swatcharr image that publishes assets on startup.",
-    )
     _add_output_arguments(build_parser)
 
     configure_parser = subparsers.add_parser(
@@ -95,14 +90,7 @@ def _parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _write(
-    catalog: Catalog,
-    plan: StackPlan,
-    output: Path,
-    ui: UI,
-    *,
-    runtime_swatcharr_assets: bool = False,
-) -> int:
+def _write(catalog: Catalog, plan: StackPlan, output: Path, ui: UI) -> int:
     """Confirm and generate one plan while reporting progress through the UI."""
     ui.show_plan(plan)
     if not ui.confirm():
@@ -110,9 +98,7 @@ def _write(
 
     ui.progress("🧭 Generating the selected services...")
     ui.progress("📦 Preparing settings and application configuration...")
-    compose_path, env_path, config_path = write_stack(
-        catalog, plan, output, runtime_swatcharr_assets=runtime_swatcharr_assets
-    )
+    compose_path, env_path, config_path = write_stack(catalog, plan, output)
     ui.progress("🔎 Docker Compose inspection passed.")
     ui.success(plan, str(compose_path), str(env_path), str(config_path))
     return 0
@@ -189,13 +175,7 @@ def main(arguments: list[str] | None = None) -> int:
                 remove=_comma_set(arguments_namespace.remove),
             )
             output_path = _output_path(arguments_namespace, plan)
-            return _write(
-                catalog,
-                plan,
-                output_path,
-                ui,
-                runtime_swatcharr_assets=bool(arguments_namespace.runtime_swatcharr_assets),
-            )
+            return _write(catalog, plan, output_path, ui)
 
         plan = _interactive_plan(catalog, ui)
         output_path = _output_path(arguments_namespace, plan)

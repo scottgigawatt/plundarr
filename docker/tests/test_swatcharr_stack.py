@@ -40,6 +40,7 @@ class SwatcharrStackTests(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         bundle = Path(temporary.name)
+        self.publisher_marker = bundle / "integrations/.publish-dir-v1"
         for name in (
             "state/selected.css",
             "assets/shared/dracula.css",
@@ -143,21 +144,23 @@ class SwatcharrStackTests(unittest.TestCase):
         self.assertIn("/runtime/hooks/90-swatcharr.sh:", extract_service(compose, "radarr"))
         self.assertIn("/runtime/stash:/config/plugins/swatcharr/assets:ro", compose)
 
-    def test_runtime_swatcharr_migrates_without_overwriting_saved_preference(self) -> None:
-        """Opt-in persists across generation and keeps both operator state and old assets."""
+    def test_publisher_is_selected_automatically_and_keeps_saved_preference(self) -> None:
+        """A capable stable image selects fixed mounts and preserves the existing palette."""
         plan = self.catalog.resolve("custom", selected={"swatcharr", "radarr"})
         with tempfile.TemporaryDirectory() as temporary:
             output = Path(temporary)
             with patch("maraudarr.render.validate_compose"):
-                compose, env, config = write_stack(self.catalog, plan, output)
+                compose, _, config = write_stack(self.catalog, plan, output)
                 picker = config / "swatcharr"
                 selected = picker / "state/selected.css"
                 selected.write_text("/* existing choice */\n")
                 old_bundle = next((picker / "bundles").iterdir())
 
-                write_stack(self.catalog, plan, output, runtime_swatcharr_assets=True)
+                self.publisher_marker.parent.mkdir()
+                self.publisher_marker.write_text("0.4.99\n")
+                write_stack(self.catalog, plan, output)
                 runtime_compose = compose.read_text()
-                self.assertIn('SWATCHARR_RUNTIME_ASSETS="1"', env.read_text())
+                self.assertIn("SWATCHARR_PUBLISH_DIR: /published", runtime_compose)
                 self.assertNotIn("/bundles/", runtime_compose)
                 self.assertTrue((picker / "published/selection/radarr").is_dir())
                 self.assertTrue((picker / "runtime/hooks/90-swatcharr.sh").stat().st_mode & 0o111)
@@ -166,15 +169,34 @@ class SwatcharrStackTests(unittest.TestCase):
 
                 write_stack(self.catalog, plan, output)
                 self.assertEqual(compose.read_text(), runtime_compose)
-
-                env.write_text(
-                    env.read_text().replace(
-                        'SWATCHARR_RUNTIME_ASSETS="1"', 'SWATCHARR_RUNTIME_ASSETS="0"'
-                    )
-                )
-                write_stack(self.catalog, plan, output)
-                self.assertIn("/bundles/", compose.read_text())
                 self.assertEqual(selected.read_text(), "/* existing choice */\n")
+
+    def test_publisher_requires_a_verified_image_reference(self) -> None:
+        """Only the known stable channel and the donor's exact version use the exporter."""
+        plan = self.catalog.resolve("custom", selected={"swatcharr", "sonarr"})
+        self.publisher_marker.parent.mkdir()
+        cases = (
+            ("ghcr.io/scottgigawatt/swatcharr", "latest", "0.4.99", True),
+            ("docker.io/scottgigawatt/swatcharr", "0.4.99", "0.4.99", True),
+            ("ghcr.io/scottgigawatt/swatcharr", "0.4.98", "0.4.99", False),
+            ("mirror.local/swatcharr", "latest", "0.4.99", False),
+            ("ghcr.io/scottgigawatt/swatcharr", "latest", "edge", False),
+            ("ghcr.io/scottgigawatt/swatcharr", "edge", "0.4.99", False),
+        )
+        for image, tag, marker, publishes in cases:
+            with (
+                self.subTest(image=image, tag=tag, marker=marker),
+                tempfile.TemporaryDirectory() as temporary,
+                patch("maraudarr.render.validate_compose"),
+            ):
+                output = Path(temporary)
+                env = output / ".env"
+                env.write_text(f'SWATCHARR_IMAGE="{image}"\nSWATCHARR_TAG="{tag}"\n')
+                self.publisher_marker.write_text(marker + "\n")
+                compose, _, _ = write_stack(self.catalog, plan, output)
+                self.assertEqual(
+                    "SWATCHARR_PUBLISH_DIR: /published" in compose.read_text(), publishes
+                )
 
     def test_each_advertised_app_gets_read_only_theme_mounts(self) -> None:
         """Every app named by the picker can serve its own base, shared palette, and selection."""
