@@ -1046,7 +1046,7 @@ def _write_swatcharr(catalog: Catalog, destination: Path) -> None:
 
 
 def _write_runtime_swatcharr(catalog: Catalog, plan: StackPlan, destination: Path) -> None:
-    """Seed trusted bootstrap files and precreate bind roots without changing live assets."""
+    """Seed trusted bootstrap files and prepare bind roots without changing live assets."""
     source = catalog.config_path(catalog.services["swatcharr"])
     bootstrap = catalog.source_path("services/swatcharr/runtime")
     for entry in bootstrap.rglob("*"):
