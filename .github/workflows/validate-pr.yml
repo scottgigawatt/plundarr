@@ -6,7 +6,7 @@
 # validate-pr.yml: Validate Plundarr charts and the complete Maraudarr image.
 #
 
-name: "Inspect the Boarding Pass 🧪🏴‍☠️"
+name: "Validate pull requests"
 
 #
 # Run the full validation voyage for every pull request targeting main. The
@@ -46,7 +46,7 @@ jobs:
       # Check out without persistent credentials and prepare emulation plus
       # Buildx before any architecture-sensitive validation begins.
       #
-      - name: "Grab the Treasure Map 🗺️"
+      - name: "Check out source"
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
@@ -54,7 +54,7 @@ jobs:
       #
       # A dispatched recheck must inspect the exact bot commit, never a newer branch tip.
       #
-      - name: "Confirm the Requested Commit 🧭"
+      - name: "Verify the requested commit"
         if: github.event_name == 'workflow_dispatch' && inputs.expected_head_sha != ''
         env:
           EXPECTED_HEAD_SHA: ${{ inputs.expected_head_sha }}
@@ -63,27 +63,27 @@ jobs:
       #
       # Set up QEMU for cross-architecture builds and tests.
       #
-      - name: "Summon Cross-Arch Cannons 🧨"
+      - name: "Set up cross-platform emulation"
         uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1  # v4
 
       #
       # Set up Buildx for cross-architecture builds and tests.
       #
-      - name: "Sharpen the Build Axe 🪓"
+      - name: "Set up Docker Buildx"
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069  # v4.4.1
 
       #
       # Validate Maraudarr's unit, image-fallback, and representative
       # Compose generation tests.
       #
-      - name: "Test Maraudarr's Charts 🧰"
+      - name: "Run Maraudarr tests"
         run: make test
 
       #
       # Build the publishable image shape, then run it with the same
       # read-only, networkless, unprivileged contract promised to users.
       #
-      - name: "Build the Published Maraudarr Shape 📦"
+      - name: "Build the production Maraudarr image"
         run: >-
           make build
           MARAUDARR_IMAGE=maraudarr:pr
@@ -95,7 +95,7 @@ jobs:
       # generator, the hardened runtime, and the selected services to ensure they all work
       # together in a basic configuration.
       #
-      - name: "Smoke-Test Containerized Maraudarr ⚓"
+      - name: "Smoke-test Maraudarr in a container"
         run: >-
           make test-image
           MARAUDARR_IMAGE=maraudarr:pr
@@ -105,13 +105,13 @@ jobs:
       # Prove every supported target architecture builds before enforcing
       # the repository's HIGH and CRITICAL vulnerability threshold.
       #
-      - name: "Test the Three-Deck Hull Plan 🛠️"
+      - name: "Build all supported platforms"
         run: make build-platforms
 
       #
       # Scan for vulnerabilities in the built image.
       #
-      - name: "Scan Maraudarr for Bilge Rot 🔍"
+      - name: "Scan the Maraudarr image"
         env:
           TRIVY_SHOW_SUPPRESSED: "true"
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25  # v0.36.0
@@ -130,7 +130,7 @@ jobs:
       # Generate every preset with the image just built from this PR. Stage only public
       # pairs so secret and syntax checks include newly introduced presets as well.
       #
-      - name: "Refresh the Preset Reference Fleet 🗺️"
+      - name: "Regenerate the preset references"
         run: |
           make examples MARAUDARR_IMAGE=maraudarr:pr
           git add -- examples/presets
@@ -138,36 +138,36 @@ jobs:
       #
       # Install the locked development tools used by the web pre-commit hooks.
       #
-      - name: Set up Node.js for web checks
+      - name: "Set up Node.js for web checks"
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
         with:
           node-version: '26'
           package-manager-cache: false
 
-      - name: Install web validation tools
+      - name: "Install web validation tools"
         run: npm ci --ignore-scripts --no-audit --no-fund
 
       #
       # The AWK lint hook uses GNU awk's compile-only pretty-print mode.
       #
-      - name: Ensure GNU awk is available
+      - name: "Ensure GNU awk is available"
         run: sudo apt-get install --yes gawk
 
       #
       # Finish with all repository formatting, secret, workflow, YAML, and
       # shell checks so generated artifacts cannot hide basic quality drift.
       #
-      - name: "Fire the Pre-Commit Cannons 💥"
+      - name: "Run pre-commit checks"
         uses: pre-commit/action@2c7b3805fd2a0fd8c1884dcaebf91fc102a13ecd  # v3.0.1
 
       #
       # Export only the validated public pairs. Fork contributors can download these
       # files without granting repository write permissions to their generator code.
       #
-      - name: "Pack the Public Preset References 📦"
+      - name: "Upload the generated preset references"
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
-          name: preset-examples
+          name: "preset-examples"
           path: |
             examples/presets/*/docker-compose.yml
             examples/presets/*/example.env
@@ -178,7 +178,7 @@ jobs:
       # Report drift only after every validation succeeds, allowing a separate job
       # to refresh eligible PR branches without treating other failures as approval.
       #
-      - name: "Compare the Reviewed Preset References 🔎"
+      - name: "Compare the committed preset references"
         id: example-diff
         run: |
           if git diff --quiet HEAD -- examples/presets; then
@@ -190,7 +190,7 @@ jobs:
       #
       # Keep the existing required merge check red until the updated commit is tested.
       #
-      - name: "Require Current Preset References ⚓"
+      - name: "Require up-to-date preset references"
         if: steps.example-diff.outputs.changed == 'true'
         run: |
           echo "::error::Preset examples need refreshing. Same-repository PRs are updated automatically; fork contributors can download the preset-examples artifact or run make build examples."
@@ -210,7 +210,7 @@ jobs:
       #
       # Keep full Git history for contributor credits and revision dates.
       #
-      - name: "Grab the Source Charts 📖"
+      - name: "Check out source for documentation"
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
@@ -219,7 +219,7 @@ jobs:
       #
       # Set up Python for documentation validation.
       #
-      - name: "Ready the Python Quill 🪶"
+      - name: "Set up Python"
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7
         with:
           python-version: "3.15.3"
@@ -229,14 +229,14 @@ jobs:
       #
       # Install only exact, hash-verified documentation dependencies.
       #
-      - name: "Load the Documentation Tools 🧰"
+      - name: "Install documentation dependencies"
         run: make docs-install
 
       #
       # Render the documentation to ensure all source charts and references are
       # valid.
       #
-      - name: "Render Every Developer Chart 🔎"
+      - name: "Build the strict documentation"
         run: make docs
 
   #
@@ -244,7 +244,7 @@ jobs:
   # and the updater itself comes from the reviewed base commit rather than PR code.
   #
   update-examples:
-    name: "Update the PR's Preset References 🗺️"
+    name: "Update the pull request preset references"
     needs:
       - validate-pr
       - validate-docs
@@ -267,7 +267,7 @@ jobs:
       #
       # Run only the trusted base helper, with no PR checkout or persisted token.
       #
-      - name: "Read the Reviewed Update Helper 📖"
+      - name: "Check out the preset update helper"
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           ref: ${{ github.event.pull_request.base.sha }}
@@ -276,17 +276,17 @@ jobs:
       #
       # Artifact files are bounded data inputs; the updater never executes them.
       #
-      - name: "Unpack the Validated References 📦"
+      - name: "Download the validated preset references"
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with:
-          name: preset-examples
+          name: "preset-examples"
           path: ${{ runner.temp }}/preset-examples
 
       #
       # Use non-forced Git object updates, then explicitly dispatch both validators
       # because repository-token pushes do not reliably trigger the required checks.
       #
-      - name: "Commit References to the Current PR Branch 🧭"
+      - name: "Commit references to the pull request branch"
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}

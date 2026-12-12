@@ -55,7 +55,7 @@ Plundarr helps you run a media stack with one Docker Compose file, using Docker 
 <p align="center">
   <img src="https://img.shields.io/badge/VPN-PIA%20%26%20WireGuard-116DB4?style=flat&amp;logo=wireguard&amp;logoColor=white&amp;color=8537AF&amp;labelColor=8537AF" alt="VPN: PIA and WireGuard" />
   <a href="https://github.com/scottgigawatt/plundarr/actions/workflows/build-and-push.yml"><img src="https://img.shields.io/github/actions/workflow/status/scottgigawatt/plundarr/build-and-push.yml?branch=main&amp;label=Image%20build&amp;style=flat&amp;logo=githubactions&amp;logoColor=white&amp;color=9730A8&amp;labelColor=9730A8" alt="Maraudarr build status on main" /></a>
-  <a href="https://github.com/scottgigawatt/plundarr/actions/workflows/pages.yml"><img src="https://img.shields.io/github/actions/workflow/status/scottgigawatt/plundarr/pages.yml?label=Docs%20deploy&amp;branch=main&amp;style=flat&amp;logo=githubactions&amp;logoColor=white&amp;color=A82B9C&amp;labelColor=A82B9C" alt="Documentation deployment status on main" /></a>
+  <a href="https://github.com/scottgigawatt/plundarr/actions/workflows/pages.yml"><img src="https://img.shields.io/github/actions/workflow/status/scottgigawatt/plundarr/pages.yml?label=Docs%20deploy&amp;event=release&amp;style=flat&amp;logo=githubactions&amp;logoColor=white&amp;color=A82B9C&amp;labelColor=A82B9C" alt="Stable release documentation deployment status" /></a>
 </p>
 
 <p align="center">

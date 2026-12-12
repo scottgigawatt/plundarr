@@ -6,7 +6,7 @@
 # build-and-push.yml: Validate, publish, attest, mirror, and announce Maraudarr.
 #
 
-name: "Hoist Maraudarr to the Registry 🏴‍☠️"
+name: "Build and publish container images"
 
 #
 # Publish changed builds from main and semantic-version tags. The weekly run
@@ -56,7 +56,7 @@ jobs:
   # Delivery failures never change publication results or stop another destination.
   #
   notify-start:
-    name: "Open the Image Wardrobe 📣 (${{ matrix.image-name }}, ${{ matrix.profile }})"
+    name: "Announce image validation (${{ matrix.image-name }}, ${{ matrix.profile }})"
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
@@ -78,7 +78,7 @@ jobs:
       #
       # Read notification assets without retaining repository credentials.
       #
-      - name: "Unpack the Notification Wardrobe 🧰"
+      - name: "Check out the notification helper"
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
@@ -87,7 +87,7 @@ jobs:
       # Name only the two notification secrets and keep webhook values out of logs.
       # Guard both routes so an unset webhook cannot select the other server.
       #
-      - name: "Notify Discord: image pipeline started 📣"
+      - name: "Notify Discord: image pipeline started"
         continue-on-error: true
         env:
           DISCORD_WEBHOOK_URL: ${{ matrix.profile == 'image-primary' && secrets.DISCORD_WEBHOOK_URL || matrix.profile == 'image-secondary' && secrets.DISCORD_HADES_HOOK_URL || '' }}
@@ -119,7 +119,7 @@ jobs:
   # pass before any registry receives a new manifest.
   #
   test-image:
-    name: "Inspect Maraudarr's Tools 🧪"
+    name: "Validate the Maraudarr image"
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -129,7 +129,7 @@ jobs:
       # Check out without retaining credentials, then exercise the same local
       # test entrypoint contributors use before building the image.
       #
-      - name: "Grab the Treasure Map 🗺️"
+      - name: "Check out source"
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
@@ -138,38 +138,38 @@ jobs:
       # Run the Maraudarr generator against the checked-in presets and service
       # definitions to ensure they all produce valid stacks.
       #
-      - name: "Test the Stack Charts 🔎"
+      - name: "Run project validation"
         run: make test
 
       #
       # Install the locked development tools used by the web pre-commit hooks.
       #
-      - name: Set up Node.js for web checks
+      - name: "Set up Node.js for web checks"
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
         with:
           node-version: '26'
           package-manager-cache: false
 
-      - name: Install web validation tools
+      - name: "Install web validation tools"
         run: npm ci --ignore-scripts --no-audit --no-fund
 
       #
       # The AWK lint hook uses GNU awk's compile-only pretty-print mode.
       #
-      - name: Ensure GNU awk is available
+      - name: "Ensure GNU awk is available"
         run: sudo apt-get install --yes gawk
 
       #
       # Enforce the same Python lint, formatting, and repository checks after merges and before releases.
       #
-      - name: "Scrub the Python Deck 🧽"
+      - name: "Run Python quality checks"
         uses: pre-commit/action@2c7b3805fd2a0fd8c1884dcaebf91fc102a13ecd  # v3.0.1
 
       #
       # Build one local architecture for runtime and vulnerability inspection.
       # The later publishing job owns the multi-architecture registry build.
       #
-      - name: "Build the Local Maraudarr Image ⚒️"
+      - name: "Build the local Maraudarr image"
         run: >-
           make build
           MARAUDARR_IMAGE=ghcr.io/${{ github.repository_owner }}/maraudarr:scan
@@ -179,7 +179,7 @@ jobs:
       # Run the hardened smoke voyage with a Plundarr preset and a few selectable
       # services. This exercises the generator and the hardened image together.
       #
-      - name: "Run the Hardened Smoke Voyage ⚓"
+      - name: "Smoke-test the hardened runtime"
         run: >-
           make test-image
           MARAUDARR_IMAGE=ghcr.io/${{ github.repository_owner }}/maraudarr:scan
@@ -190,7 +190,7 @@ jobs:
       #
       # Keep HIGH and CRITICAL fixed vulnerabilities out of the published image.
       #
-      - name: "Scan Maraudarr for Bilge Rot 🔍"
+      - name: "Scan the Maraudarr image"
         env:
           TRIVY_SHOW_SUPPRESSED: "true"
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25  # v0.36.0
@@ -208,7 +208,7 @@ jobs:
       #
       # Reproduce the reviewed examples before publication without modifying main.
       #
-      - name: "Verify the Reviewed Preset References 🗺️"
+      - name: "Verify the committed preset references"
         run: >-
           make test-examples
           MARAUDARR_IMAGE=ghcr.io/${{ github.repository_owner }}/maraudarr:scan
@@ -218,7 +218,7 @@ jobs:
   # OCI metadata, provenance, cross-registry mirroring, and release notices.
   #
   publish-image:
-    name: "Publish the Multi-Arch Fleet 📦"
+    name: "Publish multi-platform images"
     if: github.event_name != 'pull_request'
     needs: test-image
     runs-on: ubuntu-latest
@@ -251,7 +251,7 @@ jobs:
       # Check out complete history without persistent credentials so release
       # tags can be verified before any registry action begins.
       #
-      - name: "Grab the Treasure Map 🗺️"
+      - name: "Check out source"
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           fetch-depth: 0
@@ -261,7 +261,7 @@ jobs:
       # Accept only annotated semantic-version tags whose commits already
       # belong to main before any release image can be published.
       #
-      - name: "Inspect the Release Chart 🧭"
+      - name: "Verify the release tag"
         id: release-check
         if: startsWith(github.ref, 'refs/tags/')
         run: |
@@ -273,19 +273,19 @@ jobs:
       # Register QEMU emulation so Buildx can assemble every supported target
       # architecture on the hosted runner.
       #
-      - name: "Summon Cross-Arch Cannons 🧨"
+      - name: "Set up cross-platform emulation"
         uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1  # v4
 
       #
       # Create the Buildx builder that produces one multi-architecture manifest.
       #
-      - name: "Sharpen the Build Axe 🪓"
+      - name: "Set up Docker Buildx"
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069  # v4.4.1
 
       #
       # Authenticate to GHCR with the job-scoped token before publishing images.
       #
-      - name: "Board the GHCR Galleon 🔐"
+      - name: "Authenticate to GHCR"
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550  # v4.8.0
         with:
           registry: ghcr.io
@@ -295,7 +295,7 @@ jobs:
       #
       # Use the Dockerfile label for both the platform images and the GHCR index.
       #
-      - name: "Read the Maraudarr cargo description 🏷️"
+      - name: "Read the Maraudarr image description"
         id: read-maraudarr
         shell: bash
         run: |
@@ -307,7 +307,7 @@ jobs:
       # ref. Stable releases own latest plus minor and major aliases, while
       # prereleases retain only their exact version.
       #
-      - name: "Chart Stable and Edge Tags 🏷️"
+      - name: "Generate release and edge tags"
         id: metadata
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302  # v6
         with:
@@ -326,7 +326,7 @@ jobs:
       #
       # Record one UTC creation timestamp for the image's OCI metadata.
       #
-      - name: "Stamp the Build Time ⏱️"
+      - name: "Record the build timestamp"
         id: build-data
         run: echo "created=$(date -u +'%Y-%m-%dT%H:%M:%SZ')" >> "${GITHUB_OUTPUT}"
 
@@ -334,7 +334,7 @@ jobs:
       # Build once, push the multi-architecture result to GHCR, attach SBOM and
       # provenance data, and publish a registry-backed build attestation.
       #
-      - name: "Publish the Maraudarr Image 🚢"
+      - name: "Publish the Maraudarr image"
         id: publish
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc  # v7
         with:
@@ -358,7 +358,7 @@ jobs:
           sbom: true
           provenance: true
 
-      - name: "Check the Maraudarr cargo description 🏷️"
+      - name: "Verify the published Maraudarr description"
         env:
           IMAGE_REF: ${{ env.GHCR_IMAGE }}
           IMAGE_DIGEST: ${{ steps.publish.outputs.digest }}
@@ -373,7 +373,7 @@ jobs:
       #
       # Attach GitHub-verified provenance to the exact GHCR digest just pushed.
       #
-      - name: "Stamp the Provenance Scroll 🧾"
+      - name: "Attest build provenance"
         id: attest
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8  # v4
         with:
@@ -385,7 +385,7 @@ jobs:
       # Copy every generated GHCR tag to Docker Hub without rebuilding. Digest
       # comparison then proves both registries expose the same manifest content.
       #
-      - name: "Install the Registry Mirror 🪞"
+      - name: "Install the registry mirroring tool"
         run: |
           sudo apt-get update
           sudo apt-get install --yes skopeo
@@ -393,7 +393,7 @@ jobs:
       #
       # Copy every published GHCR tag to Docker Hub without rebuilding the image.
       #
-      - name: "Mirror Every Tag to Docker Hub 🐳"
+      - name: "Mirror published tags to Docker Hub"
         id: mirror
         env:
           DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
@@ -413,7 +413,7 @@ jobs:
       #
       # Compare mirrored manifest digests before updating public documentation.
       #
-      - name: "Verify the Registry Mirrors 🔎"
+      - name: "Verify the registry mirror digests"
         id: verify-mirror
         env:
           DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
@@ -434,7 +434,7 @@ jobs:
       # Keep the Docker Hub landing page synchronized with the checked-in public
       # image documentation after the registry contents have been verified.
       #
-      - name: "Update the Docker Hub Chart 📘"
+      - name: "Update the Docker Hub overview"
         id: overview
         uses: peter-evans/dockerhub-description@1b9a80c056b620d92cedb9d9b5a223409c68ddfa  # v5.0.0
         with:
@@ -448,7 +448,7 @@ jobs:
       # Export only validated short tags for notifications. Full references remain
       # local to the build and mirror steps; notification metadata cannot gate publication.
       #
-      - name: "Prepare the Notification Tag Labels 🏷️"
+      - name: "Format image tags for notifications"
         id: notification-tags
         if: always()
         continue-on-error: true
@@ -467,7 +467,7 @@ jobs:
   # Delivery failures never change publication results or stop another destination.
   #
   notify-result:
-    name: "Read the Image Receipts 📣 (${{ matrix.image-name }}, ${{ matrix.profile }})"
+    name: "Report image publication (${{ matrix.image-name }}, ${{ matrix.profile }})"
     if: always() && github.event_name != 'pull_request'
     needs: [notify-start, test-image, publish-image]
     runs-on: ubuntu-latest
@@ -490,7 +490,7 @@ jobs:
       #
       # Read notification assets without retaining repository credentials.
       #
-      - name: "Unpack the Notification Wardrobe 🧰"
+      - name: "Check out the notification helper"
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
@@ -499,7 +499,7 @@ jobs:
       # Name only the two notification secrets and keep webhook values out of logs.
       # Guard both routes so an unset webhook cannot select the other server.
       #
-      - name: "Notify Discord: image pipeline result 📣"
+      - name: "Notify Discord: image pipeline result"
         continue-on-error: true
         env:
           DISCORD_WEBHOOK_URL: ${{ matrix.profile == 'image-primary' && secrets.DISCORD_WEBHOOK_URL || matrix.profile == 'image-secondary' && secrets.DISCORD_HADES_HOOK_URL || '' }}
