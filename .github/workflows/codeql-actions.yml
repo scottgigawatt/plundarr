@@ -6,7 +6,7 @@
 # codeql-actions.yml: Analyze Maraudarr Python and GitHub Actions source.
 #
 
-name: "Interrogate the Maraudarr Rigging 🔎"
+name: "Analyze code with CodeQL"
 
 #
 # Inspect every change entering main, every resulting main commit, and any
@@ -49,7 +49,7 @@ jobs:
       # Checkout is read-only; CodeQL alone receives permission to publish its
       # analysis results into GitHub code scanning.
       #
-      - name: "Grab the Treasure Map 🗺️"
+      - name: "Check out source"
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
@@ -57,7 +57,7 @@ jobs:
       #
       # Initialize CodeQL for the current matrix language before analysis begins.
       #
-      - name: "Wake the CodeQL Spyglass 🔭"
+      - name: "Initialize CodeQL"
         uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3  # v4
         with:
           languages: ${{ matrix.language }}
@@ -66,7 +66,7 @@ jobs:
       # Analyze the initialized language and keep findings separated by matrix
       # category so Python and Actions results remain easy to distinguish.
       #
-      - name: "Read Maraudarr's Scrolls 📜"
+      - name: "Publish CodeQL analysis"
         uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3  # v4
         with:
           category: "/language:${{ matrix.language }}"
