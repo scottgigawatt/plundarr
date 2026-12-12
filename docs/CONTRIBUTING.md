@@ -39,4 +39,6 @@ Run `pre-commit run awk-lint --all-files` to catch syntax errors and GNU awk por
 3. For documentation, run `make docs`, spelling and Markdown/pre-commit checks; inspect rendering, changed links/anchors, and representative reader tasks.
 4. Review the complete diff and run `git diff --check`. Report commands actually run, failures/skips, and remaining limits alongside the problem and resulting behavior.
 
+Publishing a stable GitHub release builds Pages from the latest stable tag once the matching image is available.
+
 Use [support](SUPPORT.md) for non-sensitive questions and the [security policy](SECURITY.md) for private vulnerability reporting. Small, coherent pull requests make fewer tentacles for the reviewer. 🐙
