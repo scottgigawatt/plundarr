@@ -88,8 +88,16 @@ class MaraudarrCliTests(unittest.TestCase):
             ",".join(group) for size in range(4) for group in combinations(sorted(companions), size)
         )
 
-        def capture_write(catalog: Catalog, plan: StackPlan, output: Path, ui: UI) -> int:
+        def capture_write(
+            catalog: Catalog,
+            plan: StackPlan,
+            output: Path,
+            ui: UI,
+            *,
+            runtime_swatcharr_assets: bool = False,
+        ) -> int:
             """Record resolved selections without writing private deployment files."""
+            self.assertFalse(runtime_swatcharr_assets)
             plans.append(plan)
             return 0
 
@@ -107,6 +115,19 @@ class MaraudarrCliTests(unittest.TestCase):
             omitted = {name for name in removed.split(",") if name}
             self.assertEqual(companions.intersection(plan.service_ids), companions - omitted)
 
+    def test_build_can_opt_in_to_runtime_swatcharr_assets(self) -> None:
+        """The deterministic CLI passes a runtime asset request through to generation."""
+        with (
+            patch("maraudarr.cli.Catalog", return_value=self.catalog),
+            patch("maraudarr.cli._write", return_value=0) as write,
+        ):
+            self.assertEqual(
+                main(["build", "--add", "swatcharr", "--runtime-swatcharr-assets", "--plain"]),
+                0,
+            )
+
+        self.assertEqual(write.call_args.kwargs, {"runtime_swatcharr_assets": True})
+
     def test_interactive_summary_recreates_the_plan_with_make_options(self) -> None:
         """Replay additions, removals, and automatic dependencies from the printed command."""
         cases = (
@@ -119,8 +140,16 @@ class MaraudarrCliTests(unittest.TestCase):
         )
         plans: list[StackPlan] = []
 
-        def capture_write(catalog: Catalog, plan: StackPlan, output: Path, ui: UI) -> int:
+        def capture_write(
+            catalog: Catalog,
+            plan: StackPlan,
+            output: Path,
+            ui: UI,
+            *,
+            runtime_swatcharr_assets: bool = False,
+        ) -> int:
             """Observe the plan without writing a deployment."""
+            self.assertFalse(runtime_swatcharr_assets)
             plans.append(plan)
             return 0
 

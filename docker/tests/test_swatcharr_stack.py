@@ -40,9 +40,15 @@ class SwatcharrStackTests(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         bundle = Path(temporary.name)
-        for name in ("state/selected.css", "assets/shared/dracula.css"):
+        for name in (
+            "state/selected.css",
+            "assets/shared/dracula.css",
+            "assets/shared/swatcharr.svg",
+            "assets/stash/load-theme.js",
+            "hooks/91-swatcharr.sh",
+        ):
             path = bundle / name
-            path.parent.mkdir(parents=True)
+            path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text("/* default */\n")
 
         config_path = self.catalog.config_path
@@ -101,6 +107,74 @@ class SwatcharrStackTests(unittest.TestCase):
                 # Include automatically selected participants without enabling the picker in other projects.
                 #
                 self.assertIn(f'SWATCHARR_SERVICES: "{",".join(plan.service_ids)}"', picker)
+
+    def test_runtime_swatcharr_mounts_are_fixed_and_read_only_for_clients(self) -> None:
+        """All native apps share the runtime export while the picker alone can write it."""
+        apps = {
+            "bazarr": "bazarr",
+            "homepage": "homepage",
+            "jellyfin": "jellyfin",
+            "lidarr": "lidarr",
+            "nzbget": "nzbget",
+            "prowlarr": "prowlarr",
+            "radarr": "radarr",
+            "sonarr": "sonarr",
+            "sonarr-anime": "sonarr",
+            "stash": "stash",
+            "whisparr": "whisparr",
+            "whisparr-alt": "whisparr",
+        }
+        plan = self.catalog.resolve("custom", selected={"swatcharr", *apps})
+        compose = render_compose(self.catalog, plan, runtime_swatcharr_assets=True)
+        self.assertNotIn("/bundles/", compose)
+        self.assertIn("SWATCHARR_PUBLISH_DIR: /published", compose)
+        picker = extract_service(compose, "swatcharr")
+        self.assertIn("/published:/published:rw", picker)
+        self.assertIn("/state:/state:rw", picker)
+        self.assertNotIn("/runtime/", picker)
+
+        for app, client in apps.items():
+            with self.subTest(app=app):
+                chart = extract_service(compose, app)
+                self.assertRegex(chart, r"/published:/[^\n]+/published:ro")
+                self.assertRegex(chart, rf"/published/selection/{client}:/[^\n]+/state:ro")
+                self.assertNotRegex(chart, r"SWATCHARR_CONFIG_PATH[^\n]+:rw")
+
+        self.assertIn("/runtime/hooks/90-swatcharr.sh:", extract_service(compose, "radarr"))
+        self.assertIn("/runtime/stash:/config/plugins/swatcharr/assets:ro", compose)
+
+    def test_runtime_swatcharr_migrates_without_overwriting_saved_preference(self) -> None:
+        """Opt-in persists across generation and keeps both operator state and old assets."""
+        plan = self.catalog.resolve("custom", selected={"swatcharr", "radarr"})
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary)
+            with patch("maraudarr.render.validate_compose"):
+                compose, env, config = write_stack(self.catalog, plan, output)
+                picker = config / "swatcharr"
+                selected = picker / "state/selected.css"
+                selected.write_text("/* existing choice */\n")
+                old_bundle = next((picker / "bundles").iterdir())
+
+                write_stack(self.catalog, plan, output, runtime_swatcharr_assets=True)
+                runtime_compose = compose.read_text()
+                self.assertIn('SWATCHARR_RUNTIME_ASSETS="1"', env.read_text())
+                self.assertNotIn("/bundles/", runtime_compose)
+                self.assertTrue((picker / "published/selection/radarr").is_dir())
+                self.assertTrue((picker / "runtime/hooks/90-swatcharr.sh").stat().st_mode & 0o111)
+                self.assertEqual(selected.read_text(), "/* existing choice */\n")
+                self.assertTrue(old_bundle.is_dir())
+
+                write_stack(self.catalog, plan, output)
+                self.assertEqual(compose.read_text(), runtime_compose)
+
+                env.write_text(
+                    env.read_text().replace(
+                        'SWATCHARR_RUNTIME_ASSETS="1"', 'SWATCHARR_RUNTIME_ASSETS="0"'
+                    )
+                )
+                write_stack(self.catalog, plan, output)
+                self.assertIn("/bundles/", compose.read_text())
+                self.assertEqual(selected.read_text(), "/* existing choice */\n")
 
     def test_each_advertised_app_gets_read_only_theme_mounts(self) -> None:
         """Every app named by the picker can serve its own base, shared palette, and selection."""

@@ -29,7 +29,29 @@ The **Add-ons** page shows previews and compatible apps for each option availabl
 
 Choose **App default**, select **Apply theme**, and reload the apps. Their own styles and existing custom CSS take effect. If you remove Swatcharr from the stack, remove any CSS imports you added manually.
 
-By default, the choice lives in `config/swatcharr/state/selected.css`. Back up that directory with the project configuration. Maraudarr installs versioned, read-only assets separately so regeneration can update client integrations while preserving the saved preference. If you set `SWATCHARR_CONFIG_PATH` to an external directory, copy the generated bundle there after each regeneration and keep its writable `state/` directory. Keep the bundle writable only by trusted operators because participating containers run its startup scripts.
+By default, the choice lives in `config/swatcharr/state/selected.css`. Back up that directory with the project configuration. The default integration uses generator-managed, versioned assets. The optional runtime integration updates the assets when Swatcharr starts. With the default integration and an external `SWATCHARR_CONFIG_PATH`, copy the generated bundle there after each regeneration and keep its writable `state/` directory. Keep the bundle writable only by trusted operators because participating containers run its startup scripts.
+
+## Update themes without changing mounts
+
+This opt-in requires a Swatcharr image that supports `SWATCHARR_PUBLISH_DIR`. Keep existing pinned images on the default integration unless they support runtime publication. The generator still runs offline.
+
+1. From the Plundarr repository, repeat your normal generation command with `SWATCHARR_RUNTIME_ASSETS=1`, keeping the same preset and added or removed services. This command creates a custom selection with Radarr and Swatcharr.
+
+   ```sh
+   make generate PRESET=custom ADD_SERVICES=radarr,swatcharr SWATCHARR_RUNTIME_ASSETS=1
+   ```
+
+2. Check the generated `.env`. The configured Swatcharr user needs write access to both `state/` and `published/`, and clients mount the published files read-only. If `SWATCHARR_CONFIG_PATH` points outside the deployment, copy the new `runtime/` bootstrap directory there and create the `published/selection/` directories found under the generated Swatcharr configuration. Keep the existing `state/` directory.
+3. Apply the generated project once to recreate the participating clients with the new mounts. Reload their web interfaces. The saved palette and add-ons carry over.
+4. For later theme image updates, run the following from the generated deployment directory on a host with current Docker Compose. Reload the web apps when the Swatcharr container is ready.
+
+   ```sh
+   docker compose --env-file .env up -d --no-deps --pull always swatcharr
+   ```
+
+The runtime export keeps the saved preference in `state/`, trusted startup hooks in `runtime/`, and versioned browser assets in `published/`. The active asset hash is recorded in `published/revision.txt` after Swatcharr publishes the revision. Existing tabs can keep their previous palette until reload. If a Stash plugin definition changes, use **Settings** → **Plugins** → **Reload Plugins**. On an older Compose version, pull Swatcharr and then recreate only that service through Container Manager or its Compose command.
+
+To return to generator-managed assets, set `SWATCHARR_RUNTIME_ASSETS="0"` in the deployment's `.env`, regenerate and apply the stack. The migration keeps previous bundles and the operator's selection in place.
 
 ## Licenses
 
