@@ -29,8 +29,11 @@ services:
 
     # Mount host directories into the container
     volumes:
-      - ${QBITTORRENT_CONFIG_PATH}:/config:rw                   # Configuration files
-      - ${HOST_TORRENTS_DOWNLOADS_PATH}:/downloads/torrents:rw  # Torrent downloads only
+      - ${QBITTORRENT_CONFIG_PATH}:/config:rw                                                                       # Configuration files
+      - ${HOST_TORRENTS_DOWNLOADS_PATH}:/downloads/torrents:rw                                                      # Torrent downloads only
+      - ${SWATCHARR_CONFIG_PATH}/qbittorrent-webui:/swatcharr-qbittorrent:ro                                        # Serve the prepared alternate Web UI
+      - ${SWATCHARR_CONFIG_PATH}/published:/swatcharr-qbittorrent/private/swatcharr/published:ro                    # Serve versioned browser assets
+      - ${SWATCHARR_CONFIG_PATH}/published/selection/qbittorrent:/swatcharr-qbittorrent/private/swatcharr/state:ro  # Serve the active palette
 
     # Define container healthcheck to verify qBittorrent connectivity
     healthcheck:

@@ -257,41 +257,25 @@ else
 fi
 
 #
-# Check the real image export, including executable permissions and upstream notices.
+# Check that the image generates fixed mounts and installs executable startup hooks.
 #
 run_hardened_image \
     --volume "${smoke_output}:${output_mount}:rw" \
-    "${image}" --plain build --preset custom --add swatcharr,sonarr,homepage,stash \
+    "${image}" --plain build --preset custom --add swatcharr,sonarr,homepage,stash,qbittorrent \
     --output "${output_mount}/custom-swatcharr"
 picker_project="${smoke_output}/custom-swatcharr"
-#
-# Select the expected layout using the actual donor capability in the image.
-#
-# The container expands its own catalog root.
-# shellcheck disable=SC2016
-if run_hardened_image --entrypoint /bin/sh "${image}" -c '
-    marker="${MARAUDARR_CATALOG_ROOT}/services/swatcharr/config/integrations/.publish-dir-v1"
-    test -f "$marker" &&
-        grep -Eq "^v?(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)$" "$marker"
-'; then
-    runtime="${picker_project}/config/swatcharr/runtime"
-    test -x "${runtime}/hooks/90-swatcharr.sh"
-    test -x "${runtime}/hooks/91-swatcharr.sh"
-    test -f "${runtime}/integrations/stash/swatcharr.yml"
-    test -d "${picker_project}/config/swatcharr/published/selection/sonarr"
-    grep -F 'SWATCHARR_PUBLISH_DIR: /published' "${picker_project}/docker-compose.yml" >/dev/null
-    test ! -e "${picker_project}/config/swatcharr/bundles"
-else
-    for bundle in "${picker_project}/config/swatcharr/bundles/"*; do
-        test ! -e "${bundle}/app"
-        test -x "${bundle}/hooks/90-swatcharr.sh"
-        test -x "${bundle}/hooks/91-swatcharr.sh"
-        test -f "${bundle}/assets/shared/THEME-PARK-LICENSE.txt"
-        test -f "${bundle}/assets/sonarr/base.css"
-        test -f "${bundle}/integrations/stash/swatcharr.yml"
-        test -f "${bundle}/LICENSE"
-    done
-fi
+runtime="${picker_project}/config/swatcharr/runtime"
+test -x "${runtime}/hooks/90-swatcharr.sh"
+test -x "${runtime}/hooks/91-swatcharr.sh"
+test -f "${runtime}/integrations/stash/swatcharr.yml"
+test -f "${runtime}/integrations/qbittorrent/prepare.py"
+test -f "${runtime}/assets/shared/load-theme.js"
+test -f "${runtime}/LICENSE"
+test -d "${picker_project}/config/swatcharr/published/selection/sonarr"
+test -d "${picker_project}/config/swatcharr/published/selection/qbittorrent"
+test -d "${picker_project}/config/swatcharr/qbittorrent-webui"
+grep -F 'SWATCHARR_PUBLISH_DIR: /published' "${picker_project}/docker-compose.yml" >/dev/null
+grep -F '/qbittorrent-webui:/swatcharr-qbittorrent:ro' "${picker_project}/docker-compose.yml" >/dev/null
 
 #
 # Verify that regenerating the stack preserves the saved palette and customized Homepage CSS.
@@ -300,7 +284,7 @@ printf '%s\n' '/* existing palette */' > "${picker_project}/config/swatcharr/sta
 printf '%s\n' '/* custom dashboard */' > "${picker_project}/config/homepage/custom.css"
 run_hardened_image \
     --volume "${smoke_output}:${output_mount}:rw" \
-    "${image}" --plain build --preset custom --add swatcharr,sonarr,homepage,stash \
+    "${image}" --plain build --preset custom --add swatcharr,sonarr,homepage,stash,qbittorrent \
     --output "${output_mount}/custom-swatcharr"
 test "$(cat "${picker_project}/config/swatcharr/state/selected.css")" = '/* existing palette */'
 test "$(cat "${picker_project}/config/homepage/custom.css")" = '/* custom dashboard */'
