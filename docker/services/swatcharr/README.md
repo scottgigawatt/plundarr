@@ -28,22 +28,17 @@ The **Add-ons** page shows previews and compatible apps for each option availabl
 
 The generated qBittorrent mounts are available in the unreleased Maraudarr source. Select **Swatcharr** and **qBittorrent** in Maraudarr and use the default Swatcharr image and stable tag. Maraudarr includes Swatcharr's Web UI preparation script and sets up read-only mounts for the prepared UI and published theme files.
 
-Start the generated project and sign in to qBittorrent's built-in Web UI. You need Python 3.11 or later and the [qBittorrent source release](https://github.com/qbittorrent/qBittorrent/releases) that matches the version shown in qBittorrent's **Help** → **About**.
+Start the generated project with qBittorrent's built-in Web UI. On the deployment host, run the setup command with Python 3.12 or later and internet access. Use the direct qBittorrent URL and substitute your Web UI port if you changed it. The command prompts for your qBittorrent password. Use `--user` if your username differs from `admin`.
 
-1. Back up qBittorrent's configuration and record its current custom HTTP headers. With the built-in Web UI open, use your browser's Network panel to record the main page's `Content-Security-Policy`, `Cross-Origin-Opener-Policy`, and `Referrer-Policy` response headers.
-2. On a machine that can write to the generated project, extract the qBittorrent source and prepare the alternate UI. Run these commands from the generated project directory. Replace the example version and source path with yours, and use a new output directory for each preparation. If you moved the Swatcharr directory, replace `./config/swatcharr` with your `SWATCHARR_CONFIG_PATH`. For a localized Web UI, add `--lrelease /path/to/lrelease` to the Python command.
+```sh
+python3 ./config/swatcharr/runtime/qbittorrent_setup.py http://127.0.0.1:8080
+```
 
-    ```sh
-    swatcharr_dir=./config/swatcharr
-    python3 "$swatcharr_dir/runtime/integrations/qbittorrent/prepare.py" \
-        --version 5.3.1 ./qBittorrent-release-5.3.1 ./qbittorrent-webui-5.3.1 &&
-        cp -R ./qbittorrent-webui-5.3.1/. "$swatcharr_dir/qbittorrent-webui/"
-    ```
+The setup command detects the running version, downloads its source from qBittorrent, and prepares the alternate UI in the generated mount. It keeps the built-in page's security response headers, adds them to the existing custom headers, and checks the alternate page and headers after enabling it. Authentication, host validation, CSRF protection, and clickjacking preferences keep their configured values. If setup detects conflicting headers or another alternate UI, it stops for review.
 
-3. In qBittorrent, open **Tools** → **Options** → **Web UI**. Under **Add custom HTTP headers**, enter each recorded response header on its own line. Keep your existing headers and Web UI protections enabled. Enable **Use alternative Web UI**, enter `/swatcharr-qbittorrent`, and save.
-4. Apply a palette in Swatcharr and reload qBittorrent. The signed-in Web UI should show the same palette as the other connected apps.
+If you moved the Swatcharr directory, use the script under your `SWATCHARR_CONFIG_PATH`. Use loopback HTTP on the Docker host or a direct HTTPS origin. For a localized Web UI, supply the Qt translation compiler with `--lrelease /path/to/lrelease`. Apply a palette in Swatcharr and reload qBittorrent after the command succeeds.
 
-When changing qBittorrent versions, switch to its built-in Web UI, repeat the preparation for the new version, and replace the contents of the fixed `qbittorrent-webui/` directory before enabling the alternate UI again. Keep the directory itself in place so the bind mount stays valid. To return to the built-in interface, disable **Use alternative Web UI** and restore your original custom headers. See [Swatcharr's recovery steps](https://github.com/scottgigawatt/swatcharr/blob/v0.5.0/docs/integrations.md#maintain-the-alternate-web-ui) if you cannot open the Web UI.
+Run the same command with `--restore` to restore the original Web UI preferences. If qBittorrent's Web UI is unavailable, use [Swatcharr's configuration recovery steps](https://github.com/scottgigawatt/swatcharr/blob/v0.5.0/docs/integrations.md#maintain-the-alternate-web-ui). Before changing qBittorrent versions, restore the built-in interface and move the prepared UI files out of the fixed directory while keeping the directory and its generated bind mount folders in place.
 
 ## Return to the app defaults
 

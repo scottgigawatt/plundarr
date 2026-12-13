@@ -1114,8 +1114,10 @@ def _write_runtime_swatcharr(catalog: Catalog, plan: StackPlan, destination: Pat
     published.mkdir(parents=True, exist_ok=True)
     if "qbittorrent" in plan.service_ids:
         #
-        # Keep the released preparer and its loader together for offline setup.
+        # Include the opt-in setup command beside the released preparer and loader.
         #
+        setup = Path(__file__).with_name("qbittorrent_setup.py")
+        _atomic_write(destination / "runtime/qbittorrent_setup.py", setup.read_text(), 0o644)
         for name in (
             "integrations/qbittorrent/prepare.py",
             "assets/shared/load-theme.js",

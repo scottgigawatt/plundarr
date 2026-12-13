@@ -129,6 +129,7 @@ class SwatcharrStackTests(unittest.TestCase):
             services = ",".join(plan.service_ids)
             self.assertIn(f'SWATCHARR_SERVICES: "{services}"', extract_service(chart, "swatcharr"))
             self.assertTrue((picker / "published/selection/qbittorrent").is_dir())
+            self.assertTrue((picker / "runtime/qbittorrent_setup.py").is_file())
             for file in (
                 "integrations/qbittorrent/prepare.py",
                 "assets/shared/load-theme.js",
