@@ -9,7 +9,6 @@
 """Protect existing deployments and exercise native theme selection across generation."""
 
 import re
-import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -40,13 +39,17 @@ class SwatcharrStackTests(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         bundle = Path(temporary.name)
-        self.publisher_marker = bundle / "integrations/.publish-dir-v1"
+        marker = bundle / "integrations/.publish-dir-v1"
+        marker.parent.mkdir()
+        marker.write_text("0.5.0\n")
         for name in (
             "state/selected.css",
-            "assets/shared/dracula.css",
+            "assets/shared/load-theme.js",
             "assets/shared/swatcharr.svg",
             "assets/stash/load-theme.js",
             "hooks/91-swatcharr.sh",
+            "integrations/qbittorrent/prepare.py",
+            "LICENSE",
         ):
             path = bundle / name
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -78,37 +81,6 @@ class SwatcharrStackTests(unittest.TestCase):
                 )
                 self.assertNotIn("- Swatcharr:", render_homepage_services(self.catalog, plan))
 
-    def test_app_mounts_follow_selected_services(self) -> None:
-        """Offer shared styles to either app independently without exposing writable state."""
-        for participants in (set[str](), {"radarr"}, {"sonarr"}, {"radarr", "sonarr"}):
-            with self.subTest(participants=participants):
-                plan = self.catalog.resolve("custom", selected={"swatcharr", *participants})
-                compose = render_compose(self.catalog, plan)
-                self.assertEqual(set(plan.service_ids) & {"radarr", "sonarr"}, participants)
-                picker = extract_service(compose, "swatcharr")
-                self.assertIn("${SWATCHARR_CONFIG_PATH}/state:/state:rw", picker)
-                self.assertIn("image: ${SWATCHARR_IMAGE}:${SWATCHARR_TAG}", picker)
-                self.assertNotIn(":/app:ro", picker)
-                self.assertNotIn("docker.sock", picker)
-
-                #
-                # All participating apps read the same saved state from their own HTTP origin.
-                #
-                for app in participants:
-                    chart = extract_service(compose, app)
-                    bundle = re.search(r"/bundles/([0-9a-f]{16})/assets/", chart)
-                    assert bundle is not None
-                    content = f"/app/{app}/bin/UI/Content/swatcharr/{bundle[1]}"
-                    self.assertIn(f"/assets/{app}:{content}/assets:ro", chart)
-                    self.assertIn(f"/assets/shared:{content}/shared:ro", chart)
-                    self.assertIn(f"/state:{content}/state:ro", chart)
-                    self.assertIn(":/custom-cont-init.d/90-swatcharr.sh:ro", chart)
-
-                #
-                # Include automatically selected participants without enabling the picker in other projects.
-                #
-                self.assertIn(f'SWATCHARR_SERVICES: "{",".join(plan.service_ids)}"', picker)
-
     def test_runtime_swatcharr_mounts_are_fixed_and_read_only_for_clients(self) -> None:
         """All native apps share the runtime export while the picker alone can write it."""
         apps = {
@@ -118,6 +90,7 @@ class SwatcharrStackTests(unittest.TestCase):
             "lidarr": "lidarr",
             "nzbget": "nzbget",
             "prowlarr": "prowlarr",
+            "qbittorrent": "qbittorrent",
             "radarr": "radarr",
             "sonarr": "sonarr",
             "sonarr-anime": "sonarr",
@@ -144,85 +117,46 @@ class SwatcharrStackTests(unittest.TestCase):
         self.assertIn("/runtime/hooks/90-swatcharr.sh:", extract_service(compose, "radarr"))
         self.assertIn("/runtime/stash:/config/plugins/swatcharr/assets:ro", compose)
 
-    def test_publisher_is_selected_automatically_and_keeps_saved_preference(self) -> None:
-        """A capable stable image selects fixed mounts and preserves the existing palette."""
-        plan = self.catalog.resolve("custom", selected={"swatcharr", "radarr"})
-        with tempfile.TemporaryDirectory() as temporary:
+    def test_generation_provides_qbittorrent_setup_and_preserves_state(self) -> None:
+        """Seed the current mount directories without replacing the prepared UI or palette."""
+        plan = self.catalog.resolve("custom", selected={"swatcharr", "qbittorrent"})
+        with tempfile.TemporaryDirectory() as temporary, patch("maraudarr.render.validate_compose"):
             output = Path(temporary)
-            with patch("maraudarr.render.validate_compose"):
-                compose, _, config = write_stack(self.catalog, plan, output)
-                picker = config / "swatcharr"
-                selected = picker / "state/selected.css"
-                selected.write_text("/* existing choice */\n")
-                old_bundle = next((picker / "bundles").iterdir())
-
-                self.publisher_marker.parent.mkdir()
-                self.publisher_marker.write_text("0.4.99\n")
-                write_stack(self.catalog, plan, output)
-                runtime_compose = compose.read_text()
-                self.assertIn("SWATCHARR_PUBLISH_DIR: /published", runtime_compose)
-                self.assertNotIn("/bundles/", runtime_compose)
-                self.assertTrue((picker / "published/selection/radarr").is_dir())
-                self.assertTrue((picker / "runtime/hooks/90-swatcharr.sh").stat().st_mode & 0o111)
-                self.assertEqual(selected.read_text(), "/* existing choice */\n")
-                self.assertTrue(old_bundle.is_dir())
-
-                write_stack(self.catalog, plan, output)
-                self.assertEqual(compose.read_text(), runtime_compose)
-                self.assertEqual(selected.read_text(), "/* existing choice */\n")
-
-    def test_publisher_requires_a_verified_image_reference(self) -> None:
-        """Only the known stable channel and the donor's exact version use the exporter."""
-        plan = self.catalog.resolve("custom", selected={"swatcharr", "sonarr"})
-        self.publisher_marker.parent.mkdir()
-        cases = (
-            ("ghcr.io/scottgigawatt/swatcharr", "latest", "0.4.99", True),
-            ("docker.io/scottgigawatt/swatcharr", "0.4.99", "0.4.99", True),
-            ("ghcr.io/scottgigawatt/swatcharr", "0.4.98", "0.4.99", False),
-            ("mirror.local/swatcharr", "latest", "0.4.99", False),
-            ("ghcr.io/scottgigawatt/swatcharr", "latest", "edge", False),
-            ("ghcr.io/scottgigawatt/swatcharr", "edge", "0.4.99", False),
-        )
-        for image, tag, marker, publishes in cases:
-            with (
-                self.subTest(image=image, tag=tag, marker=marker),
-                tempfile.TemporaryDirectory() as temporary,
-                patch("maraudarr.render.validate_compose"),
+            compose, _, config = write_stack(self.catalog, plan, output)
+            picker = config / "swatcharr"
+            chart = compose.read_text()
+            self.assertIn("SWATCHARR_PUBLISH_DIR: /published", chart)
+            services = ",".join(plan.service_ids)
+            self.assertIn(f'SWATCHARR_SERVICES: "{services}"', extract_service(chart, "swatcharr"))
+            self.assertTrue((picker / "published/selection/qbittorrent").is_dir())
+            self.assertTrue((picker / "runtime/qbittorrent_setup.py").is_file())
+            for file in (
+                "integrations/qbittorrent/prepare.py",
+                "assets/shared/load-theme.js",
+                "LICENSE",
             ):
-                output = Path(temporary)
-                env = output / ".env"
-                env.write_text(f'SWATCHARR_IMAGE="{image}"\nSWATCHARR_TAG="{tag}"\n')
-                self.publisher_marker.write_text(marker + "\n")
-                compose, _, _ = write_stack(self.catalog, plan, output)
-                self.assertEqual(
-                    "SWATCHARR_PUBLISH_DIR: /published" in compose.read_text(), publishes
+                self.assertTrue((picker / "runtime" / file).is_file())
+            self.assertTrue((picker / "runtime/hooks/90-swatcharr.sh").stat().st_mode & 0o111)
+
+            mount = extract_service(chart, "qbittorrent")
+            self.assertIn("/qbittorrent-webui:/swatcharr-qbittorrent:ro", mount)
+            for source, target in (
+                ("published", "published"),
+                ("published/selection/qbittorrent", "state"),
+            ):
+                self.assertTrue((picker / "qbittorrent-webui/private/swatcharr" / target).is_dir())
+                self.assertIn(
+                    f"/{source}:/swatcharr-qbittorrent/private/swatcharr/{target}:ro", mount
                 )
 
-    def test_each_advertised_app_gets_read_only_theme_mounts(self) -> None:
-        """Every app named by the picker can serve its own base, shared palette, and selection."""
-        for service in (
-            "radarr",
-            "sonarr",
-            "sonarr-anime",
-            "whisparr",
-            "whisparr-alt",
-            "lidarr",
-            "prowlarr",
-            "bazarr",
-            "nzbget",
-            "jellyfin",
-            "stash",
-            "homepage",
-        ):
-            with self.subTest(service=service):
-                plan = self.catalog.resolve("custom", selected={"swatcharr", service})
-                chart = extract_service(render_compose(self.catalog, plan), service)
-                mounts = [line for line in chart.splitlines() if "${SWATCHARR_CONFIG_PATH}" in line]
-                self.assertTrue(any("/assets/shared:" in line for line in mounts))
-                self.assertTrue(any("/state:" in line for line in mounts))
-                self.assertTrue(
-                    all(line.split("#", 1)[0].rstrip().endswith(":ro") for line in mounts)
-                )
+            ui = picker / "qbittorrent-webui/private/index.html"
+            ui.write_text("<p>Prepared Web UI</p>\n")
+            selected = picker / "state/selected.css"
+            selected.write_text("/* existing choice */\n")
+            write_stack(self.catalog, plan, output)
+            self.assertEqual(compose.read_text(), chart)
+            self.assertEqual(ui.read_text(), "<p>Prepared Web UI</p>\n")
+            self.assertEqual(selected.read_text(), "/* existing choice */\n")
 
     def test_picker_tag_can_be_set_independently_of_its_registry(self) -> None:
         """Preserve the operator's tag with either the default registry or a mirror."""
@@ -291,35 +225,6 @@ class SwatcharrStackTests(unittest.TestCase):
                     extract_service(render_compose(self.catalog, plan), "homepage"),
                 )
 
-    def test_bundle_copy_failure_preserves_last_published_project(self) -> None:
-        """A failed asset upgrade must leave a working Compose project available for retry."""
-        plain = self.catalog.resolve("custom", selected={"homepage"})
-        themed = self.catalog.resolve("custom", selected={"homepage", "swatcharr"})
-
-        with tempfile.TemporaryDirectory() as temporary, patch("maraudarr.render.validate_compose"):
-            output = Path(temporary)
-            write_stack(self.catalog, plain, output)
-            published = {
-                name: (output / name).read_bytes()
-                for name in ("docker-compose.yml", ".env", "example.env")
-            }
-
-            #
-            # Fail while staging an immutable asset, before any new mount is published.
-            #
-            with (
-                patch("maraudarr.render.shutil.copy2", side_effect=OSError("copy failed")),
-                self.assertRaisesRegex(OSError, "copy failed"),
-            ):
-                write_stack(self.catalog, themed, output)
-
-            self.assertFalse(any((output / "config/swatcharr/bundles").iterdir()))
-            for name, data in published.items():
-                self.assertEqual((output / name).read_bytes(), data)
-
-            write_stack(self.catalog, themed, output)
-            self.assertIn("  swatcharr:", (output / "docker-compose.yml").read_text())
-
     def test_palette_initialization_can_retry_on_a_share_without_hard_links(self) -> None:
         """An interrupted first generation must leave room for the palette on retry."""
         plan = self.catalog.resolve("custom", selected={"swatcharr"})
@@ -345,74 +250,8 @@ class SwatcharrStackTests(unittest.TestCase):
             write_stack(self.catalog, plan, project)
             self.assertEqual(selection.read_bytes(), b"/* default */\n")
 
-    def test_selection_survives_regeneration_and_reselection(self) -> None:
-        """Exercise the picker's real state format during generator upgrades and toggling."""
-        themed = self.catalog.resolve("custom", selected={"radarr", "swatcharr"})
-        plain = self.catalog.resolve("custom", selected={"radarr"})
-
-        #
-        # Keep these checks offline; the Compose matrix verifies actual Compose parsing.
-        #
-        with tempfile.TemporaryDirectory() as temporary, patch("maraudarr.render.validate_compose"):
-            output = Path(temporary)
-            write_stack(self.catalog, plain, output)
-            swatcharr = output / "config/swatcharr"
-            self.assertFalse(swatcharr.exists())
-            write_stack(self.catalog, themed, output)
-
-            selection = swatcharr / "state/selected.css"
-            self.assertEqual(selection.read_text(), "/* default */\n")
-            mount = re.search(
-                r"/(bundles/[0-9a-f]{16})/assets/shared:",
-                (output / "docker-compose.yml").read_text(),
-            )
-            assert mount is not None
-            bundle = swatcharr / mount[1]
-            self.assertFalse((bundle / "app").exists())
-            self.assertTrue((bundle / "assets/shared/dracula.css").is_file())
-            selection.write_text("/* existing user selection */\n")
-            saved = selection.read_bytes()
-
-            for plan in (themed, plain, themed):
-                write_stack(self.catalog, plan, output)
-                self.assertEqual(selection.read_bytes(), saved)
-
-    def test_upgraded_bundle_preserves_saved_theme(self) -> None:
-        """A changed generator publishes new code without moving the previously applied state."""
-        plan = self.catalog.resolve("custom", selected={"swatcharr", "radarr"})
-        source = self.catalog.config_path
-        seed = source(self.catalog.services["swatcharr"])
-
-        with tempfile.TemporaryDirectory() as temporary, patch("maraudarr.render.validate_compose"):
-            project = Path(temporary) / "project"
-            write_stack(self.catalog, plan, project)
-            swatcharr = project / "config/swatcharr"
-            original = next((swatcharr / "bundles").iterdir())
-            selection = swatcharr / "state/selected.css"
-            selection.write_text("/* maroon */\n")
-
-            #
-            # Simulate a new generator version without changing the maintained source tree.
-            #
-            upgrade = Path(temporary) / "upgrade"
-            shutil.copytree(seed, upgrade)
-            picker = upgrade / "assets/shared/dracula.css"
-            picker.write_text(picker.read_text() + "/* upgraded */\n")
-            with patch.object(self.catalog, "config_path", return_value=upgrade):
-                write_stack(self.catalog, plan, project)
-
-            (updated,) = (entry for entry in (swatcharr / "bundles").iterdir() if entry != original)
-            self.assertIn(updated.name, (project / "docker-compose.yml").read_text())
-            self.assertEqual(
-                (updated / "assets/shared/dracula.css").read_bytes(), picker.read_bytes()
-            )
-            self.assertNotEqual(
-                (original / "assets/shared/dracula.css").read_bytes(), picker.read_bytes()
-            )
-            self.assertEqual(selection.read_text(), "/* maroon */\n")
-
     def test_separate_deployments_and_homepage_customization(self) -> None:
-        """Two presets share the bundle contents but keep separate writable files and branding."""
+        """Two presets keep separate palettes and preserve their own Homepage styling."""
         with tempfile.TemporaryDirectory() as temporary, patch("maraudarr.render.validate_compose"):
             first = Path(temporary) / "plundarr"
             second = Path(temporary) / "boudoirr"

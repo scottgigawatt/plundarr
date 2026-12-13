@@ -363,9 +363,9 @@ def _swatcharr_chart(block: str, bundle: str, plan: StackPlan, *, name: str, run
     """Point each app at its selected Swatcharr mounting contract."""
 
     #
-    # Standard stacks keep only the original app mounts.
+    # qBittorrent's alternate interface reads the publisher's per-app selection.
     #
-    if "swatcharr" not in plan.service_ids:
+    if "swatcharr" not in plan.service_ids or (name == "qbittorrent" and not runtime):
         block = "".join(
             line for line in block.splitlines(keepends=True) if SWATCHARR_ROOT not in line
         )
@@ -1112,6 +1112,30 @@ def _write_runtime_swatcharr(catalog: Catalog, plan: StackPlan, destination: Pat
         )
     published = destination / "published"
     published.mkdir(parents=True, exist_ok=True)
+    if "qbittorrent" in plan.service_ids:
+        #
+        # Include the opt-in setup command beside the released preparer and loader.
+        #
+        setup = Path(__file__).with_name("qbittorrent_setup.py")
+        _atomic_write(destination / "runtime/qbittorrent_setup.py", setup.read_text(), 0o644)
+        for name in (
+            "integrations/qbittorrent/prepare.py",
+            "assets/shared/load-theme.js",
+            "LICENSE",
+        ):
+            entry = source / name
+            _atomic_write(
+                destination / "runtime" / name, entry.read_text(), entry.stat().st_mode & 0o777
+            )
+
+        #
+        # Prepare the nested mount targets before Docker mounts the Web UI read-only.
+        #
+        webui = destination / "qbittorrent-webui/private/swatcharr"
+        for name in ("published", "state"):
+            (webui / name).mkdir(parents=True, exist_ok=True)
+        (published / "selection/qbittorrent").mkdir(parents=True, exist_ok=True)
+
     for service in plan.service_ids:
         chart = catalog.source_path(catalog.services[service].compose).read_text()
         if f"{SWATCHARR_ROOT}assets/" in chart:

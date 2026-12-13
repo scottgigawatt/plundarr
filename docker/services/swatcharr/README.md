@@ -15,13 +15,30 @@ Swatcharr runs as a standalone Compose service. The header shows Swatcharr and t
 
 ## Connect your apps
 
-The picker lists the supported services selected for this deployment. Radarr, Sonarr, Sonarr Anime, Lidarr, Prowlarr, Bazarr, NZBGet, Whisparr, and Whisparr Alt load the local styles automatically when their containers start. The other three integrations use the apps’ own customization settings:
+The picker lists the supported services selected for this deployment. Radarr, Sonarr, Sonarr Anime, Lidarr, Prowlarr, Bazarr, NZBGet, Whisparr, and Whisparr Alt load the local styles automatically when their containers start. The remaining integrations use each app’s customization settings or plugin support.
 
 - **Homepage** connects automatically when its generated custom stylesheet has no local overrides. If you already use custom CSS, [add the Homepage import](../homepage/config/README.md#follow-the-stack-palette).
 - **Jellyfin Web** needs a one-time [import in Branding → Custom CSS](../jellyfin/config/web/README.md#follow-the-stack-palette). Jellyfin's native apps have their own theme settings.
 - **Stash** discovers the bundled [Swatcharr plugin](../stash/config/README.md#follow-the-stack-palette) when the container starts with its standard plugin directory.
+- **qBittorrent** uses a [prepared alternate Web UI](#connect-qbittorrent).
 
 The **Add-ons** page shows previews and compatible apps for each option available in your stack. Options include calendar colors, header wordmarks, 4K logo badges, darker panels, and a dedicated Sonarr Anime logo. The [theme.park add-ons](https://docs.theme-park.dev/themes/addons/) use CSS scopes and need Safari 17.4 or a browser with equivalent support. The palette itself works independently of the add-ons.
+
+## Connect qBittorrent
+
+The generated qBittorrent mounts are available in the unreleased Maraudarr source. Select **Swatcharr** and **qBittorrent** in Maraudarr and use the default Swatcharr image and stable tag. Maraudarr includes Swatcharr's Web UI preparation script and sets up read-only mounts for the prepared UI and published theme files.
+
+Start the generated project with qBittorrent's built-in Web UI. On the deployment host, run the setup command with Python 3.12 or later and internet access. Use the direct qBittorrent URL and substitute your Web UI port if you changed it. The command prompts for your qBittorrent password. Use `--user` if your username differs from `admin`.
+
+```sh
+python3 ./config/swatcharr/runtime/qbittorrent_setup.py http://127.0.0.1:8080
+```
+
+The setup command detects the running version, downloads its source from qBittorrent, and prepares the alternate UI in the generated mount. It keeps the built-in page's security response headers, adds them to the existing custom headers, and checks the alternate page and headers after enabling it. Authentication, host validation, CSRF protection, and clickjacking preferences keep their configured values. If setup detects conflicting headers or another alternate UI, it stops for review.
+
+If you moved the Swatcharr directory, use the script under your `SWATCHARR_CONFIG_PATH`. Use loopback HTTP on the Docker host or a direct HTTPS origin. For a localized Web UI, supply the Qt translation compiler with `--lrelease /path/to/lrelease`. Apply a palette in Swatcharr and reload qBittorrent after the command succeeds.
+
+Run the same command with `--restore` to restore the original Web UI preferences. If qBittorrent's Web UI is unavailable, use [Swatcharr's configuration recovery steps](https://github.com/scottgigawatt/swatcharr/blob/v0.5.0/docs/integrations.md#maintain-the-alternate-web-ui). Before changing qBittorrent versions, restore the built-in interface and move the prepared UI files out of the fixed directory while keeping the directory and its generated bind mount folders in place.
 
 ## Return to the app defaults
 
@@ -31,7 +48,7 @@ The choice lives in `config/swatcharr/state/selected.css`. Back up the `state/` 
 
 ## Update theme files
 
-With a publisher-capable Swatcharr image, Maraudarr gives participating apps fixed mounts. Swatcharr writes versioned browser files to `published/` when it starts, and the apps read them through read-only mounts. The configured Swatcharr user and group need write access to both `state/` and `published/`. Keep the generated files under `SWATCHARR_CONFIG_PATH` available to the stack and restrict writes to its startup hooks to trusted operators.
+Maraudarr gives participating apps fixed mounts under `SWATCHARR_CONFIG_PATH`. Swatcharr writes versioned browser assets to `published/` when it starts. Each client reads the assets and its own `published/selection/<app>/selected.css` through read-only mounts. Give the configured Swatcharr user and group write access to `state/` and `published/`, and restrict writes to the generated startup hooks to trusted operators.
 
 Run the following from the generated deployment directory, then reload the affected web apps when the picker is ready.
 
