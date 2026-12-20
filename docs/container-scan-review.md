@@ -93,7 +93,7 @@ The final command must succeed. Retain module-level findings even when affected 
 
 ### Check filtering and expiry
 
-An unfiltered candidate scan retains one HIGH, three MEDIUM, and one UNKNOWN finding. The ordinary gate considers fixed HIGH/CRITICAL findings and applies the single exact-path exception; passing that gate does not mean an unfiltered scan is clean. The policy and [rejection fixtures](https://github.com/scottgigawatt/plundarr/blob/main/test/helpers/test-compose-exception-policy.sh) reject changes to the reviewed donor, advisory, path, expiry, or entry count. Trivy enforces the UTC expiry.
+The December 5 unfiltered candidate scan retained one HIGH, three MEDIUM, and one UNKNOWN finding. The fixed HIGH/CRITICAL gate applied only the exact-path CVE-2026-78661 entry in that review. Passing the gate does not mean an unfiltered scan is clean. The policy and [rejection fixtures](https://github.com/scottgigawatt/plundarr/blob/main/test/helpers/test-compose-exception-policy.sh) reject changes to the reviewed donor, advisory, path, expiry, or entry count. Trivy enforces the UTC expiry.
 
 1. Before January 4, check whether an official donor contains x/net 0.62.0 or later. Inspect its actual binaries and scan every supported platform.
 2. Remove or reassess the exception if the donor changes, affected HTML code appears, or a compatible official fix becomes available. Do not extend it solely to pass CI.
