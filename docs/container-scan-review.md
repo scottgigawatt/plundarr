@@ -93,7 +93,7 @@ The final command must succeed. Retain module-level findings even when affected 
 
 ### Check filtering and expiry
 
-An unfiltered candidate scan retains one HIGH, three MEDIUM, and one UNKNOWN finding. The ordinary gate considers fixed HIGH/CRITICAL findings and applies the single exact-path exception; passing that gate does not mean an unfiltered scan is clean. The policy and [rejection fixtures](https://github.com/scottgigawatt/plundarr/blob/main/test/helpers/test-compose-exception-policy.sh) reject changes to the reviewed donor, advisory, path, expiry, or entry count. Trivy enforces the UTC expiry.
+The December 5 unfiltered candidate scan retained one HIGH, three MEDIUM, and one UNKNOWN finding. The fixed HIGH/CRITICAL gate applied only the exact-path CVE-2026-78661 entry in that review. Passing the gate does not mean an unfiltered scan is clean. The policy and [rejection fixtures](https://github.com/scottgigawatt/plundarr/blob/main/test/helpers/test-compose-exception-policy.sh) reject changes to the reviewed donor, advisory, path, expiry, or entry count. Trivy enforces the UTC expiry.
 
 1. Before January 4, check whether an official donor contains x/net 0.62.0 or later. Inspect its actual binaries and scan every supported platform.
 2. Remove or reassess the exception if the donor changes, affected HTML code appears, or a compatible official fix becomes available. Do not extend it solely to pass CI.
@@ -117,3 +117,11 @@ trivy image --ignorefile /dev/null --image-src remote --detection-priority compr
 For an offline OCI scan, select exactly one runtime descriptor in the layout's `index.json` and retain its verified blobs. With Trivy 0.76.2, `--platform` did not select a different manifest from a multi-platform `--input` layout. Confirm `Metadata.ImageConfig.architecture` and `variant` in every report.
 
 Main builds publish `edge`; version releases publish stable aliases. These dated results do not describe future moving tags, third-party stack images, or live service health. Use the [generator revision guide](development/maraudarr/index.md#choose-the-generator-revision) to select source-built dependencies for this checkout.
+
+## December 20, 2026 temporary Compose residual risk
+
+The [unfiltered-by-these-IDs PR scan](https://github.com/scottgigawatt/plundarr/actions/runs/50690283544/job/156415737002) on the BusyBox and SQLite update reported eight additional HIGH rows for six unique CVEs in `/usr/local/bin/docker-compose`. CVE-2026-97044 and CVE-2026-97047 were reported in both the Go standard library and x/net; CVE-2026-97048, CVE-2026-97049, CVE-2026-97050, and CVE-2026-97053 were reported in the standard library. This is the CI fixable HIGH/CRITICAL gate, not a new whole-image scan on every architecture.
+
+The exact official stable index reviewed above still ships Go 1.27.4 and x/net 0.60.0 on amd64, arm64 and ARMv7. Docker's inspected edge index `sha256:142dc6d38b9aed389ff8f9ad160e7c0f9acc2f087cb30cbfd3f7b7d115cb8129` has Go 1.27.5 but still has x/net 0.60.0. No compatible published official donor with both fixes was verified. The required floors for a new donor are Go 1.27.5 (or the applicable upstream patch release) and x/net 0.64.0.
+
+These six entries represent temporary residual risk, not absence of affected code or a clean scan. Keep the Compose binary limited to generation and validation of trusted project inputs in the interim. The entries apply only to the reviewed Maraudarr binary path and expire on **January 4, 2027 at 00:00 UTC**. The separate CVE-2026-78661 absence-of-code review is unchanged. CI continues to show suppressed rows; use `--ignorefile /dev/null` for a raw audit. Do not merge this exception without accepting the residual risk. Remove it as soon as a compatible fixed donor passes the raw gate on all three platforms; do not renew without a fresh review.
