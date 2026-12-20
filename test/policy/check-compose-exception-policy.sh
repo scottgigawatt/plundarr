@@ -34,9 +34,9 @@ fi
 awk -v expected_path='usr/local/bin/docker-compose' -v reviewed_tag="${reviewed_tag}" '
     BEGIN { expected_count = split("CVE-2026-78661 CVE-2026-97044 CVE-2026-97047 CVE-2026-97048 CVE-2026-97049 CVE-2026-97050 CVE-2026-97053", expected, " ") }
     function valid_statement() {
-        return index(statement, "Owner: scottgigawatt.") && index(statement, reviewed_tag) &&
-            (entry == 1 ? index(statement, "package and symbols") :
-                index(statement, "affected code is not verified absent."))
+        if (!index(statement, "Owner: scottgigawatt.") || !index(statement, reviewed_tag)) return 0
+        if (entry == 1) return index(statement, "package and symbols")
+        return index(statement, "affected code is not verified absent.")
     }
     /^[[:space:]]*#/ || /^[[:space:]]*$/ { next }
     state == 0 && $0 == "vulnerabilities:" { state = 1; next }
