@@ -64,11 +64,15 @@ reset_fixture
 #
 # Do not silently expand the reviewed CVE, binary path, expiry, or entry count.
 #
-for replacement in 's/CVE-2026-78661/CVE-2026-97045/' 's#usr/local/bin/docker-compose#usr/local/bin/other-tool#' 's/expired_at: 2027-01-04/expired_at: 2027-01-05/'; do
+for replacement in 's/CVE-2026-78661/CVE-2026-97045/' 's/CVE-2026-97053/CVE-2026-97050/' 's/CVE-2026-97047/CVE-2026-97046/' 's/Owner: scottgigawatt./Owner: other./' 's/affected code is not verified absent./no risk./' 's/37ba7d58/00000000/' 's#usr/local/bin/docker-compose#usr/local/bin/other-tool#' 's/expired_at: 2027-01-04/expired_at: 2027-01-05/'; do
     sed "${replacement}" "${REPOSITORY_ROOT}/.trivyignore.yaml" > "${TEST_ROOT}/.trivyignore.yaml"
     require_rejection 'an expanded identifier, path, or expiry'
 done
 reset_fixture
 printf '%s\n' '  - id: CVE-2026-97045' >> "${TEST_ROOT}/.trivyignore.yaml"
 require_rejection 'an additional advisory'
+reset_fixture
+sed '/^  - id: CVE-2026-97053$/,$d' "${TEST_ROOT}/.trivyignore.yaml" > "${TEST_ROOT}/changed"
+mv "${TEST_ROOT}/changed" "${TEST_ROOT}/.trivyignore.yaml"
+require_rejection 'a missing reviewed advisory'
 printf '%s\n' 'Compose exception rejection fixtures passed.'

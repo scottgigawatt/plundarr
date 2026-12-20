@@ -58,7 +58,7 @@ repos:
   # Validate every Markdown document with the shared repository configuration.
   #
   - repo: https://github.com/DavidAnson/markdownlint-cli2
-    rev: v0.24.2
+    rev: v0.25.0
     hooks:
       - id: markdownlint-cli2
         pass_filenames: false
@@ -88,7 +88,7 @@ repos:
   # Check AWK whitespace against the same two-space EditorConfig rules used by VS Code.
   #
   - repo: https://github.com/editorconfig-checker/editorconfig-checker
-    rev: 0adfdb012938ada0cf563a40f2fceaf9466290ca  # frozen: v4.0.2  # pragma: allowlist secret
+    rev: 1cfc846511d1d668aad20a2268f41fabb576d2ee  # frozen: v4.1.0  # pragma: allowlist secret
     hooks:
       - id: editorconfig-checker
         name: check AWK formatting
@@ -106,7 +106,7 @@ repos:
   # Enforce synchronized build pins and the shared image-tag channel policy.
   #
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.17.7
+    rev: v0.17.8
     hooks:
       - id: ruff-check
       - id: ruff-format
