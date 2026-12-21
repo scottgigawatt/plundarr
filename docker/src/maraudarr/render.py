@@ -367,7 +367,10 @@ def _swatcharr_chart(block: str, bundle: str, plan: StackPlan, *, name: str, run
     #
     if "swatcharr" not in plan.service_ids or (name == "qbittorrent" and not runtime):
         block = "".join(
-            line for line in block.splitlines(keepends=True) if SWATCHARR_ROOT not in line
+            line
+            for line in block.splitlines(keepends=True)
+            if SWATCHARR_ROOT not in line
+            and not line.lstrip().startswith("- *whisparr-swatcharr-init")
         )
     elif runtime:
         block = _runtime_swatcharr_chart(block, name)
