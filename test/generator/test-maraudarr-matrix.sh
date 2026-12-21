@@ -384,6 +384,37 @@ run_case custom-vpn --preset custom --add gluetun
 run_case custom-privateerr --preset custom --add privateerr
 run_case jellyfin-with-vpn --preset jellyfin --add gluetun
 
+#
+# Check what Compose actually runs, including fresh custom deployments. Operator
+# overrides must not hide a missing image digest in either generated environment.
+#
+(
+    unset GLUETUN_TAG GLUETUN_IMAGE_PIN
+    export PYTHONDONTWRITEBYTECODE=1
+    export PYTHONPATH="${REPOSITORY_ROOT}/.github/scripts"
+
+    expected=$("${PYTHON_BIN}" -c '
+import sys
+from check_gluetun_pin import plundarr_pin
+
+print("qmcgaw/gluetun:" + plundarr_pin(sys.stdin.read()))
+' < "${REPOSITORY_ROOT}/docker/services/gluetun/environment.env")
+
+    for project in dist/plundarr dist/boudoirr custom-vpn; do
+        for environment in .env example.env; do
+            images=$(docker compose \
+                --env-file "${TEST_ROOT}/${project}/${environment}" \
+                --file "${TEST_ROOT}/${project}/docker-compose.yml" \
+                config --images gluetun)
+
+            if ! printf '%s\n' "${images}" | grep -Fxq "${expected}"; then
+                printf '%s\n' "${project}/${environment} does not resolve to the reviewed Gluetun image." >&2
+                exit 1
+            fi
+        done
+    done
+)
+
 # Monitoring dependencies and optional alternatives remain independently selectable.
 run_case tracearr --preset custom --add tracearr,homepage
 run_case plundarr-without-tracearr --preset plundarr --remove tracearr

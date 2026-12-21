@@ -830,6 +830,7 @@ $(TEST_WORKFLOWS):
 	$(BUILD_PIN_POLICY_TEST_CMD)
 	$(IMAGE_TAG_POLICY_TEST_CMD)
 	$(POLICY_HELPERS_TEST_CMD)
+	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:.github/scripts $(PYTHON_BIN) -m unittest discover -s test/helpers -p 'test_gluetun_pin.py' -v
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.:.github/scripts $(PYTHON_BIN) -m unittest discover -s test/helpers -p 'test_preset_examples.py' -v
 
 #

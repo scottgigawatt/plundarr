@@ -10,6 +10,7 @@ These helpers keep reusable release, notification, registry, and preset referenc
 | `notification-tags.sh`    | Validate short tags and remove only the expected image prefix |
 | `registry-mirror.sh`      | Copy published container tags from GHCR to Docker Hub              |
 | `validate-release-tag.sh` | Require annotated SemVer release tags whose commits belong to main |
+| `check_gluetun_pin.py` | [Compare changed Gluetun defaults with Privateerr](../../docs/development/maraudarr/testing.md#check-the-gluetun-image) |
 | `update_preset_examples.py` | Commit validated public reference pairs to the current PR branch |
 
 `discord-notifier.sh` reads the stable profiles, themed strings, presentation values, and payload shapes documented in the [Discord notification guide](../discord/README.md). `registry-mirror.sh` verifies copied manifest digests instead of trusting a successful transfer alone.

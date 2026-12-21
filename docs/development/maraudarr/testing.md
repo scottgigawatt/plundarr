@@ -26,6 +26,18 @@ The [preset reference guide](https://github.com/scottgigawatt/plundarr/blob/main
 
 Reference generation validates both the generated `.env` and public `example.env` with real Docker Compose, without starting application services. It generates each preset twice and requires byte-identical public files. Only `docker-compose.yml` and secret-free `example.env` are published; deployment credentials and config seeds remain outside the reference tree. The curated custom example deliberately adds services to the otherwise empty custom preset.
 
+### Check the Gluetun image
+
+Review and merge a Gluetun update in Privateerr first. Pull requests that change Plundarr's Gluetun tag or digest must match the public [Privateerr example](https://github.com/scottgigawatt/privateerr/blob/main/example.env) on `main`. The check runs before preset regeneration. An unchanged image needs no external lookup. The Compose matrix in `make test` also verifies that fresh Plundarr, Boudoirr and custom VPN projects resolve to the reviewed image with both `.env` and `example.env`.
+
+To compare locally, use a checkout of the reviewed Privateerr revision. Replace the path below with its public `example.env`.
+
+```sh
+python3 .github/scripts/check_gluetun_pin.py --privateerr-example ../privateerr/example.env
+```
+
+The command prints the matching selector on success. If the values differ, align `GLUETUN_TAG` and `GLUETUN_IMAGE_PIN` in `docker/services/gluetun/environment.env` and refresh the preset references. Matching pins alone do not verify live PIA forwarding.
+
 ## Check workflow helpers
 
 ```sh

@@ -49,7 +49,18 @@ jobs:
       - name: "Check out source"
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
+          # Include the merge commit's base to detect Gluetun changes locally.
+          fetch-depth: 2
           persist-credentials: false
+
+      #
+      # Compare changed Gluetun defaults before the example updater can accept them.
+      #
+      - name: "Check Gluetun image against Privateerr"
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: python3 .github/scripts/check_gluetun_pin.py --base-sha "${BASE_SHA}"
 
       #
       # A dispatched recheck must inspect the exact bot commit, never a newer branch tip.

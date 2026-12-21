@@ -50,6 +50,23 @@ To disable recovery, set `PRIVATEERR_AUTO_RECOVER=false` in the generated `.env`
 
 Recovery respects `PIA_AUTOCONNECT`, `PIA_PREFERRED_REGION`, and `PIA_PF`. With `PIA_AUTOCONNECT=false`, recovery stays within your selected region. With automatic selection enabled, recovery tries eligible endpoints in the current region before other regions. See [Privateerr's recovery guide](https://scottgigawatt.github.io/privateerr/automatic-recovery/) for the full sequence, authentication routes, and limits.
 
+### Fix a Gluetun hostname panic
+
+If Gluetun stops with `panic: hostname cannot be empty` when PIA port forwarding starts, [check the Gluetun image](https://scottgigawatt.github.io/privateerr/automatic-recovery/#check-the-gluetun-image). Plundarr stores the tag and digest separately. Regeneration preserves both settings in `.env`. Pulling `latest` alone cannot replace a saved digest.
+
+Back up your preset’s `.env` and configuration securely. Recreating the VPN containers interrupts applications that share the tunnel. Keep your saved WireGuard files.
+
+1. Copy only the `GLUETUN_TAG` and `GLUETUN_IMAGE_PIN` assignments from the current [Plundarr example](https://github.com/scottgigawatt/plundarr/blob/main/examples/presets/plundarr/example.env) into your preset's `.env`. Check for shell or Compose overrides.
+2. From the generated project directory, pull Gluetun and recreate the VPN services together. Omit `qbittorrent` if your project excludes it and include any other services that share Gluetun’s network. In Synology Container Manager, rebuild the project with the updated settings.
+
+    ```sh
+    docker compose --env-file .env pull gluetun &&
+      docker compose --env-file .env up --detach --no-build --pull never \
+        --force-recreate privateerr gluetun qbittorrent
+    ```
+
+3. Verify that Gluetun stays healthy and reports a forwarded port.
+
 ### Recover a missing forwarded port
 
 When PIA rejects a cached port binding, the pinned Gluetun image [requests fresh port forwarding data](https://github.com/passteque/gluetun/pull/3574). If the port stays unavailable, Privateerr can switch a healthy VPN to another shared PIA server in the same region. A switch briefly interrupts traffic for applications that share the tunnel. Dedicated IPs stay on their assigned server.
