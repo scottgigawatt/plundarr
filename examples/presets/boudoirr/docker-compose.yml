@@ -387,11 +387,11 @@ services:
   # Define the 'whisparr' service for managing adult media.
   #
   whisparr:
-    <<:                        # Merge shared and application-specific runtime settings
-      - *arr-stack-container   # Pull in arr-stack container settings
-      - *whisparr-healthcheck  # Share the internal port ping probe
-      - *whisparr-data-dir     # Share the writable media parent for persistent bind mounts
-      - *prowlarr-dependency   # Wait until Prowlarr indexer manager is healthy
+    <<:                           # Merge shared and application-specific runtime settings
+      - *arr-stack-container      # Pull in arr-stack container settings
+      - *whisparr-healthcheck     # Share the internal port ping probe
+      - *whisparr-data-dir        # Share the writable media parent for persistent bind mounts
+      - *prowlarr-dependency      # Wait until Prowlarr indexer manager is healthy
 
     # Docker image and container information
     image: ${WHISPARR_IMAGE}:${WHISPARR_TAG}                          # Use the selected Whisparr repository and tag
