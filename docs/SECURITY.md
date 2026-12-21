@@ -59,7 +59,7 @@ Plundarr pulls published container images for the stack and keeps configuration 
 
 ## Image scan evidence
 
-The [container scan review](container-scan-review.md) retains dated artifact identities, unresolved findings, the [CVE-2026-78661-only Compose exception](container-scan-review.md#december-3-2026-temporary-compose-exception), and reproduction commands. Read its scope before applying results to a moving image tag. A passing CI exception is not a clean artifact scan.
+The [container scan review](container-scan-review.md) documents dated artifact identities, unresolved findings, and reproduction commands. The [temporary Compose exceptions](container-scan-review.md#december-20-2026-temporary-compose-residual-risk) apply only to the reviewed Maraudarr binary and expire on January 4, 2027 at 00:00 UTC. Suppressed findings remain visible, and other fixed HIGH and CRITICAL findings still fail CI. Consult the unfiltered audit for the complete findings.
 
 Use the [support guide](SUPPORT.md) for non-sensitive setup questions and reproducible bugs.
 
