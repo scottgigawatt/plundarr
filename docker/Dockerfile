@@ -11,7 +11,7 @@
 # Default Alpine and Compose image tags plus the Maraudarr installation root.
 # Build arguments can override each value.
 #
-ARG ALPINE_TAG=3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
+ARG ALPINE_TAG=3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
 ARG DOCKER_COMPOSE_TAG=v5.8.1@sha256:37ba7d58d1177e10aa5a1bd0053aab6b8c4e09f20f24f5f27b5684bd430164cb
 ARG MARAUDARR_BIN_HOME=/maraudarr
 
@@ -65,11 +65,11 @@ ARG MARAUDARR_BIN_HOME
 ENV PATH=${MARAUDARR_BIN_HOME}/venv/bin:${PATH}
 
 #
-# Require the stable BusyBox, Expat, and OpenSSL security fixes and install Python bootstrap tools.
+# Require the stable BusyBox, SQLite, Expat, and OpenSSL security fixes and install Python bootstrap tools.
 #
 RUN apk upgrade --no-cache && \
     apk add --no-cache python3 py3-pip \
-        'busybox>=1.37.0-r32' 'libexpat>=2.11.0-r0' \
+        'busybox>=1.38.0-r13' 'sqlite-libs>=3.54.1-r1' 'libexpat>=2.11.0-r0' \
         'libcrypto3>=3.5.10-r0' 'libssl3>=3.5.10-r0' && \
     python3 -m venv "${MARAUDARR_BIN_HOME}/venv"
 
@@ -115,7 +115,7 @@ FROM alpine:${ALPINE_TAG}
 #
 # Re-declare the Alpine tag after FROM so labels can record the base image.
 #
-ARG ALPINE_TAG=3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
+ARG ALPINE_TAG=3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
 
 #
 # Default install locations, runtime identity, and image metadata. Every value
@@ -156,12 +156,12 @@ LABEL org.opencontainers.image.title="Maraudarr" \
         org.opencontainers.image.base.name="docker.io/library/alpine:${ALPINE_TAG}"
 
 #
-# Require the stable BusyBox, Expat, and OpenSSL security fixes and the build stage's Python.
+# Require the stable BusyBox, SQLite, Expat, and OpenSSL security fixes and the build stage's Python.
 # System pip stays in the build stage; Python retains its standard-library bootstrap wheel.
 #
 RUN apk upgrade --no-cache && \
     apk add --no-cache python3 \
-        'busybox>=1.37.0-r32' 'libexpat>=2.11.0-r0' \
+        'busybox>=1.38.0-r13' 'sqlite-libs>=3.54.1-r1' 'libexpat>=2.11.0-r0' \
         'libcrypto3>=3.5.10-r0' 'libssl3>=3.5.10-r0'
 
 #

@@ -29,13 +29,24 @@ if ! grep -F -x 'ARG DOCKER_COMPOSE_TAG=v5.8.1@sha256:37ba7d58d1177e10aa5a1bd005
 fi
 
 #
-# Accept one canonical YAML entry only, with no additional paths, identifiers,
-# aliases, categories, or expiry extension. The folded statement stays readable.
+# Accept the exact reviewed ordered set. Validate each entry independently.
 #
 awk -v expected_path='usr/local/bin/docker-compose' -v reviewed_tag="${reviewed_tag}" '
+    BEGIN { expected_count = split("CVE-2026-78661 CVE-2026-97044 CVE-2026-97047 CVE-2026-97048 CVE-2026-97049 CVE-2026-97050 CVE-2026-97053", expected, " ") }
+    function valid_statement() {
+        if (!index(statement, "Owner: scottgigawatt.") || !index(statement, reviewed_tag)) return 0
+        if (entry == 1) return index(statement, "package and symbols")
+        return index(statement, "affected code is not verified absent.")
+    }
     /^[[:space:]]*#/ || /^[[:space:]]*$/ { next }
-    state == 0 && $0 == "vulnerabilities:" { state++; next }
-    state == 1 && $0 == "  - id: CVE-2026-78661" { state++; next }
+    state == 0 && $0 == "vulnerabilities:" { state = 1; next }
+    (state == 1 || state == 6) && $0 == "  - id: " expected[entry + 1] && entry < expected_count {
+        if (state == 6 && !valid_statement()) invalid = 1
+        entry++
+        statement = ""
+        state = 2
+        next
+    }
     state == 2 && $0 == "    paths:" { state++; next }
     state == 3 && $0 == "      - " expected_path { state++; next }
     state == 4 && $0 == "    expired_at: 2027-01-04" { state++; next }
@@ -43,8 +54,8 @@ awk -v expected_path='usr/local/bin/docker-compose' -v reviewed_tag="${reviewed_
     state == 6 && /^      [^[:space:]]/ { statement = statement substr($0, 7) " "; next }
     { invalid = 1 }
     END {
-        if (invalid || state != 6 || !index(statement, "Owner: scottgigawatt.") || !index(statement, reviewed_tag)) {
-            print "Compose exception scope changed; retain its single reviewed ID, path, owner, pin, and expiry." > "/dev/stderr"
+        if (invalid || state != 6 || entry != expected_count || !valid_statement()) {
+            print "Compose exception scope changed; retain the reviewed IDs, path, owner, pin, and expiry." > "/dev/stderr"
             exit 1
         }
     }
