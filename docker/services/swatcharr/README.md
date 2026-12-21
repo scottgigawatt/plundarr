@@ -26,9 +26,7 @@ The **Add-ons** page shows previews and compatible apps for each option availabl
 
 ## Connect qBittorrent
 
-To generate the qBittorrent mounts, use the [Maraudarr generator command](https://scottgigawatt.github.io/plundarr/setup/#generate-a-deployment) with `maraudarr:edge` in place of `maraudarr:latest`. Select **Swatcharr** and **qBittorrent** and use the default Swatcharr image and stable tag. Maraudarr includes Swatcharr's Web UI preparation script and sets up read-only mounts for the prepared UI and published theme files.
-
-For a stable Maraudarr deployment, use [Swatcharr’s standalone qBittorrent integration](https://scottgigawatt.github.io/swatcharr/integrations/#connect-qbittorrent) to connect qBittorrent manually.
+To generate the qBittorrent mounts, run the [Maraudarr generator command](https://scottgigawatt.github.io/plundarr/setup/#generate-a-deployment) with Maraudarr 3.8.0 or later. Select **Swatcharr** and **qBittorrent** and use the default Swatcharr image and stable tag. Maraudarr includes Swatcharr's Web UI preparation script and sets up read-only mounts for the prepared UI and published theme files.
 
 Start the generated project with qBittorrent's built-in Web UI. On the deployment host, run the setup command with Python 3.12 or later and internet access. Use the direct qBittorrent URL and substitute your Web UI port if you changed it. The command prompts for your qBittorrent password. Use `--user` if your username differs from `admin`.
 
