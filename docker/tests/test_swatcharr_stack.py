@@ -81,6 +81,25 @@ class SwatcharrStackTests(unittest.TestCase):
                 )
                 self.assertNotIn("- Swatcharr:", render_homepage_services(self.catalog, plan))
 
+    def test_whisparr_stages_the_hook_before_s6_only_when_themed(self) -> None:
+        """Keep the executable off the share and preserve stock startup without Swatcharr."""
+        for app in ("whisparr", "whisparr-alt"):
+            with self.subTest(app=app):
+                native = render_compose(
+                    self.catalog, self.catalog.resolve("custom", selected={app})
+                )
+                self.assertNotIn("whisparr-swatcharr-init", native)
+                self.assertNotIn("90-swatcharr.sh", extract_service(native, app))
+
+                plan = self.catalog.resolve("custom", selected={app, "swatcharr"})
+                themed = render_compose(self.catalog, plan, runtime_swatcharr_assets=True)
+                service = extract_service(themed, app)
+                self.assertIn("- *whisparr-swatcharr-init", service)
+                self.assertIn(":/etc/swatcharr/90-swatcharr.sh:ro", service)
+                self.assertNotIn(":/etc/cont-init.d/90-swatcharr.sh:ro", service)
+                self.assertIn("install -D -m 0755 /etc/swatcharr/90-swatcharr.sh", themed)
+                self.assertIn('exec /init "$$@"', themed)
+
     def test_runtime_swatcharr_mounts_are_fixed_and_read_only_for_clients(self) -> None:
         """All native apps share the runtime export while the picker alone can write it."""
         apps = {

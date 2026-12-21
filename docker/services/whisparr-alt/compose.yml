@@ -16,11 +16,12 @@ services:
   # Define the 'whisparr-alt' service for a separate adult media library.
   #
   whisparr-alt:
-    <<:                        # Merge shared and application-specific runtime settings
-      - *arr-stack-container   # Pull in arr-stack container settings
-      - *whisparr-healthcheck  # Share the internal port ping probe
-      - *whisparr-data-dir     # Share the writable media parent for persistent bind mounts
-      - *prowlarr-dependency   # Wait until Prowlarr indexer manager is healthy
+    <<:                           # Merge shared and application-specific runtime settings
+      - *arr-stack-container      # Pull in arr-stack container settings
+      - *whisparr-swatcharr-init  # Stage the theme hook before s6 starts
+      - *whisparr-healthcheck     # Share the internal port ping probe
+      - *whisparr-data-dir        # Share the writable media parent for persistent bind mounts
+      - *prowlarr-dependency      # Wait until Prowlarr indexer manager is healthy
 
     # Docker image and container information
     image: ${WHISPARR_ALT_IMAGE}:${WHISPARR_ALT_TAG}                          # Use the selected Whisparr repository and tag
@@ -39,7 +40,7 @@ services:
       - ${WHISPARR_ALT_SCENES_PATH}:/data/scenes:rw                                         # Managed scene library
       - ${WHISPARR_ALT_RECYCLE_PATH}:/data/recycle:rw                                       # Private recycling bin for this instance
       - ${HOST_DOWNLOADS_PATH}:/downloads:rw                                                # Shared download tree for imports and hardlinks
-      - ${SWATCHARR_CONFIG_PATH}/hooks/90-swatcharr.sh:/etc/cont-init.d/90-swatcharr.sh:ro  # Attach the local stylesheet on startup
+      - ${SWATCHARR_CONFIG_PATH}/hooks/90-swatcharr.sh:/etc/swatcharr/90-swatcharr.sh:ro    # Read the Swatcharr hook for local staging
       - ${SWATCHARR_CONFIG_PATH}/assets/whisparr:/app/bin/UI/Content/swatcharr/assets:ro    # Serve the app stylesheet
       - ${SWATCHARR_CONFIG_PATH}/assets/shared:/app/bin/UI/Content/swatcharr/shared:ro      # Serve shared palettes and the browser helper
       - ${SWATCHARR_CONFIG_PATH}/state:/app/bin/UI/Content/swatcharr/state:ro               # Read the stack selection on page reload

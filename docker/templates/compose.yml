@@ -45,6 +45,23 @@ x-arr-stack-container: &arr-stack-container  # YAML anchor for arr-stack contain
     <<: *arr-stack-environment               # Pull in the arr-stack environment information
 
 #
+# Copy Whisparr's hook to the container filesystem before s6 executes it.
+# Executing the bind-mounted file can fail while the share has a write handle open.
+#
+x-whisparr-swatcharr-init: &whisparr-swatcharr-init
+  entrypoint:
+    - /bin/sh
+    - -c
+    - |
+      hook=/etc/cont-init.d/90-swatcharr.sh
+      if ! install -D -m 0755 /etc/swatcharr/90-swatcharr.sh "$$hook"; then
+          rm -f "$$hook"
+          echo "Swatcharr: could not install the Whisparr hook. Starting with app styles." >&2
+      fi
+      exec /init "$$@"
+    - swatcharr-init
+
+#
 # Containers running directly as the configured unprivileged host identity.
 #
 x-rootless-container: &rootless-container  # YAML anchor for rootless containers
