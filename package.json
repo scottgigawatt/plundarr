@@ -9,7 +9,7 @@
     "devDependencies": {
         "@eslint/js": "10.0.1",
         "eslint": "10.17.0",
-        "globals": "17.15.0",
+        "globals": "17.15.1",
         "html-validate": "11.30.0",
         "prettier": "3.10.3",
         "stylelint": "18.2.0"
