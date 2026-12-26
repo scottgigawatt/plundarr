@@ -1,0 +1,398 @@
+/*
+ * Copyright 2025-2026 Scott Gigawatt
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * voyage.css: Plundarr homepage layout and animated nautical engraving.
+ */
+
+/* Keep the chart behind the artwork and let the guide use the full width below. */
+body:has(.voyage-art) {
+  --ink: #076b74;
+  --metal: #a26516;
+  --mist: #10949b23;
+  background-image: radial-gradient(ellipse at 73% 43%, var(--mist), transparent 50%);
+  background-attachment: fixed;
+}
+
+body[data-md-color-scheme="slate"]:has(.voyage-art) {
+  --ink: #77f6e4;
+  --metal: #ffcb75;
+  --mist: #08798340;
+  background-color: #04131c;
+}
+
+.md-main__inner:has(.voyage-art) {
+  margin-top: 0;
+}
+
+.md-content__inner:has(.voyage-art) {
+  display: grid;
+  grid-template-columns: 45% 55%;
+  grid-template-rows: minmax(min(67svh, 42rem), auto) auto;
+  align-items: center;
+  position: relative;
+  margin-top: 0;
+  padding-top: 0;
+}
+
+.md-content__inner:has(.voyage-art) > :where(:not(.voyage-art, .voyage-copy)) {
+  grid-column: 1 / -1;
+}
+
+.md-content__inner:has(.voyage-art)::before,
+.md-content__inner:has(.voyage-art) > .md-content__button {
+  display: none;
+}
+
+.md-content__inner:has(.voyage-art) > #__skip {
+  position: absolute;
+  top: 0;
+}
+
+.md-content__inner > .voyage-copy {
+  grid-area: 1 / 1 / 2 / 2;
+  z-index: 1;
+  padding: 2rem 0;
+}
+
+.md-typeset .voyage-name {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font: 600 0.66rem var(--md-code-font);
+  text-transform: uppercase;
+  letter-spacing: 0.24em;
+  color: var(--metal);
+}
+
+.voyage-name::before {
+  content: "";
+  width: 2.3rem;
+  height: 1px;
+  background-color: currentColor;
+}
+
+.md-typeset .voyage-copy h1 {
+  font-weight: 750;
+  font-size: clamp(1.8rem, 4.1vw, 3.35rem);
+  letter-spacing: -0.055em;
+  line-height: 1.1;
+  margin: 0.9rem 0 1.1rem;
+}
+
+.md-typeset .voyage-copy h1::after,
+.voyage-copy .headerlink {
+  display: none;
+}
+
+.voyage-copy em {
+  display: block;
+  color: var(--ink);
+  font:
+    italic 1.19em/1.1 Georgia,
+    serif;
+  letter-spacing: -0.045em;
+}
+
+.voyage-copy h1 + p {
+  max-width: 23rem;
+  font-size: clamp(0.85rem, 1.5vw, 1rem);
+  line-height: 1.6;
+  opacity: 0.86;
+  text-wrap: pretty;
+}
+
+.voyage-copy p:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin: 1.55rem 0 0;
+}
+
+.md-typeset .voyage-copy a[class^="voyage-"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  border: 1px solid var(--plundarr-border);
+  border-radius: 2rem;
+  padding: 0.56rem 1.1rem;
+  font-weight: 650;
+  font-size: 0.78rem;
+  color: var(--md-default-fg-color);
+  background-color: var(--plundarr-surface);
+  text-decoration: none;
+}
+
+.md-typeset .voyage-copy a.voyage-primary {
+  background: var(--ink);
+  color: var(--md-default-bg-color);
+}
+
+.voyage-primary::after {
+  content: "→";
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.md-typeset .voyage-copy a[class^="voyage-"]:hover {
+  box-shadow: 0 0 0 2px var(--ink);
+}
+
+.voyage-guides {
+  border-top: 1px solid var(--plundarr-border);
+  margin-top: 1.5rem;
+  padding: 0 0 1rem;
+}
+
+.voyage-guides > p {
+  max-width: 43rem;
+}
+
+/* Both renderers share a fixed drawing area to avoid shifting the controls. */
+.md-content__inner > .voyage-art {
+  grid-area: 1 / 2 / 2 / 3;
+  position: relative;
+  color: var(--ink);
+  width: min(108%, max(24rem, 121svh - 10.5rem));
+  justify-self: center;
+  aspect-ratio: 800 / 660;
+  pointer-events: none;
+}
+
+.voyage-art > svg,
+.voyage-art canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.voyage-art .chart {
+  color: var(--metal);
+  opacity: 0.32;
+}
+
+.voyage-art .stars,
+.voyage-art .gold {
+  color: var(--metal);
+}
+
+.voyage-art .ship {
+  stroke-width: 1.9;
+}
+
+[data-md-color-scheme="slate"] .voyage-art .ship {
+  filter: drop-shadow(0 0 4px #47f4dc5c);
+}
+
+.voyage-art .hull,
+.voyage-art .cloth,
+.voyage-art .flags {
+  fill: url("#canvas-cloth");
+}
+
+.voyage-art .hull,
+.voyage-art .ports {
+  --delay: 0s;
+}
+
+.voyage-art .spars {
+  --delay: 0.55s;
+}
+
+.voyage-art .cloth {
+  --delay: 1.25s;
+  stroke-width: 2.4;
+}
+
+.voyage-art .rigging,
+.voyage-art .seams {
+  --delay: 1.95s;
+  opacity: 0.6;
+  stroke-width: 1;
+}
+
+.voyage-art .emblem {
+  --delay: 2.35s;
+  fill: var(--md-default-bg-color);
+  stroke-width: 2.5;
+}
+
+.voyage-art .emblem path:nth-child(2) {
+  fill: currentColor;
+}
+
+.voyage-art .flags {
+  --delay: 2.75s;
+}
+
+.voyage-art .wake {
+  --delay: 0.25s;
+  opacity: 0.7;
+}
+
+.voyage-art:has(canvas:not([hidden])) .ship {
+  opacity: 0;
+}
+
+/* Only animate on request. The full drawing is the default without scripts. */
+.voyage-art.drawing .ship path:not([stroke-dasharray]) {
+  stroke-dasharray: 1;
+  animation: trace-ship 1.6s ease-in-out var(--delay) both;
+}
+
+.voyage-art.drawing .ports path:first-child {
+  animation: light-ports 0.6s ease-out 2.3s both;
+}
+
+.voyage-art.drawing.paused .ship g path {
+  animation-play-state: paused;
+}
+
+@keyframes trace-ship {
+  from {
+    stroke-dashoffset: 1;
+    fill-opacity: 0;
+  }
+  60% {
+    fill-opacity: 0;
+  }
+  to {
+    stroke-dashoffset: 0;
+    fill-opacity: 1;
+  }
+}
+
+@keyframes light-ports {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Keep renderer choice and playback available above the first guide. */
+.md-content__inner > .voyage-controls:not([hidden]) {
+  grid-row: 2;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+}
+
+.voyage-controls [role="group"]:not([hidden]),
+.voyage-controls > button {
+  display: inline-flex;
+  border: 1px solid var(--plundarr-border);
+  background: var(--plundarr-surface);
+  border-radius: 2rem;
+  padding: 0.16rem;
+}
+
+.voyage-controls button {
+  display: grid;
+  place-items: center;
+  border-radius: 2rem;
+  cursor: pointer;
+  min-height: 2rem;
+  min-width: 2rem;
+  font: 600 0.72rem var(--md-text-font);
+}
+
+.voyage-controls [data-mode] {
+  padding: 0 0.9rem;
+  min-height: 1.72rem;
+}
+
+.voyage-controls svg {
+  width: 0.92rem;
+  height: 0.92rem;
+}
+
+.voyage-pause svg {
+  fill: currentColor;
+}
+
+.voyage-controls button:hover {
+  color: var(--ink);
+}
+
+.voyage-controls button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--md-default-bg-color);
+}
+
+.voyage-controls span:not(:empty) {
+  flex-basis: 100%;
+  text-align: center;
+  font-size: 0.7rem;
+}
+
+.voyage-controls span:empty {
+  display: none;
+}
+
+@media (width < 800px) {
+  .md-content__inner:has(.voyage-art) {
+    grid-template-columns: 100%;
+    grid-template-rows: auto auto auto;
+  }
+
+  .md-content__inner > .voyage-copy {
+    padding: 1rem 0 0;
+    text-align: center;
+  }
+
+  .md-typeset .voyage-name,
+  .voyage-copy p:last-child {
+    justify-content: center;
+    margin: 0.7rem 0;
+  }
+
+  .voyage-name::before {
+    display: none;
+  }
+
+  .md-typeset .voyage-copy h1 {
+    font-size: clamp(1.6rem, 8.65vw, 2.6rem);
+    margin: 0.5rem 0;
+  }
+
+  .voyage-copy h1 + p {
+    margin: 0.75rem auto;
+    font-size: 0.8rem;
+  }
+
+  .md-typeset .voyage-copy a[class^="voyage-"] {
+    font-size: 0.7rem;
+    padding: 0.45rem 0.7rem;
+  }
+
+  .md-content__inner > .voyage-art {
+    grid-area: 2 / 1;
+    margin: 0 auto;
+    width: min(100%, 27rem);
+  }
+
+  .md-content__inner > .voyage-controls:not([hidden]) {
+    grid-row: 3;
+    margin-top: 0.45rem;
+  }
+}
+
+@media (width < 360px) {
+  .voyage-controls [data-mode] {
+    padding: 0 0.6rem;
+  }
+
+  .md-content__inner > .voyage-copy {
+    padding-top: 0;
+  }
+
+  .md-typeset .voyage-name {
+    display: none;
+  }
+}

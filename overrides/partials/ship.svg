@@ -1,0 +1,107 @@
+<!--
+  Copyright 2025-2026 Scott Gigawatt
+
+  SPDX-License-Identifier: Apache-2.0
+
+  ship.svg: Chart and original ship paths shared by both animation modes.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 660" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <linearGradient id="canvas-cloth" x2="1" y2=".3">
+      <stop stop-color="currentColor" stop-opacity=".03"/>
+      <stop offset=".68" stop-color="currentColor" stop-opacity=".18"/>
+      <stop offset="1" stop-color="currentColor" stop-opacity=".03"/>
+    </linearGradient>
+    <path id="glint" d="M0-9Q1 0 7 0Q0 1 0 9Q-1 0-7 0Q0-1 0-9" fill="currentColor" stroke="none"/>
+    <g id="bearing">
+      <path d="M400 39v12M400 601v12M113 326h12M675 326h12"/>
+    </g>
+  </defs>
+  <!-- Keep the compass fixed while the ship moves in front of it. -->
+  <g class="chart">
+    <circle cx="400" cy="326" r="288"/>
+    <circle cx="400" cy="326" r="279" stroke-width="6" stroke-dasharray=".4 5.69" stroke-linecap="butt"/>
+    <circle cx="400" cy="326" r="269"/>
+    <circle cx="400" cy="326" r="211" stroke-dasharray="2 8"/>
+    <path opacity=".55" d="M23 326H777M400 18V634M105 496L695 156M105 156L695 496M238 45L562 607M238 607L562 45"/>
+    <use href="#bearing"/><use href="#bearing" transform="rotate(15 400 326)"/>
+    <use href="#bearing" transform="rotate(30 400 326)"/><use href="#bearing" transform="rotate(45 400 326)"/>
+    <use href="#bearing" transform="rotate(60 400 326)"/><use href="#bearing" transform="rotate(75 400 326)"/>
+    <path d="M400 17l-5 21 5-4 5 4zM400 635l-5-21 5 4 5-4zM91 326l21-5-4 5 4 5zM709 326l-21-5 4 5-4 5z" fill="currentColor"/>
+    <g fill="currentColor" stroke="none" text-anchor="middle" font-size="13" font-family="Georgia,serif">
+      <text x="76" y="331">W</text><text x="724" y="331">E</text>
+    </g>
+  </g>
+  <g class="stars">
+    <use href="#glint" x="126" y="182"/><use href="#glint" x="656" y="123"/>
+    <use href="#glint" x="735" y="260"/><use href="#glint" x="54" y="451"/>
+    <use href="#glint" x="235" y="92"/><use href="#glint" x="509" y="72"/>
+    <use href="#glint" x="698" y="512"/><use href="#glint" x="214" y="592"/>
+  </g>
+  <g class="ship">
+    <!-- Raised stern, gun deck, keel and bowsprit. -->
+    <g class="hull">
+      <path d="M129 403Q180 423 252 426L278 450Q429 479 565 448L581 433L656 415Q640 440 611 460C583 513 546 539 499 541L244 540Q176 527 157 467Z"/>
+      <path d="M141 429Q335 518 625 451M154 458Q341 537 605 469M175 492Q340 549 579 504"/>
+      <path d="M168 481Q368 557 591 488M195 511Q361 551 566 516M211 524Q377 551 548 527"/>
+      <path d="M148 444L237 468L249 490L159 460ZM156 447l7 13m9-9 7 14m9-10 7 15m9-11 7 16m9-11 7 16"/>
+      <path d="M152 407L142 383L216 401L234 423M146 393L223 411M156 389l8 23m10-20 8 23m11-19 7 22"/>
+      <path d="M130 403L119 379L129 368L141 377L138 405M119 379l22-2M125 394l14-1M129 368v-10"/>
+      <path d="M270 444Q407 470 566 442M282 445v5m22-2v6m22-4v7m22-5v7m22-6v7m22-6v7m22-7v7m22-8v7m22-8v6m22-8v6m22-8v5m22-8v5m22-9v6"/>
+      <path d="M572 448L740 364L637 431M606 468Q638 467 670 416M630 455L702 390"/>
+    </g>
+    <g class="gold ports">
+      <path d="M265 484Q416 525 589 476" stroke-width="6" stroke-dasharray="1 21"/>
+      <path d="M143 430Q350 521 624 452M170 483Q351 553 589 490"/>
+      <path d="M127 388l7-1M579 443L737 365M152 444L235 467"/>
+    </g>
+    <!-- The gaps between sails expose the three masts and their shrouds. -->
+    <g class="gold spars">
+      <path d="M207 156L217 214M225 281L229 302M240 388L246 424M367 52L372 119M379 192L381 209M387 286L390 309M398 419L403 460M527 133L531 190M537 253L539 273M547 346L549 365M553 419L557 449"/>
+      <path d="M206 207l9 9h10l6-11zM361 111l5 9h15l4-11zM520 184l7 8h10l7-10z"/>
+      <path d="M166 229l109-11M149 310l147-15M309 138l125-14M290 226l181-20M275 319l223-22M478 207l108-13M464 282l146-17M480 365l142-20"/>
+    </g>
+    <g class="rigging">
+      <path d="M132 367L209 175L285 297M140 392L170 310M217 217L367 76L532 184L735 367M259 223L370 102M374 113L514 200M539 206L712 378"/>
+      <path d="M213 196L129 375M206 201L140 366M275 216L302 302M290 226L265 433M277 316L256 429M468 207L491 288M580 196L683 394M613 290L698 381"/>
+      <path d="M245 391L214 415M244 391L227 420M249 391L273 445M393 404L334 457M392 404L354 458M395 404L379 461M401 402L427 460M403 403L450 458M407 405L472 455M546 412L510 455M554 412L585 434"/>
+      <path d="M221 409l37 7M363 432q38 6 72 0M351 443q51 7 97-1M343 451q60 6 118-1M530 430l36-3M521 440l49-4"/>
+      <path d="M370 122L294 223M370 121L465 208M219 216L156 308M533 191L605 265M535 192L471 280"/>
+    </g>
+    <!-- Bowed leeches and curved seams give the canvas its windward shape. -->
+    <g class="cloth">
+      <path d="M174 229Q190 251 155 301Q207 273 279 289Q299 253 267 219Z"/>
+      <path d="M157 310Q185 338 128 385Q190 366 278 406Q305 357 285 297Z"/>
+      <path d="M316 137Q348 162 312 211Q372 184 438 194Q458 163 426 125Z"/>
+      <path d="M300 225Q335 254 286 307Q370 273 465 285Q490 249 460 207Z"/>
+      <path d="M284 319Q332 361 263 436Q353 390 483 429Q524 362 484 299Z"/>
+      <path d="M485 207Q511 227 488 266Q542 245 589 253Q610 229 578 195Z"/>
+      <path d="M478 281Q511 310 498 349Q547 326 622 332Q633 307 602 267Z"/>
+      <path d="M492 364Q513 394 489 436Q553 407 628 408Q650 386 615 346Z"/>
+      <path d="M598 249Q631 280 641 368Q677 362 718 370Z"/>
+    </g>
+    <g class="seams">
+      <path d="M192 228Q210 255 177 291M232 224Q262 251 237 284M251 221Q280 251 258 286M181 308Q210 346 160 380M206 305Q237 344 193 383M247 301Q279 346 242 392M266 299Q295 345 261 399"/>
+      <path d="M338 135Q366 167 336 202M397 128Q432 161 412 191M416 127Q447 163 428 193M324 222Q359 260 317 296M352 219Q386 252 349 289M414 212Q452 249 425 283M438 210Q475 245 448 284"/>
+      <path d="M300 317Q350 365 286 425M320 315Q363 362 312 418M450 302Q495 361 456 422M469 301Q509 359 472 426"/>
+      <path d="M510 204Q539 229 514 257M557 198Q586 224 569 251M504 278Q540 311 523 340M578 270Q605 303 607 332M514 361Q548 398 515 426M589 350Q618 378 604 408M628 286Q651 305 662 366"/>
+    </g>
+    <!-- The Jolly Roger is printed on the mainsail. -->
+    <g class="emblem">
+      <path d="M369 365C347 343 364 325 388 325C414 324 427 346 409 363L408 372L399 374L397 383H381L379 375L370 373Z"/>
+      <path d="M369 345L384 351Q381 367 369 356ZM409 345L394 351Q396 365 408 356ZM389 358L385 366H393Z"/>
+      <path d="M385 382v-6M391 382v-6M378 381L355 392Q347 390 344 397Q343 402 350 401Q353 409 359 401L385 388M402 382L428 394Q436 391 437 398Q438 404 431 402Q426 409 422 402L394 388"/>
+      <path d="M366 370L351 361Q351 353 345 355Q339 355 342 362Q334 368 344 371L366 380M415 370L429 361Q430 353 437 355Q441 357 439 362Q445 370 434 371L412 381"/>
+    </g>
+    <g class="gold flags">
+      <path d="M367 54C340 34 316 75 271 50L292 72L268 86C312 102 342 65 369 84Z"/>
+      <path d="M207 158Q173 143 127 176Q169 169 210 180ZM527 134Q495 127 458 155Q497 142 529 154Z"/>
+    </g>
+    <g class="wake">
+      <path d="M43 522Q95 539 132 525T216 533T339 544T473 544Q578 536 609 515T749 509"/>
+      <path d="M93 546C185 518 210 570 307 552S456 568 554 548S632 511 711 533"/>
+      <path d="M154 561Q226 550 279 566T421 564T557 562Q601 555 641 537M261 579Q304 587 372 575M434 584L521 573"/>
+      <path d="M65 503Q122 519 167 502M113 515L166 512M565 530Q617 515 638 494T731 496M195 580L236 576M361 593L420 589"/>
+    </g>
+  </g>
+</svg>
