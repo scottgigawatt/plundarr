@@ -17,10 +17,10 @@ export default [
   js.configs.recommended,
 
   //
-  // Service scripts run as classic scripts in the browser without Node.js globals.
+  // Service and documentation scripts run in the browser without Node.js globals.
   //
   {
-    files: ["docker/services/**/*.js"],
+    files: ["docker/services/**/*.js", "docs/assets/js/**/*.js"],
     languageOptions: { sourceType: "script", globals: globals.browser }
   },
 

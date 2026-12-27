@@ -17,7 +17,8 @@ copyright = "Copyright &copy; 2025-2026 Scott Gigawatt"
 repo_name = "scottgigawatt/plundarr"
 repo_url = "https://github.com/scottgigawatt/plundarr"
 edit_uri = "edit/main/docs/"
-extra_css = ["assets/stylesheets/extra.css"]
+extra_css = ["assets/stylesheets/extra.css", "assets/stylesheets/voyage.css"]
+extra_javascript = ["assets/js/voyage.js"]
 site_dir = "site"
 
 # Keep guide and API routes in their established order.
@@ -245,4 +246,5 @@ signature_crossrefs = true
 # Preview selected linked headings without leaving the current guide.
 #
 [[project.markdown_extensions."zensical.extensions.preview".configurations]]
+sources.exclude = ["index.md"]
 targets.include = ["setup.md", "customize.md", "maintain.md"]
