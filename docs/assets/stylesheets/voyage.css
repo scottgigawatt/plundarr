@@ -26,22 +26,23 @@ body[data-md-color-scheme="slate"]:has(.voyage-art) {
   margin-top: 0;
 }
 
+.md-content:has(.voyage-art) {
+  display: flex;
+  flex-direction: column;
+}
+
 .md-content__inner:has(.voyage-art) {
+  flex: 1;
   display: grid;
   grid-template-columns: 45% 55%;
-  grid-template-rows: minmax(min(67svh, 42rem), auto) auto;
+  grid-template-rows: 1fr auto;
   align-items: center;
   position: relative;
-  margin-top: 0;
-  padding-top: 0;
+  margin-block: 0;
+  padding-block: 0 1rem;
 }
 
-.md-content__inner:has(.voyage-art) > :where(:not(.voyage-art, .voyage-copy)) {
-  grid-column: 1 / -1;
-}
-
-.md-content__inner:has(.voyage-art)::before,
-.md-content__inner:has(.voyage-art) > .md-content__button {
+.md-content__inner:has(.voyage-art)::before {
   display: none;
 }
 
@@ -139,22 +140,14 @@ body[data-md-color-scheme="slate"]:has(.voyage-art) {
   box-shadow: 0 0 0 2px var(--ink);
 }
 
-.voyage-guides {
-  border-top: 1px solid var(--plundarr-border);
-  margin-top: 1.5rem;
-  padding: 0 0 1rem;
-}
-
-.voyage-guides > p {
-  max-width: 43rem;
-}
-
 /* Both renderers share a fixed drawing area to avoid shifting the controls. */
 .md-content__inner > .voyage-art {
   grid-area: 1 / 2 / 2 / 3;
   position: relative;
   color: var(--ink);
-  width: min(108%, max(24rem, 121svh - 10.5rem));
+
+  /* Reserve space for navigation, playback controls and the site footer. */
+  width: min(108%, max(24rem, 121svh - 14.5rem));
   justify-self: center;
   aspect-ratio: 800 / 660;
   pointer-events: none;
@@ -273,8 +266,9 @@ body[data-md-color-scheme="slate"]:has(.voyage-art) {
   }
 }
 
-/* Keep renderer choice and playback available above the first guide. */
+/* Keep renderer choice and playback available below the artwork. */
 .md-content__inner > .voyage-controls:not([hidden]) {
+  grid-column: 1 / -1;
   grid-row: 2;
   display: flex;
   align-items: center;

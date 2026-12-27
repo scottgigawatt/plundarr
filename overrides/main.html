@@ -29,11 +29,13 @@
       </button>
       <span role="status"></span>
     </div>
-  {% endif %}
-  {{ super() }}
-  {% if page and page.edit_url %}
-    <p class="plundarr-page-history">
-      <a href="{{ page.edit_url | replace('/edit/', '/commits/') }}">Page history on GitHub</a>
-    </p>
+    {{ page.content }}
+  {% else %}
+    {{ super() }}
+    {% if page and page.edit_url %}
+      <p class="plundarr-page-history">
+        <a href="{{ page.edit_url | replace('/edit/', '/commits/') }}">Page history on GitHub</a>
+      </p>
+    {% endif %}
   {% endif %}
 {% endblock %}
