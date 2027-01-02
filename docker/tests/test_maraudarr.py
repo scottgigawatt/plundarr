@@ -1,5 +1,5 @@
 #
-# Copyright 2025-2026 Scott Gigawatt
+# Copyright 2025-2027 Scott Gigawatt
 #
 # SPDX-License-Identifier: Apache-2.0
 #
@@ -559,7 +559,7 @@ class MaraudarrTests(unittest.TestCase):
 
         self.assertTrue(
             compose.startswith(
-                "#\n# Copyright 2025-2026 Scott Gigawatt\n#\n"
+                "#\n# Copyright 2025-2027 Scott Gigawatt\n#\n"
                 "# SPDX-License-Identifier: Apache-2.0\n#\n"
             )
         )

@@ -1,5 +1,5 @@
 #
-# Copyright 2025-2026 Scott Gigawatt
+# Copyright 2025-2027 Scott Gigawatt
 #
 # SPDX-License-Identifier: Apache-2.0
 #
@@ -34,7 +34,7 @@ class TextTests(unittest.TestCase):
         ):
             with self.subTest(license_line=license_line):
                 source = (
-                    "#\n# Copyright 2025-2026 Scott Gigawatt\n#\n"
+                    "#\n# Copyright 2025-2027 Scott Gigawatt\n#\n"
                     f"# {license_line}\n#\n"
                     "# .env file: Settings for the stack.\n#\n\n"
                     "#\n# Host settings\n#\nHOST_PATH=/example\n"
