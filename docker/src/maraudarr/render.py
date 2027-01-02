@@ -1,5 +1,5 @@
 #
-# Copyright 2025-2026 Scott Gigawatt
+# Copyright 2025-2027 Scott Gigawatt
 #
 # SPDX-License-Identifier: Apache-2.0
 #
@@ -61,7 +61,7 @@ def render_header(plan: StackPlan) -> str:
     )
     return (
         "#\n"
-        "# Copyright 2025-2026 Scott Gigawatt\n"
+        "# Copyright 2025-2027 Scott Gigawatt\n"
         "#\n"
         "# SPDX-License-Identifier: Apache-2.0\n"
         "#\n"
